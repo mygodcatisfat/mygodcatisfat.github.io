@@ -5,850 +5,591 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IP 資料處理自動化工具</title>
     <style>
-        :root { --label-width: 280px;}
-		body { background-color: #f8f9fa; padding: 20px; font-family: system-ui, -apple-system, sans-serif; color: #212529; }
+        :root {
+            --label-width: 280px; --gutter: 20px;
+            --primary: #1a365d; --primary-light: #2b6cb0; --primary-tint: #eef3fa;
+            --save: #276749; --save-dark: #1c4d36; --save-tint: #eef7f1;
+            --danger: #b42318; --danger-tint: #fdf0ee;
+            --bg: #f5f7fa; --surface: #fff; --subtle: #f7f9fc;
+            --ink: #1a202c; --muted: #5a6b7f; --line: #cbd5e0; --line-soft: #e2e8f0;
+            --selected: #d5ebde;
+            --ease-out: cubic-bezier(.16, 1, .3, 1); --spring: cubic-bezier(.34, 1.45, .64, 1);
+        }
         * { box-sizing: border-box; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        .row { display: flex; flex-wrap: wrap; margin-right: -10px; margin-left: -10px; }
-        .col-md-8, .col-md-4 { padding: 0 10px; }
-        .col-md-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
-        .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
-        .mb-2 { margin-bottom: 0.5rem; } .mb-3 { margin-bottom: 1rem; } .mb-4 { margin-bottom: 1.5rem; }
-        .pb-3 { padding-bottom: 1rem; } .mt-1 { margin-top: 0.25rem; } .me-2 { margin-right: 0.5rem; }
-        .d-flex { display: flex; } .justify-content-between { justify-content: space-between; } .align-items-center { align-items: center; }
-        .d-block { display: block; } .w-100 { width: 100%; }
+        body {
+            margin: 0; padding: var(--gutter); background: var(--bg); color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            font-size: 0.95rem; line-height: 1.55;
+        }
+        button, input, select { font: inherit; color: inherit; }
+        :focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+        .icon { width: 1.05em; height: 1.05em; flex: none; display: inline-block; vertical-align: -.16em; }
+        .container { max-width: 1440px; margin: 0 auto; }
+        .text-muted { color: var(--muted); }
+        .text-danger { color: var(--danger); }
+        .small { font-size: 0.85rem; }
 
-        .card { background-color: #fff; border: 1px solid rgba(0,0,0,.125); border-radius: 0.25rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .card-header { padding: 0.5rem 1rem; margin-bottom: 0; background-color: #fff; border-bottom: 1px solid rgba(0,0,0,.125); font-weight: bold; }
-        .card-body { padding: 1rem; }
-        .bg-light { background-color: #f8f9fa!important; }
-        .rounded { border-radius: 0.25rem!important; }
-        .border-bottom { border-bottom: 1px solid #dee2e6!important; }
-
-        .form-label { margin-bottom: 0.5rem; display: inline-block; }
-        .form-select { display: block; width: 100%; padding: 0.375rem 2.25rem 0.375rem 0.75rem; font-size: 1rem; font-weight: 400; line-height: 1.5; color: #212529; background-color: #fff; border: 1px solid #ced4da; border-radius: 0.25rem; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out; }
-        .form-select-sm { padding-top: 0.25rem; padding-bottom: 0.25rem; padding-left: 0.5rem; font-size: .875rem; }
-        .form-check { display: block; min-height: 1.5rem; padding-left: 1.5em; margin-bottom: 0.125rem; margin-right: 10px; }
-        .form-check-input { float: left; margin-left: -1.5em; margin-top: 0.25em; }
-        .text-muted { color: #6c757d!important; }
-        .text-danger { color: #dc3545!important; }
-        .small { font-size: .875em; }
-
-        .btn { display: inline-block; font-weight: 400; line-height: 1.5; text-align: center; text-decoration: none; vertical-align: middle; cursor: pointer; -webkit-user-select: none; user-select: none; border: 1px solid transparent; padding: 0.375rem 0.75rem; font-size: 1rem; border-radius: 0.25rem; transition: color .15s ease-in-out,background-color .15s ease-in-out; }
-        .btn-sm { padding: 0.25rem 0.5rem; font-size: .875rem; border-radius: 0.2rem; }
-        .btn-primary { color: #fff; background-color: #0d6efd; border-color: #0d6efd; }
-        .btn-primary:disabled { background-color: #0d6efd; opacity: 0.65; cursor: not-allowed; }
-        .btn-success { color: #fff; background-color: #198754; border-color: #198754; }
-        .btn-secondary { color: #fff; background-color: #6c757d; border-color: #6c757d; }
-        .btn-warning { color: #000; background-color: #ffc107; border-color: #ffc107; }
-
-        .table-responsive { overflow-x: auto; }
-        .table { width: 100%; margin-bottom: 1rem; color: #212529; vertical-align: top; border-color: #dee2e6; border-collapse: collapse; }
-        .table-bordered > :not(caption) > * { border-width: 1px 0; }
-        .table-bordered > :not(caption) > * > * { border-width: 0 1px; border: 1px solid #dee2e6; padding: 0.5rem; }
-        .table-sm > :not(caption) > * > * { padding: 0.25rem; }
-        .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-accent-bg: rgba(0, 0, 0, 0.05); box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg); }
-        .table-light { --bs-table-bg: #f8f9fa; background-color: var(--bs-table-bg); }
-        thead { display: table-header-group; vertical-align: middle; border-color: inherit; }
-
-        .progress { display: flex; height: 1rem; overflow: hidden; font-size: .75rem; background-color: #e9ecef; border-radius: 0.25rem; margin-top: 5px;}
-        .progress-bar { display: flex; flex-direction: column; justify-content: center; overflow: hidden; color: #fff; text-align: center; white-space: nowrap; background-color: #0d6efd; transition: width .6s ease; }
-        .progress-bar-striped { background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem; }
-
-        .drag-area { border: 2px dashed #ccc; padding: 20px; text-align: center; border-radius: 5px; background: #fff; cursor: pointer; }
-        .drag-area:hover { background-color: #f1f1f1; border-color: #999; }
-        #fileNameDisplay { font-size: 0.8em; color: #888; margin-top: 5px; min-height: 1.2em; }
-
-        .preview-table { font-size: 0.9em; }
+        .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 8px; margin-bottom: 16px; }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
+        .card-header h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--primary); }
+        .step { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.82rem; }
+        .card-body { padding: 16px; }
+        .sub-title { margin: 0; font-size: 0.95rem; font-weight: 700; }
         .result-section, .mapping-section, #progressContainer { display: none; }
-        
-        .original-data { color: #888; font-size: 0.85em; display: block; margin-bottom: 2px; }
-        .converted-data { font-weight: bold; color: #000; }
-        
-        .link-icon { text-decoration: none; margin-left: 6px; font-size: 0.9em; cursor: pointer; }
-        .link-icon:hover { opacity: 0.7; }
+        .result-section { min-height: calc(100vh - 84px); }
 
-        .has-value {
-            background-color: #d1e7dd !important;
-            border-color: #198754 !important;
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 14px;
+            border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink);
+            font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease, transform .2s var(--ease-out), box-shadow .2s ease;
         }
-		
-        .settings-group {
-            background-color: #fff;
-            border: 1px solid #dee2e6;
-            border-radius: 0.25rem;
-            padding: 15px;
-            margin-bottom: 15px;
-        }
-        .settings-title {
-            font-weight: bold;
-            margin-bottom: 10px;
-            font-size: 0.95rem;
-            color: #495057;
-            border-bottom: 2px solid #f1f1f1;
-            padding-bottom: 5px;
-        }
+        .btn:hover { background: var(--primary-tint); border-color: var(--primary-light); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-light); border-color: var(--primary-light); }
+        .btn-outline { border-color: var(--primary); color: var(--primary); }
+        .btn-save { background: var(--save); border-color: var(--save); color: #fff; }
+        .btn-save:hover { background: var(--save-dark); border-color: var(--save-dark); }
 
-        .col-idx { width: 50px; text-align: center; }
-        .col-time { white-space: nowrap; }
-		
-        .tag-original {
-            display: inline-block;
-            background-color: #d1e7dd;
-            color: #0f5132;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            font-weight: bold;
-            margin-right: 8px;
-            margin-bottom: 4px;
+        .drag-area {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; width: 100%; padding: 20px 16px;
+            border: 2px dashed var(--line); border-radius: 8px; background: var(--subtle); text-align: center; cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease;
         }
-        .text-visual {
-            color: #6c757d;
-            font-size: 0.85em;
-        }
-		
-        .time-group {
-            display: flex;
-            border-top: 1px solid #dee2e6;
-            padding-top: 4px;
-            margin-top: 2px;
-        }
-        .time-cell-half {
-            flex: 1;
-            width: 50%;
-            word-break: break-all;
-        }
-        .time-cell-half:first-child {
-            border-right: 1px solid #dee2e6;
-            padding-right: 8px;
-        }
-        .time-cell-half:last-child {
-            padding-left: 8px;
-        }
-		
-        .preview-table th { white-space: nowrap; }
+        .drag-area:hover, .drag-area.is-dragover { background: var(--primary-tint); border-color: var(--primary-light); }
+        .drag-area .icon { width: 1.6em; height: 1.6em; color: var(--primary-light); }
+        #fileNameDisplay:not(:empty) { padding: 2px 10px; border-radius: 6px; background: var(--selected); color: #0f5132; font-weight: 600; overflow-wrap: anywhere; }
 
-        .modal-mask {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
-            z-index: 9999;
-            display: none; justify-content: center; align-items: center;
-        }
-        .modal-content {
-            background-color: #fff; padding: 25px; border-radius: 8px;
-            max-width: 600px; width: 90%; max-height: 80vh;
-            overflow-y: auto; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            position: relative;
-        }
-        .help-btn-trigger {
-            font-size: 0.9rem; margin-left: 10px; cursor: pointer;
-            color: #0d6efd; border: 1px solid #0d6efd; background: transparent;
-            padding: 2px 8px; border-radius: 15px; transition: all 0.2s;
-        }
-        .help-btn-trigger:hover { background-color: #0d6efd; color: white; }
-        
-        .help-section-title { font-weight: bold; color: #0d6efd; margin-top: 15px; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-        .help-list { padding-left: 20px; margin-bottom: 10px; font-size: 0.95rem; }
-        .help-list li { margin-bottom: 6px; }
-		
-		.highlight-column { background-color: #d1e7dd !important; transition: background-color 0.2s; }
-		
-		.toast-notify {
-			position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-			background: rgba(0, 0, 0, 0.8); color: white; padding: 15px 30px;
-			border-radius: 8px; z-index: 10001; display: none; opacity: 1; transition: opacity 1s;
-		}
+        .field-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(150px, 0.6fr); gap: 12px 16px; }
+        .field label { display: block; margin-bottom: 4px; font-size: 0.88rem; font-weight: 600; }
+        .field[hidden] { display: none; }
+        .port-note { margin: 4px 0 0; text-wrap: balance; }
+        .required { margin-left: 4px; color: var(--danger); font-size: 0.8rem; }
+        .form-select { display: block; width: 100%; min-height: 40px; padding: 7px 10px; border: 1px solid #8a99ab; border-radius: 6px; background-color: var(--surface); text-overflow: ellipsis; cursor: pointer; }
+        .has-value { background-color: var(--selected); border-color: var(--save); }
+        .check { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; cursor: pointer; }
+        .check input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); cursor: pointer; }
+        .header-check { margin: 10px 0 16px; }
+        .section-block { margin-top: 20px; }
 
-		.preview-table td, .preview-table th, #resultTable td, #resultTable th { white-space: nowrap !important; }
+        .table-responsive { overflow-x: auto; margin-top: 8px; border: 1px solid var(--line-soft); border-radius: 6px; }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .table th, .table td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; white-space: nowrap; }
+        .table th + th, .table td + td { border-left: 1px solid var(--line-soft); }
+        .table tbody tr:last-child > td { border-bottom: 0; }
+        .table th { background: var(--subtle); color: var(--primary); font-weight: 700; }
+        #resultTable tbody tr:hover > td { background: var(--subtle); }
+        #resultTable tbody tr.row-highlight > td { background: #fff3bf; }
+        #resultTable th, #resultTable td { padding: 7px 8px; }
+        #resultTable .col-idx, #resultTable td:first-child { width: 44px; text-align: center; }
+        #resultTable td:nth-child(3) { min-width: 150px; white-space: normal; }
+        #resultTable td:nth-child(4) { min-width: 130px; }
+        #resultTable td.is-wrap { white-space: normal; overflow-wrap: anywhere; }
+        #resultTable td:nth-child(6) { min-width: 76px; white-space: normal; text-wrap: balance; }
+        #resultTable, .timeline-container { font-variant-numeric: tabular-nums; }
+        .preview-table .highlight-column { background: var(--selected); }
 
-		.btn-action-group { display: flex; flex-direction: column; gap: 4px; }
-		
-		.btn-action-sm {
-			padding: 4px 8px; font-size: 0.75rem; border-radius: 4px;
-			width: 100%; display: block; cursor: pointer;
-		}
+        .process-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+        .process-hint { grid-column: 1 / -1; margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); text-align: center; }
+        .process-hint[hidden] { display: none; }
+        .choice { display: none; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+        .choice h4 { margin: 0; font-size: 1rem; }
+        .choice p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+        .choice .btn { width: 100%; min-height: 44px; margin-top: auto; }
+        .choice-original h4 { color: var(--primary); }
+        .choice-save { background: var(--save-tint); border-color: #a9cdb8; }
+        .choice-save h4 { color: var(--save); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+        .stat-card { display: flex; flex-direction: column-reverse; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--surface); }
+        .stat-label { font-size: 0.82rem; color: var(--muted); }
+        .stat-value { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .choice-original .stat-value { color: var(--primary); }
+        .choice-save .stat-value { color: var(--save); }
+        .details-box { max-height: 150px; overflow-y: auto; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--surface); font-size: 0.85rem; }
+        .details-box:empty { display: none; }
+        .savings-list-container { margin: 0; padding: 0; list-style: none; }
+        .savings-list-item { padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+        .savings-list-item:last-child { border-bottom: 0; }
+        .savings-row-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+        .savings-ip { font-weight: 700; overflow-wrap: anywhere; }
+        .savings-badge { padding: 0 7px; border-radius: 4px; background: var(--save-tint); color: var(--save); font-weight: 600; }
+        .savings-badge-blue { background: var(--primary-tint); color: var(--primary); }
+        .savings-desc { color: var(--muted); }
 
-		.btn-retry { background-color: #997404; color: white; border: none; margin-bottom: 4px; }
-		.btn-retry:hover { background-color: #826203; color: white; }
-        .btn-retry:disabled { opacity: 0.6; cursor: not-allowed; }
-
-		.btn-delete { background-color: #bb2d3b; color: white; border: none; }
-		.btn-delete:hover { background-color: #a52834; color: white; }
-		
-		.delete-modal-content { max-width: 400px; text-align: center; }
-		.btn-confirm-delete { background-color: #bb2d3b; color: white; margin-right: 10px; }
-		.btn-cancel-delete { background-color: #6c757d; color: white; }
-
-        .timeline-section { margin-top: 20px; border-top: 2px solid #e9ecef; padding-top: 15px; display: none; }
-        .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .timeline-controls { display: flex; gap: 10px; font-size: 0.9em; }
-        
-        .timeline-container { 
-            border: 1px solid #dee2e6; background: #fff; border-radius: 4px; 
-            overflow-y: auto; overflow-x: auto; max-height: 400px; position: relative; 
-        }
-
-        .timeline-row { 
-            display: flex; height: 18px; border-bottom: 1px solid #f2f2f2; align-items: center; position: relative; width: 100%;
-            min-width: max-content; 
-        }
+        .timeline-section { display: none; }
+        .timeline-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; }
+        .timeline-controls { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 0.88rem; }
+        .timeline-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 2px 0 8px; font-size: 0.82rem; color: var(--muted); }
+        .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+        .legend-box { width: 16px; height: 8px; border-radius: 2px; }
+        .legend-box.is-dot { width: 9px; height: 9px; border-radius: 50%; }
+        .is-dot { background: #198754; } .is-range { background: #ffc107; } .is-overlap { background: #8b0000; }
+        .timeline-container { position: relative; max-height: 400px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--surface); }
+        .timeline-row { position: relative; display: flex; align-items: center; width: 100%; min-width: max-content; height: 24px; border-bottom: 1px solid #f0f3f7; }
         .timeline-row:last-child { border-bottom: none; }
+        .timeline-label, .timeline-axis-label-area { position: sticky; left: 0; display: flex; align-items: center; width: var(--label-width); min-width: var(--label-width); background: var(--subtle); border-right: 1px solid var(--line-soft); }
+        .timeline-label { z-index: 10; height: 100%; overflow: hidden; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+        .timeline-axis-label-area { z-index: 21; }
+        .tl-idx { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 35px; min-width: 35px; height: 100%; border-right: 1px solid var(--line-soft); background: #edf1f6; color: var(--muted); }
+        .tl-key { flex-grow: 1; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .timeline-track-area, .timeline-axis-track { position: relative; flex-grow: 1; min-width: 200px; height: 100%; }
+        .tl-bar, .tl-overlap { position: absolute; top: 8px; height: 8px; border-radius: 2px; }
+        .tl-bar { z-index: 1; background: #ffc107; opacity: 0.75; }
+        .tl-overlap { z-index: 2; background: #8b0000; opacity: 0.9; }
+        .tl-dot { position: absolute; z-index: 3; top: 7px; width: 10px; height: 10px; border: 1px solid #fff; border-radius: 50%; background: #198754; transform: translateX(-50%); }
+        .timeline-axis-row { position: sticky; top: 0; z-index: 20; display: flex; width: 100%; min-width: max-content; height: 27px; border-bottom: 2px solid var(--line); background: var(--surface); }
+        .timeline-resizer { position: absolute; top: 0; right: 0; z-index: 100; width: 6px; height: 100%; cursor: col-resize; transition: background-color .2s; }
+        .timeline-resizer:hover, .timeline-resizer.resizing { background: var(--primary-light); }
+        .axis-tick { position: absolute; bottom: 0; height: 6px; border-left: 1px solid #8a99ab; pointer-events: none; }
+        .axis-tick-text { position: absolute; bottom: 7px; left: 2px; font-size: 11px; line-height: 14px; color: var(--muted); white-space: nowrap; }
+
+        #currentApiStatus { min-width: 0; font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
+        #progressContainer { margin-bottom: 16px; padding: 12px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--subtle); }
+        .progress-row { display: flex; align-items: center; gap: 12px; }
+        .progress { flex: 1; min-width: 0; height: 10px; overflow: hidden; border-radius: 5px; background: var(--line-soft); }
+        .progress-bar { height: 100%; background: var(--primary-light); transition: width .3s ease; }
+        #progressText { min-width: 3em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+        #delayNotice { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+        .export-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+        .export-controls { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 0.88rem; }
+        .export-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+        .export-group legend { padding: 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+        .export-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 34px; }
+        .export-options.is-inline { gap: 6px; }
+        .export-input-num { width: 68px; min-height: 32px; padding: 3px 6px; border: 1px solid #8a99ab; border-radius: 6px; text-align: center; }
+        .export-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .result-layout { display: flex; align-items: flex-start; gap: 16px; }
+        .result-layout > .table-responsive { flex: 1; min-width: 0; margin-top: 0; }
+        .floating-sidebar { position: sticky; top: 64px; display: flex; flex: 0 0 240px; flex-direction: column; width: 240px; max-height: calc(100vh - 84px); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+        .floating-sidebar.is-floating { position: fixed; z-index: 1000; width: 300px; box-shadow: 0 6px 20px rgba(26, 54, 93, .22); }
+        .sidebar-header { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line-soft); background: var(--subtle); color: var(--primary); font-weight: 700; cursor: grab; user-select: none; }
+        .sidebar-header:active { cursor: grabbing; }
+        .sidebar-header span { margin-right: auto; }
+        .btn-panel { min-height: 32px; padding: 3px 9px; border-color: transparent; background: transparent; color: var(--primary); font-size: 0.83rem; }
+        #btnIspDock { display: none; }
+        .is-floating #btnIspDock { display: inline-flex; }
+        .sidebar-body { flex: 1; overflow-y: auto; padding: 10px; font-size: 0.85rem; }
+        .sidebar-empty { padding: 16px 4px; color: var(--muted); text-align: center; }
+        .isp-group-item { margin-bottom: 10px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 6px; }
+        .isp-group-item:last-child { margin-bottom: 0; }
+        .isp-group-item.is-error { border-color: #e9aaa3; background: var(--danger-tint); }
+        .isp-raw-name { margin-bottom: 5px; color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+        .isp-edit-input { width: 100%; min-height: 34px; margin-bottom: 7px; padding: 4px 8px; border: 1px solid #8a99ab; border-radius: 6px; background: var(--surface); }
+        .tag-container { display: flex; flex-wrap: wrap; gap: 5px; max-height: 118px; padding: 2px; overflow-y: auto; }
+        .idx-tag { min-width: 28px; min-height: 24px; padding: 1px 6px; border: 1px solid transparent; border-radius: 4px; background: #e4eaf2; color: var(--primary); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .idx-tag:hover { border-color: var(--primary-light); background: var(--primary-tint); }
+        .minimized-sprite { position: fixed; z-index: 1001; display: none; align-items: center; justify-content: center; width: 70px; height: 70px; padding: 2px; border: 2px solid #fff; border-radius: 50%; background: var(--primary); box-shadow: 0 4px 10px rgba(26, 54, 93, .35); color: #fff; font-size: 0.74rem; font-weight: 700; line-height: 1.25; text-align: center; cursor: grab; user-select: none; }
+        .minimized-sprite:active { cursor: grabbing; }
+
+        .original-data { display: block; color: var(--muted); font-size: 0.82rem; }
+        .converted-data { font-weight: 700; }
+        .link-icon { display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; color: var(--primary-light); font-size: 0.82rem; }
+        .dup-tag { display: inline-block; margin: 2px 4px 2px 0; padding: 0 7px; border-radius: 4px; background: #fdebc8; color: #7a4a00; font-size: 0.8rem; font-weight: 700; }
+        .tag-original { display: inline-block; padding: 1px 8px; border-radius: 4px; background: var(--selected); color: #0f5132; font-size: 0.85rem; font-weight: 600; }
+        .original-time-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+        .range-note { margin: 4px 0; color: var(--danger); font-size: 0.85rem; font-weight: 700; }
+        .time-group { display: flex; margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
+        .time-cell-half { flex: 1; }
+        .time-cell-half:first-child { padding-right: 10px; border-right: 1px solid var(--line-soft); }
+        .time-cell-half:last-child { padding-left: 10px; }
+        .text-visual { color: var(--muted); font-size: 0.82rem; }
+        .btn-action-group { display: flex; flex-direction: column; gap: 8px; }
+        .btn-action-sm { min-height: 30px; padding: 2px 10px; font-size: 0.83rem; }
+        .btn-delete { border-color: #dda39d; color: var(--danger); }
+        .btn-delete:hover { border-color: var(--danger); background: var(--danger-tint); }
+
+        .modal-mask { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, .6); }
+        .modal-content { position: relative; width: 90%; max-width: 640px; max-height: 84vh; overflow-y: auto; padding: 0 24px 24px; border-radius: 10px; background: var(--surface); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+        .help-section-title { margin: 18px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line-soft); color: var(--primary); font-weight: 700; }
+        .help-list { margin: 0 0 10px; padding-left: 20px; font-size: 0.92rem; }
+        .help-list li { margin-bottom: 6px; }
+        .help-list .legend-box { display: inline-block; margin-right: 4px; }
+        .toast-notify { display: none; max-width: 480px; padding: 12px 22px; border-radius: 8px; background: rgba(15, 23, 42, .92); color: #fff; text-align: center; transition: opacity .6s; }
+        .toast-stack { position: fixed; bottom: 32px; left: 50%; z-index: 10001; display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: min(92vw, 520px); pointer-events: none; transform: translateX(-50%); }
+        .undo-bar { position: relative; display: flex; align-items: center; gap: 16px; max-width: 100%; padding: 10px 10px 13px 18px; overflow: hidden; border-radius: 8px; background: #0f172a; color: #fff; box-shadow: 0 6px 20px rgba(15, 23, 42, .35); pointer-events: auto; transition: opacity .2s ease-in, display .2s allow-discrete; }
+        .undo-bar[hidden] { display: none; opacity: 0; pointer-events: none; }
+        .undo-text { min-width: 0; overflow-wrap: anywhere; }
+        .btn-undo { flex: none; border-color: #fff; }
+        .undo-bar .btn-undo:focus-visible { outline: 3px solid #90cdf4; outline-offset: 2px; }
+        .undo-time { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: #90cdf4; transform-origin: left; transition: transform .1s linear; }
+
+        html { scroll-padding-top: 64px; }
+        .page-header {
+            position: sticky; top: 0; z-index: 60;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin: calc(var(--gutter) * -1) calc(var(--gutter) * -1) 20px; padding: 9px 16px; background: #1a365d; color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        }
+        .page-header .brand-icon { width: 1.25em; height: 1.25em; color: rgba(255,255,255,.85); }
+        .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .page-header h1 { margin: 0; font-size: 1.02rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .page-header .sub { font-size: .72rem; color: rgba(255,255,255,.66); white-space: nowrap; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .hdr-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            text-decoration: none; color: #fff; font-size: .78rem; height: 30px; padding: 0 10px;
+            border: 1px solid rgba(255,255,255,.28); border-radius: 6px; background: transparent;
+            cursor: pointer; font-family: inherit; white-space: nowrap;
+            transition: background .15s ease, border-color .15s ease;
+        }
+        .hdr-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.45); }
+        .hdr-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        @media (max-width: 640px) {
+            .page-header { padding: 8px 12px; }
+            .page-header .sub, .hdr-btn .hdr-label { display: none; }
+            .hdr-btn { padding: 0 9px; }
+        }
         
-        .timeline-label { 
-            width: var(--label-width);
-            min-width: var(--label-width);
-            padding: 0; font-size: 0.7rem; 
-            background: #f8f9fa; border-right: 1px solid #dee2e6; height: 100%; 
-            display: flex; align-items: center; font-weight: bold; color: #495057;
-            position: sticky; left: 0; z-index: 10; box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-            white-space: nowrap; overflow: hidden;
+        .history-card {
+            --primary-text: #1a365d; --primary-light: #2b6cb0; --primary-tint: #eef3fa;
+            --line: #cbd5e0; --line-soft: #e2e8f0; --ink: #1a202c; --muted: #5a6b7f;
+            padding-top: 0; color: var(--ink);
         }
-        .tl-idx { 
-            width: 35px; min-width: 35px; text-align: center; border-right: 1px solid #dee2e6; 
-            color: #6c757d; background: #e9ecef; height: 100%; display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
+        .history-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 1rem 0 0.7rem; background-color: #fff; }
+        .history-title { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--primary-text); }
+        .history-close { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font: inherit; font-size: 0.83rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+        .history-close:hover { background-color: var(--primary-tint); }
+        .version-item { border-top: 1px solid var(--line-soft); }
+        .version-head { position: relative; padding: 10px 26px 10px 4px; cursor: pointer; list-style: none; border-radius: 6px; }
+        .version-head::-webkit-details-marker { display: none; }
+        .version-head::after { content: ""; position: absolute; top: 19px; right: 9px; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; }
+        .version-item[open] .version-head::after { transform: translateY(4px) rotate(225deg); }
+        .version-head:hover { background-color: var(--primary-tint); }
+        .version-head:focus-visible, .history-close:focus-visible { outline: 2px solid var(--primary-light); outline-offset: -2px; }
+        .version-title { display: flex; align-items: center; gap: 8px; color: var(--primary-text); }
+        .version-current { padding: 1px 7px; font-size: 0.72rem; font-weight: 600; color: var(--primary-text); background-color: var(--primary-tint); border: 1px solid var(--primary-light); border-radius: 10px; }
+        .version-date { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+        .version-summary { display: block; margin-top: 2px; font-size: 0.86rem; }
+        .version-changes { margin: 0; padding: 0 4px 12px; list-style: none; font-size: 0.85rem; line-height: 1.6; }
+        .version-changes li { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+        .change-type { flex: none; margin-top: 2px; padding: 0 6px; font-size: 0.72rem; font-weight: 600; line-height: 19px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 3px; }
+        .change-type.is-new { border-left-color: #276749; }
+        .change-type.is-better { border-left-color: var(--primary-light); }
+        .change-type.is-fixed { border-left-color: #b7791f; }
+
+        @keyframes fade-in { from { opacity: 0; } }
+        @keyframes drop-in { from { opacity: 0; transform: translateY(-100%); } }
+        @keyframes rise-in { from { opacity: 0; transform: translateY(24px); } }
+        @keyframes card-in { from { opacity: 0; transform: translateY(36px) scale(.94); } }
+        @keyframes row-in { from { opacity: 0; transform: translateX(-32px); } }
+        @keyframes row-flash { from { background-color: #e3f1fd; } }
+        @keyframes grow-right { from { transform: scaleX(0); } }
+        @keyframes dot-in { from { opacity: 0; transform: translateX(-50%) scale(0); } }
+        @keyframes bob { 50% { transform: translateY(-6px); } }
+        @keyframes field-ring { from { box-shadow: 0 0 0 0 rgba(39, 103, 73, .5); } to { box-shadow: 0 0 0 10px rgba(39, 103, 73, 0); } }
+        @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+        @keyframes draw { from { stroke-dashoffset: 1; } }
+        @keyframes check-pop { from { transform: scale(0) rotate(-30deg); } }
+        @keyframes done-glow { 30% { border-color: #6db58c; box-shadow: 0 0 0 5px rgba(39, 103, 73, .2); } }
+        @keyframes highlight { 0%, 50% { background-color: #ffe066; } 25%, 75% { background-color: #fff3bf; } }
+        @keyframes toast-in { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+
+        .page-header { animation: drop-in .5s var(--ease-out); }
+        .container > .card:first-child { animation: rise-in .55s var(--ease-out) .1s backwards; }
+        .drag-area { transition: background-color .15s ease, border-color .15s ease, transform .3s var(--spring); }
+        .drag-area .icon { transition: transform .3s var(--spring); }
+        .drag-area:has(#fileNameDisplay:empty) .icon { animation: bob 2s ease-in-out infinite; }
+        .drag-area.is-dragover { transform: scale(1.015); }
+        .drag-area.is-dragover .icon { animation: none; transform: translateY(-8px) scale(1.3); }
+
+        .mapping-section, .result-section { animation: fade-in .35s ease-out; }
+        .field, .header-check { animation: rise-in .5s var(--ease-out) backwards; }
+        .field:nth-child(2) { animation-delay: .06s; }
+        .field:nth-child(3) { animation-delay: .12s; }
+        .field:nth-child(4), .header-check { animation-delay: .18s; }
+        .has-value { animation: field-ring .6s ease-out; }
+        .preview-table td, .preview-table th { transition: background-color .35s ease; }
+        .preview-table tbody tr { animation: row-in .45s var(--ease-out) backwards; }
+        .preview-table tbody tr:nth-child(1) { animation-delay: .1s; }
+        .preview-table tbody tr:nth-child(2) { animation-delay: .16s; }
+        .preview-table tbody tr:nth-child(3) { animation-delay: .22s; }
+        .preview-table tbody tr:nth-child(4) { animation-delay: .28s; }
+        .preview-table tbody tr:nth-child(5) { animation-delay: .34s; }
+        .choice { animation: card-in .55s var(--spring) backwards; transition: transform .25s var(--ease-out), box-shadow .25s ease; }
+        .choice + .choice { animation-delay: .12s; }
+
+        .is-animated .tl-bar, .is-animated .tl-overlap { transform-origin: left; animation: grow-right .6s var(--ease-out) calc(var(--row, 0) * 40ms) backwards; }
+        .is-animated .tl-dot { animation: dot-in .4s var(--spring) calc(var(--row, 0) * 40ms + 250ms) backwards; }
+
+        #progressContainer, .export-bar { animation: rise-in .45s var(--ease-out) backwards; }
+        .export-bar { animation-delay: .08s; }
+        .progress-bar { position: relative; overflow: hidden; transition: width .5s var(--ease-out); }
+        .progress-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, rgba(255, 255, 255, .7), transparent 80%); animation: shine 1.2s linear infinite; }
+        .is-paused .progress-bar::after { animation-play-state: paused; opacity: 0; }
+        .done-icon { display: none; width: 1.5em; height: 1.5em; margin-right: -4px; color: var(--save); stroke-width: 2.6; }
+        .is-done .done-icon { display: block; animation: check-pop .5s var(--spring); }
+        .done-icon path { stroke-dasharray: 1; animation: draw .45s ease-out .1s backwards; }
+        .result-section.is-done { animation: done-glow 1.1s ease-out; }
+        .is-entering .isp-group-item { animation: rise-in .45s var(--ease-out) backwards; }
+        .is-entering .isp-group-item:nth-child(2) { animation-delay: .07s; }
+        .is-entering .isp-group-item:nth-child(3) { animation-delay: .14s; }
+        .is-entering .isp-group-item:nth-child(4) { animation-delay: .21s; }
+        .is-entering .isp-group-item:nth-child(n+5) { animation-delay: .28s; }
+
+        #resultTable td { transition: background-color .2s ease; }
+        #resultTable tr.row-enter { animation: row-in .45s var(--ease-out) var(--delay, 0s) backwards; }
+        #resultTable tr.row-enter > td { animation: row-flash .9s ease-out var(--delay, 0s) backwards; }
+        #resultTable tbody tr.row-highlight > td { animation: highlight 1.2s ease; }
+        #resultTable tr.row-leave { opacity: 0; transform: translateX(-60px); pointer-events: none; transition: opacity .26s ease-in .12s, transform .26s ease-in .12s; }
+        #resultTable tbody tr.row-leave > td { background: #f8d0cb; }
+
+        .modal-mask { opacity: 0; pointer-events: none; transition: opacity .2s ease-in, display .2s allow-discrete; }
+        .modal-mask .modal-content { transform: translateY(24px) scale(.94); transition: transform .2s ease-in; }
+        .modal-mask[style*="flex"] { opacity: 1; pointer-events: auto; transition: opacity .3s ease-out, display .3s allow-discrete; }
+        .modal-mask[style*="flex"] .modal-content { transform: none; transition: transform .4s var(--spring); }
+        @starting-style {
+            .modal-mask[style*="flex"] { opacity: 0; }
+            .modal-mask[style*="flex"] .modal-content { transform: translateY(48px) scale(.88); }
         }
-        .tl-key { 
-            padding: 0 8px; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; 
+        .version-item[open] .version-changes { animation: rise-in .35s var(--ease-out); }
+        .toast-notify { animation: toast-in .4s var(--spring); }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .btn:active:not(:disabled), .hdr-btn:active, .idx-tag:active { transform: scale(.94); }
+            .btn .icon, .hdr-btn .icon { transition: transform .25s var(--spring); }
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .btn:not(.btn-panel):hover:not(:disabled, :active) { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(26, 54, 93, .2); }
+            .choice:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(26, 54, 93, .14); }
+            .hdr-btn:hover .icon { transform: scale(1.2) rotate(-8deg); }
+            .export-buttons .btn:hover .icon { transform: translateY(3px); }
         }
 
-        .timeline-track-area { flex-grow: 1; position: relative; height: 100%; min-width: 200px; }
-        
-        .tl-bar { 
-            position: absolute; height: 4px; top: 7px; background-color: #ffc107; 
-            border-radius: 2px; opacity: 0.7; z-index: 1; cursor: pointer;
+        @media (max-width: 1000px) {
+            .result-layout { flex-direction: column; align-items: stretch; }
+            .result-layout > .table-responsive { flex: none; width: 100%; }
+            .floating-sidebar, .floating-sidebar.is-floating { position: static; flex: none; width: 100%; max-height: 340px; box-shadow: none; }
+            .floating-sidebar #btnIspDock { display: none; }
+            .sidebar-header { cursor: default; }
+            .field-grid { grid-template-columns: 1fr 1fr; }
         }
-        .tl-dot { 
-            position: absolute; width: 5px; height: 5px; top: 6.5px; background-color: #198754; 
-            border-radius: 50%; z-index: 3; transform: translateX(-50%); box-shadow: 0 0 1px #fff; cursor: pointer;
+        @media (max-width: 640px) {
+            :root { --gutter: 12px; --label-width: 150px; }
+            .card-body { padding: 12px; }
+            .card-header { padding: 10px 12px; }
+            .field-grid, .process-choices { grid-template-columns: minmax(0, 1fr); }
+            .choice { padding: 12px; }
+            .export-buttons { width: 100%; }
+            .export-buttons .btn { flex: 1; }
+            .modal-content { width: 94%; padding: 0 16px 18px; }
+            .form-select, .isp-edit-input, .export-input-num { font-size: 16px; }
         }
-        .tl-overlap {
-            position: absolute; height: 4px; top: 7px; background-color: #8B0000; 
-            border-radius: 2px; z-index: 2; opacity: 0.9; cursor: pointer;
+        @media (pointer: coarse) {
+            .btn, .hdr-btn, .form-select, .isp-edit-input, .check { min-height: 44px; }
+            .hdr-btn { min-width: 44px; }
+            .idx-tag { min-width: 40px; min-height: 36px; }
         }
-        .timeline-legend { font-size: 0.75rem; margin-top: 5px; color: #6c757d; }
-        .legend-item { display: inline-flex; align-items: center; margin-right: 15px; }
-        .legend-box { width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; }
-
-        .timeline-axis-row {
-            display: flex; height: 25px; border-bottom: 2px solid #ccc; position: sticky; top: 0; 
-            background: #fff; z-index: 20; width: 100%;
-            min-width: max-content; 
-        }
-        .timeline-axis-label-area {
-            width: var(--label-width);
-            min-width: var(--label-width);
-            border-right: 1px solid #dee2e6; background: #f8f9fa; 
-            z-index: 21; position: sticky; left: 0; box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-            display: flex; align-items: center;
-            position: relative;
-        }
-        .timeline-axis-track { flex-grow: 1; position: relative; height: 100%; min-width: 200px; }
-        
-        .timeline-resizer {
-            position: absolute;
-            right: 0;
-            top: 0;
-            width: 5px;
-            height: 100%;
-            cursor: col-resize;
-            background-color: transparent;
-            z-index: 100;
-            transition: background-color 0.2s;
-        }
-        .timeline-resizer:hover, .timeline-resizer.resizing {
-            background-color: #0d6efd;
-        }
-		
-		.axis-tick {
-            position: absolute; bottom: 0; 
-            height: 6px; 
-            border-left: 1px solid #999; 
-            pointer-events: none;
-        }
-        .axis-tick-text {
-            position: absolute; bottom: 8px; left: 2px;
-            font-size: 10px; color: #666; white-space: nowrap;
-        }
-
-        .savings-section {
-            background-color: #f1f8e9;
-            border: 1px solid #c5e1a5;
-            border-radius: 0.5rem;
-            padding: 20px;
-            margin-top: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .savings-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #dcedc8;
-            padding-bottom: 10px;
-        }
-        .savings-title {
-            color: #2e7d32;
-            font-weight: bold;
-            font-size: 1.1rem;
-            margin: 0;
-        }
-        .savings-stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-        .stat-card {
-            background: #fff;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-            text-align: center;
-        }
-        .stat-value {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #198754;
-        }
-        .stat-label {
-            font-size: 0.8rem;
-            color: #666;
-            margin-top: 2px;
-        }
-        .savings-details-box {
-            background: #fff;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 10px;
-            font-size: 0.9rem;
-            max-height: 150px;
-            overflow-y: auto;
-            margin-bottom: 15px;
-        }
-        .btn-money-saver {
-            background-color: #2e7d32;
-            color: white;
-            border: none;
-            padding: 10px;
-            font-size: 1rem;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .btn-money-saver:hover {
-            background-color: #1b5e20;
-            color: white;
-            transform: translateY(-1px);
-        }
-        
-        .original-time-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-		
-        .floating-sidebar {
-            position: fixed;
-            top: 80px;
-            left: 20px;
-            width: 300px;
-            max-height: calc(100vh - 100px);
-            background: #fff;
-            border: 1px solid #dee2e6;
-            box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
-            border-radius: 8px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transition: transform 0.3s;
-        }
-        .sidebar-header {
-            padding: 10px 15px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-			cursor: grab; user-select: none;
-        }
-		.sidebar-header:active { cursor: grabbing; }
-        .sidebar-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px;
-            font-size: 0.85rem;
-        }
-        .isp-group-item {
-            border: 1px solid #e9ecef;
-            border-radius: 4px;
-            padding: 8px;
-            margin-bottom: 10px;
-            background: #fff;
-        }
-        .isp-group-item.is-error {
-            border-color: #f5c6cb;
-            background-color: #f8d7da;
-        }
-        .isp-raw-name {
-            font-weight: bold;
-            color: #495057;
-            margin-bottom: 4px;
-            word-break: break-all;
-        }
-        .isp-edit-input {
-            width: 100%;
-            padding: 4px;
-            border: 1px solid #ced4da;
-            border-radius: 3px;
-            margin-bottom: 6px;
-        }
-        .tag-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 3px;
-			max-height: 110px; 
-            overflow-y: auto;
-        }
-        .idx-tag {
-            background: #e9ecef;
-            color: #495057;
-            padding: 1px 5px;
-            border-radius: 3px;
-            font-size: 0.75rem;
-            cursor: pointer;
-        }
-        .idx-tag:hover { background: #dee2e6; }
-		
-        .export-settings-container {
-            display: flex;
-            flex-direction: column;
-            margin-right: 15px;
-            font-size: 0.85rem;
-        }
-        .export-row {
-            display: flex;
-            align-items: center;
-        }
-        .result-header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .result-header-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .result-header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .export-controls {
-            display: flex;
-            align-items: stretch;
-            background-color: #f8f9fa;
-            border: 1px solid #e9ecef;
-            border-radius: 6px;
-            overflow: hidden; 
-        }
-        .export-group {
-            position: relative; 
-            display: flex;
-            flex-direction: column; 
-            justify-content: center;
-            padding: 16px 12px 6px 12px;
-            border-right: 1px solid #dee2e6;
-            font-size: 0.85rem;
-            min-height: 50px; 
-        }
-        .export-group:last-child {
-            border-right: none;
-        }
-		.group-title {
-            position: absolute;
-            top: 2px;
-            left: 8px;
-            font-size: 0.7rem;
-            color: #6c757d;
-            font-weight: bold;
-            line-height: 1;
-        }
-		.group-content-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .export-input-num {
-            width: 50px;
-            padding: 2px 4px;
-            font-size: 0.85rem;
-            border: 1px solid #ced4da;
-            border-radius: 3px;
-            text-align: center;
-        }
-
-        .minimized-sprite {
-            position: fixed;
-            width: 70px; 
-            height: 70px;
-            background-color: #0d6efd;
-            color: white;
-            border-radius: 50%;
-            display: none; 
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            font-size: 0.75rem;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            cursor: grab; 
-            z-index: 1001; 
-            user-select: none;
-            line-height: 1.2;
-            padding: 5px;
-            border: 2px solid #fff;
-            font-weight: bold;
-        }
-		.minimized-sprite:active {
-            cursor: grabbing;
-        }
-        .minimized-sprite:hover {
-            background-color: #0b5ed7;
-            transform: scale(1.05);
-        }
-		
-		.savings-list-container {
-            padding: 0;
-            margin: 0;
-            list-style: none;
-        }
-        .savings-list-item {
-            display: flex;
-            flex-direction: column; 
-            padding: 10px;
-            border-bottom: 1px solid #f1f1f1;
-            transition: background-color 0.2s;
-        }
-        .savings-list-item:last-child { border-bottom: none; }
-        .savings-list-item:hover { background-color: #f8f9fa; }
-        .savings-row-top { margin-bottom: 4px; }
-        .savings-row-bottom { display: flex; align-items: center; }
-		
-        .savings-info { display: flex; flex-direction: column; }
-        .savings-ip { font-weight: bold; color: #495057; font-size: 0.9rem; }
-        .savings-desc { font-size: 0.8rem; color: #6c757d; margin-top: 2px; }
-        
-        .savings-badge-group { text-align: right; }
-        .savings-badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            color: #0f5132;
-            background-color: #d1e7dd;
-            margin-right: 8px; 
-        }
-		
-        .original-stats-section {
-            background-color: #e7f1ff;
-            border: 1px solid #b6d4fe;
-            border-radius: 0.5rem;
-            padding: 20px;
-            margin-top: 20px;
-            margin-bottom: 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            display: none;
-        }
-        .original-stats-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #cfe2ff;
-            padding-bottom: 10px;
-        }
-        .original-stats-title {
-            color: #084298;
-            font-weight: bold;
-            font-size: 1.1rem;
-            margin: 0;
-        }
-        .original-stat-value {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #0d6efd;
-        }
-        .original-details-box {
-            background: #fff;
-            border: 1px solid #cfe2ff;
-            border-radius: 4px;
-            padding: 10px;
-            font-size: 0.9rem;
-            max-height: 150px;
-            overflow-y: auto;
-            margin-bottom: 15px;
-        }
-		.savings-badge-blue {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            color: #084298;
-            background-color: #cfe2ff;
-            margin-right: 8px;
-        }
-        .dup-tag-container {
-            margin: 4px 0; line-height: 1.4;
-        }
-        .dup-tag {
-            display: inline-block; background-color: #dc3545; color: white;
-            padding: 1px 6px; border-radius: 4px; font-size: 0.8em;
-            margin-right: 4px; font-weight: bold;
-        }
-		
-        @media (min-width: 1600px) {
-            .container { margin-left: 340px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+            .progress-bar::after { display: none; }
         }
     </style>
 </head>
 <body>
-<div id="minimizedSprite" class="minimized-sprite">ISP<br>對照與分組</div>
-
-<div class="floating-sidebar" id="ispSidebar" style="display:none;">
-    <div class="sidebar-header" id="sidebarHeader">
-        <span>ISP 對照與分組</span>
-        <button type="button" class="btn-close small" onclick="toggleSidebar(false)" aria-label="Close">×</button>
+<header class="page-header">
+    <div class="header-left">
+        <svg class="icon brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>
+        <h1>IP 資料查詢與處理工具</h1>
+        <span class="sub">檔案在本機處理，IP 會送至外部 API 查詢</span>
     </div>
-    <div class="sidebar-body" id="ispSidebarContent">
+    <div class="header-right">
+        <button type="button" class="hdr-btn" id="btnHistory" title="版本歷程" aria-label="版本歷程"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.2l3.4 2"/></svg><span class="hdr-label">版本歷程</span></button>
+        <button type="button" class="hdr-btn" id="btnHelp" title="使用說明" aria-label="使用說明"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v18H5.5A1.5 1.5 0 0 1 4 19.5z"/><path d="M4 17.2h15"/><path d="M8 7.5h7"/></svg><span class="hdr-label">使用說明</span></button>
+        <a class="hdr-btn" href="https://mygodcatisfat.github.io" title="回到首頁" aria-label="回到首頁"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.6 12 3.4l9 7.2"/><path d="M5.4 9.6V20.6h13.2V9.6"/><path d="M10 20.6v-5.2h4v5.2"/></svg><span class="hdr-label">回到首頁</span></a>
     </div>
-</div>
+</header>
+<button type="button" id="minimizedSprite" class="minimized-sprite" aria-label="展開 ISP 對照與分組">ISP<br>對照與分組</button>
 
-<div class="container">
-    <div class="d-flex align-items-center mb-4">
-        <h3 class="mb-0">IP 資料查詢與處理工具</h3>
-        <button type="button" class="help-btn-trigger" id="btnHelp">? 使用說明</button>
-    </div>
-
-    <div class="card">
-        <div class="card-header">1. 匯入資料 (支援 .csv, .xls, .xlsx)</div>
+<main class="container">
+    <section class="card" aria-labelledby="stepImport">
+        <div class="card-header"><h2 id="stepImport"><span class="step">1</span>匯入資料</h2><span class="small text-muted">支援 .csv、.xls、.xlsx</span></div>
         <div class="card-body">
-            <div class="drag-area" id="dropZone">
-                <p class="mb-0">點擊選擇檔案 或 將檔案拖曳至此</p>
-                <div id="fileNameDisplay"></div>
-                <input type="file" id="fileInput" title="選擇匯入檔案" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" style="display: none;">
+            <button type="button" class="drag-area" id="dropZone">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span>點擊選擇檔案，或將檔案拖曳至此</span>
+                <span id="fileNameDisplay"></span>
+            </button>
+            <input type="file" id="fileInput" title="選擇匯入檔案" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" style="display: none;">
+        </div>
+    </section>
+
+    <section class="card mapping-section" id="mappingSection" aria-labelledby="stepSetup">
+        <div class="card-header"><h2 id="stepSetup"><span class="step">2</span>設定欄位與處理方式</h2></div>
+        <div class="card-body">
+            <div class="field-grid">
+                <div class="field">
+                    <label for="selectIP">IP 欄位<span class="required">必選</span></label>
+                    <select class="form-select" id="selectIP" required></select>
+                </div>
+                <div class="field">
+                    <label for="selectTime">時間欄位<span class="required">必選</span></label>
+                    <select class="form-select" id="selectTime" required></select>
+                </div>
+                <div class="field">
+                    <label for="selectPort">Port 欄位 (可選)</label>
+                    <select class="form-select" id="selectPort">
+                        <option value="">(無 / 未提供)</option>
+                    </select>
+                    <p class="text-danger small port-note" id="portNote" role="status" hidden></p>
+                </div>
+                <div class="field" id="sheetField" hidden>
+                    <label for="sheetSelect">工作表</label>
+                    <select class="form-select" id="sheetSelect"></select>
+                </div>
+                <div class="field" id="encodingField">
+                    <label for="encodingSelect">CSV 檔案編碼</label>
+                    <select class="form-select" id="encodingSelect">
+                        <option value="UTF-8">UTF-8</option>
+                        <option value="Big5" selected>Big5</option>
+                        <option value="ISO-8859-1">ISO-8859-1</option>
+                    </select>
+                </div>
+            </div>
+            <label class="check header-check"><input type="checkbox" id="headerCheck" checked>我的資料第一列是欄位名稱</label>
+
+            <h3 class="sub-title">資料預覽 (前 5 筆)</h3>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="資料預覽">
+                <table class="table preview-table" id="previewTable"></table>
+            </div>
+
+            <div class="section-block">
+                <h3 class="sub-title">選擇處理方式</h3>
+                <div class="process-choices">
+                    <p class="process-hint" id="processHint"></p>
+                    <div class="choice choice-original" id="originalStatsSection">
+                        <div>
+                            <h4>原始處理</h4>
+                            <p>每筆資料各自列出，匯出時去除重複資料。</p>
+                        </div>
+                        <dl class="stats-grid">
+                            <div class="stat-card"><dt class="stat-label">預計重複筆數</dt><dd class="stat-value" id="origDupItems">0</dd></div>
+                            <div class="stat-card"><dt class="stat-label">可減少查詢</dt><dd class="stat-value" id="origReducedCount">0</dd></div>
+                        </dl>
+                        <div class="details-box" id="originalDetailsList"></div>
+                        <button type="button" class="btn btn-outline" id="btnProcess">開始原始處理</button>
+                    </div>
+                    <div class="choice choice-save" id="savingsSection">
+                        <div>
+                            <h4>省錢處理</h4>
+                            <p>合併同一 IP:Port 重疊的時段，匯出時每筆最多一小時。</p>
+                        </div>
+                        <dl class="stats-grid">
+                            <div class="stat-card"><dt class="stat-label">預計節省分鐘</dt><dd class="stat-value" id="savingsMin">0</dd></div>
+                            <div class="stat-card"><dt class="stat-label">減少查詢次數</dt><dd class="stat-value" id="savingsCount">0</dd></div>
+                        </dl>
+                        <div class="details-box" id="savingsDetailsList"></div>
+                        <button type="button" class="btn btn-save" id="btnMoneyProcess">開始省錢處理</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block timeline-section" id="timelineSection">
+                <div class="timeline-header">
+                    <h3 class="sub-title">時間序分析 (前後 30 分鐘)</h3>
+                    <div class="timeline-controls" role="radiogroup" aria-label="時間軸檢視模式">
+                        <label class="check"><input type="radio" name="timelineMode" id="modeFit" value="fit">適應寬度</label>
+                        <label class="check"><input type="radio" name="timelineMode" id="modeScale" value="scale" checked>分鐘刻度</label>
+                    </div>
+                </div>
+                <div class="timeline-legend">
+                    <span class="legend-item"><span class="legend-box is-dot"></span>匯入時間點</span>
+                    <span class="legend-item"><span class="legend-box is-range"></span>前後 30 分鐘</span>
+                    <span class="legend-item"><span class="legend-box is-overlap"></span>重複時間段</span>
+                </div>
+                <div class="timeline-container" id="timelineContainer" tabindex="0" role="region" aria-label="時間序分析圖"></div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="card mapping-section" id="mappingSection">
-        <div class="card-header">2. 匯入資料預覽與設定</div>
+    <section class="card result-section" id="resultSection" aria-labelledby="stepResult">
+        <div class="card-header"><h2 id="stepResult"><span class="step">3</span>處理結果</h2><svg class="icon done-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="currentApiStatus" role="status" aria-live="off">等待處理中...</span></div>
         <div class="card-body">
-            <div class="row">
-                <div class="col-md-8">
-                    <h5>資料預覽 (前 5 筆)</h5>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-sm preview-table" id="previewTable"></table>
-                    </div>
-
-                    <div class="timeline-section" id="timelineSection">
-                        <div class="timeline-header">
-                            <h6 class="mb-0">時間序分析 (前後30分鐘)</h6>
-                            <div class="timeline-controls">
-                                <div class="form-check form-check-inline m-0">
-                                    <input class="form-check-input" type="radio" name="timelineMode" id="modeFit" value="fit">
-                                    <label class="form-check-label" for="modeFit">適應寬度 (Fit)</label>
-                                </div>
-                                <div class="form-check form-check-inline m-0">
-                                    <input class="form-check-input" type="radio" name="timelineMode" id="modeScale" value="scale" checked>
-                                    <label class="form-check-label" for="modeScale">分鐘刻度 (Scale)</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="timeline-legend">
-                            <span class="legend-item"><span class="legend-box" style="background:#198754; border-radius:50%; width:10px; height:10px;"></span>匯入時間點</span>
-                            <span class="legend-item"><span class="legend-box" style="background:#ffc107; opacity:0.7;"></span>前後30分鐘</span>
-                            <span class="legend-item"><span class="legend-box" style="background:#8B0000;"></span>重複時間段</span>
-                        </div>
-                        <div class="timeline-container" id="timelineContainer">
-                            </div>
-                    </div>
+            <div id="progressContainer">
+                <div class="progress-row">
+                    <div class="progress" id="progressTrack" role="progressbar" aria-label="處理進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progressBar" style="width: 0%"></div></div>
+                    <span id="progressText">0%</span>
+                    <button type="button" class="btn" id="btnPause"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>暫停處理</button>
                 </div>
-                <div class="col-md-4">
-                    <div class="settings-group">
-                        <div class="settings-title">檔案讀取設定</div>
-                        <div class="mb-2">
-                            <label class="form-label small">檔案編碼：</label>
-                            <select class="form-select form-select-sm" id="encodingSelect" title="選擇檔案編碼">
-                                <option value="UTF-8">UTF-8</option>
-                                <option value="Big5" selected>Big5</option>
-                                <option value="ISO-8859-1">ISO-8859-1</option>
-                            </select>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="headerCheck" checked>
-                            <label class="form-check-label small" for="headerCheck">
-                                我的資料第一列是欄位名稱
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="settings-group">
-                        <div class="settings-title">欄位對應設定</div>
-                        <div class="mb-3">
-                            <label class="form-label text-danger small">★ IP 欄位 (必選)</label>
-                            <select class="form-select" id="selectIP" title="選擇IP欄位"></select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-danger small">★ 時間 欄位 (必選)</label>
-                            <select class="form-select" id="selectTime" title="選擇時間欄位"></select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small">Port 欄位 (可選)</label>
-                            <select class="form-select" id="selectPort" title="選擇Port欄位">
-                                <option value="">(無 / 未提供)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="d-grid gap-2">
-                        <div class="original-stats-section" id="originalStatsSection">
-							<div class="original-stats-header">
-								<h6 class="original-stats-title">重複資料分析 (原始模式)</h6>
-							</div>
-							<div class="savings-stats-grid">
-								<div class="stat-card">
-									<div class="original-stat-value" id="origDupItems">0</div>
-									<div class="stat-label">預計重複筆數</div>
-								</div>
-								<div class="stat-card">
-									<div class="original-stat-value" id="origReducedCount">0</div>
-									<div class="stat-label">可減少查詢</div>
-								</div>
-							</div>
-							<div class="original-details-box" id="originalDetailsList"></div>
-							
-							<div class="d-grid gap-2">
-								<button type="button" class="btn btn-primary w-100" id="btnProcess">原始處理 (API查詢中請勿關閉)</button>
-							</div>
-						</div>
-						
-                    </div>
-
-                    <div class="savings-section" id="savingsSection" style="display:none;">
-                        <div class="savings-header">
-                            <h6 class="savings-title">省錢模式分析</h6>
-                        </div>
-                        
-                        <div class="savings-stats-grid">
-                            <div class="stat-card">
-                                <div class="stat-value" id="savingsMin">0</div>
-                                <div class="stat-label">預計節省分鐘</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="stat-value" id="savingsCount">0</div>
-                                <div class="stat-label">減少查詢次數</div>
-                            </div>
-                        </div>
-
-                        <div class="savings-details-box" id="savingsDetailsList"></div>
-                        
-                        <button type="button" class="btn btn-money-saver w-100" id="btnMoneyProcess">省錢處理 (API查詢中請勿關閉)</button>
-                    </div>
-
-                    <button type="button" class="btn btn-warning w-100 mt-2" id="btnPause" style="display: none;">⏸ 暫停處理</button>
-
-                    <div id="progressContainer">
-                        <label class="small mt-2">處理進度: <span id="progressText">0/0</span></label>
-                        <div class="progress">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" role="progressbar" style="width: 0%" title="處理進度"></div>
-                        </div>
-                        <small id="delayNotice" class="text-muted d-block mt-1" style="font-size: 0.75rem;">※ 為防止被鎖 IP，每筆查詢間隔 1.5 秒。</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card result-section" id="resultSection">
-        <div class="card-header result-header-container">
-            <div class="result-header-left">
-                <div class="d-flex align-items-center">
-                    <span class="fw-bold">3. 處理結果預覽</span>
-                    <span id="currentApiStatus" class="small text-muted ms-3" style="border-left: 1px solid #ccc; padding-left: 10px;">
-                        等待處理中...
-                    </span>
-                </div>
+                <p id="delayNotice">查詢期間請勿關閉此頁面。為防止被鎖 IP，每筆查詢間隔 0.5 秒。</p>
             </div>
 
-            <div class="result-header-right">
+            <div class="export-bar">
                 <div class="export-controls">
-                    <div class="export-group">
-                        <span class="group-title">IPv6</span>
-                        <div class="group-content-row">
-                            <div class="form-check form-check-inline m-0 p-0">
-                                <input class="form-check-input" type="checkbox" id="chkIpv6Pad" checked>
-                                <label class="form-check-label" for="chkIpv6Pad">補0</label>
-                            </div>
-                            <div class="form-check form-check-inline m-0 p-0">
-                                <input class="form-check-input" type="checkbox" id="chkIpv6Upper" checked>
-                                <label class="form-check-label" for="chkIpv6Upper">大寫</label>
-                            </div>
+                    <fieldset class="export-group">
+                        <legend>IPv6 格式</legend>
+                        <div class="export-options">
+                            <label class="check"><input type="checkbox" id="chkIpv6Pad" checked>補 0</label>
+                            <label class="check"><input type="checkbox" id="chkIpv6Upper" checked>大寫</label>
                         </div>
-                    </div>
-                    
-                    <div class="export-group">
-                        <span class="group-title">檔案分割</span>
-                        <div class="group-content-row">
-                            <div class="form-check form-check-inline m-0 p-0">
-                                <input class="form-check-input" type="checkbox" id="chkSplitFile" checked>
-                                <label class="form-check-label me-1" for="chkSplitFile">以</label>
-                            </div>
-                            <input type="number" id="txtSplitBase" class="export-input-num" value="200" min="1" style="margin-bottom: 10px;">
-                            <span class="ms-1" style="margin-bottom: 10px;">筆為基數製檔</span>
+                    </fieldset>
+                    <fieldset class="export-group">
+                        <legend>投單</legend>
+                        <div class="export-options">
+                            <label class="check"><input type="checkbox" id="chkSplitFamily" checked>IPv4/IPv6 分檔</label>
+                            <label class="check" title="IPv6 且屬 AS3462 (Data Communication Business Group)"><input type="checkbox" id="chkSkipNoRequest" checked>排除免投單</label>
                         </div>
-                    </div>
+                    </fieldset>
+                    <fieldset class="export-group">
+                        <legend>檔案分割</legend>
+                        <div class="export-options is-inline">
+                            <label class="check"><input type="checkbox" id="chkSplitFile" checked>以</label>
+                            <input type="number" id="txtSplitBase" class="export-input-num" value="200" min="1" aria-label="每個檔案的筆數">
+                            <span>筆為基數製檔</span>
+                        </div>
+                    </fieldset>
                 </div>
+                <div class="export-buttons">
+                    <button type="button" class="btn btn-primary" onclick="exportFile('xlsx')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>下載 .xlsx</button>
+                    <button type="button" class="btn" onclick="exportFile('csv')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>下載 .csv</button>
+                </div>
+            </div>
 
-                <button type="button" class="btn btn-success btn-sm" onclick="exportFile('xlsx')">下載 .xlsx</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="exportFile('csv')">下載 .csv</button>
+            <div class="result-layout">
+                <aside class="floating-sidebar" id="ispSidebar" style="display:none;" aria-label="ISP 對照與分組">
+                    <div class="sidebar-header" id="sidebarHeader">
+                        <span>ISP 對照與分組</span>
+                        <button type="button" class="btn btn-panel" id="btnIspDock" title="回到表格旁">停靠</button>
+                        <button type="button" class="btn btn-panel" id="btnIspMinimize" title="縮成小圓圈">縮小</button>
+                    </div>
+                    <div class="sidebar-body" id="ispSidebarContent"></div>
+                </aside>
+                <div class="table-responsive" tabindex="0" role="region" aria-label="處理結果">
+                    <table class="table" id="resultTable">
+                        <thead>
+                            <tr>
+                                <th class="col-idx">#</th>
+                                <th>類別</th>
+                                <th>電信業者</th>
+                                <th>IP:Port</th>
+                                <th>時間-30分</th>
+                                <th>時間+30分</th>
+                                <th>備註</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped table-bordered table-sm" id="resultTable">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="col-idx">#</th>
-                            <th>類別</th>
-                            <th>電信業者</th>
-                            <th>IP:Port</th>
-                            <th class="col-time" style="width: 160px;">時間-30分</th>
-                            <th class="col-time" style="width: 160px;">時間+30分</th>
-                            <th>備註</th>
-							<th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
+    </section>
+</main>
 
-<div class="modal-mask" id="helpModal">
-    <div class="modal-content">
-        <h4 class="mb-3">使用說明</h4>
-        
+<div class="modal-mask" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-content history-card">
+        <div class="history-head">
+            <h3 id="helpTitle" class="history-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.8M12 16.6v.1"/></svg>使用說明</h3>
+            <button type="button" class="history-close" id="btnHelpClose"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>關閉</button>
+        </div>
         <div class="help-section-title">1. 檔案匯入與設定</div>
         <ul class="help-list">
             <li><strong>支援格式：</strong>可上傳 .xlsx, .xls, .csv 檔案，系統自動判讀內容。</li>
             <li><strong>自動重置：</strong>每次匯入新檔案（無論檔名是否相同），系統皆會清空舊有資料，確保資料正確性。</li>
-            <li><strong>欄位對應：</strong>請務必選取 IP 與 時間欄位，Port 為選填。若更改 Port 欄位，系統會即時重新計算分組。</li>
+            <li><strong>欄位對應：</strong>請務必選取 IP 與 時間欄位，Port 為選填。若更改 Port 欄位，系統會即時重新計算分組。換檔時，只有欄位名稱與上一個檔案相同才會自動選取。</li>
+            <li><strong>工作表：</strong>Excel 檔有多個工作表時，可在「工作表」切換要讀取的那一頁。</li>
             <li><strong>標題列：</strong>若勾選「我的資料第一列是欄位名稱」，系統會重新劃分標題與資料列，並即時更新預覽。</li>
         </ul>
 
@@ -856,58 +597,63 @@
         <ul class="help-list">
             <li><strong>時序圖分析：</strong>欄位選擇完成後，即時繪製甘特圖。
                 <ul>
-                    <li><span style="color:#198754">●</span> 綠點：原始匯入的時間點。</li>
-                    <li><span style="color:#ffc107">■</span> 黃條：時間點前後 30 分鐘的有效區間。</li>
-                    <li><span style="color:#8B0000">■</span> 紅條：不同時間點重疊的時段。</li>
+                    <li><span class="legend-box is-dot"></span>綠點：原始匯入的時間點。</li>
+                    <li><span class="legend-box is-range"></span>黃條：時間點前後 30 分鐘的有效區間。</li>
+                    <li><span class="legend-box is-overlap"></span>紅條：不同時間點重疊的時段。</li>
                 </ul>
             </li>
             <li><strong>檢視模式：</strong>預設為「分鐘刻度」模式，可左右捲動查看細節；亦可切換至「適應寬度」查看整體分佈。</li>
             <li><strong>省錢模式分析：</strong>系統會自動計算若將重疊時間合併查詢，預計可節省的查詢次數與時間成本。</li>
         </ul>
 		
-		<div class="help-section-title">3. 處理與 ISP 編輯功能 <span style="color:red; font-size:0.8em;">(NEW)</span></div>
+		<div class="help-section-title">3. 處理與 ISP 編輯功能</div>
         <ul class="help-list">
-            <li><strong>ISP 懸浮窗：</strong>頁面左側會顯示所有判斷出的 ISP 列表。</li>
-            <li><strong>即時編輯：</strong>若 API 回傳的名稱不符合需求，或顯示為 Error，您可在左側輸入框直接修改中文名稱，右側表格與匯出檔案將即時更新。</li>
-            <li><strong>Tag 導航：</strong>點擊懸浮窗內的數字標籤，可快速捲動至該筆資料。</li>
+            <li><strong>ISP 對照與分組：</strong>處理結果左側會列出所有判斷出的 ISP。拖曳標題可移到其他位置，按「停靠」回到表格旁，按「縮小」收成小圓圈。</li>
+            <li><strong>即時編輯：</strong>若 API 回傳的名稱不符合需求，或顯示為 Error，您可在輸入框直接修改中文名稱，表格與匯出檔案將即時更新。</li>
+            <li><strong>Tag 導航：</strong>點擊名稱下方的數字標籤，可快速捲動至該筆資料。</li>
         </ul>
 
-        <div class="help-section-title">4. 匯出設定 <span style="color:red; font-size:0.8em;">(NEW)</span></div>
+        <div class="help-section-title">4. 匯出設定</div>
         <ul class="help-list">
-            <li><strong>IPV6 格式化：</strong>在下載按鈕旁可勾選「IPV6補0」與「IPV6大寫」，此設定僅影響匯出的 Excel/CSV 內容，不影響網頁顯示。</li>
+            <li><strong>IPV6 格式化：</strong>在下載按鈕左側可勾選 IPv6 的「補 0」與「大寫」。補 0 會把「::」展開成完整 8 組，每組 4 碼。此設定僅影響匯出的 Excel/CSV 內容，不影響網頁顯示。</li>
+            <li><strong>IPv4/IPv6 分檔：</strong>IPv4 與 IPv6 各自匯出。IPv4 附 Port，IPv6 一律不附 Port。</li>
+            <li><strong>排除免投單：</strong>IPv6 且屬 AS3462 者會標示「免投單」，勾選時不匯出。</li>
+            <li><strong>中華電信區分：</strong>AS17421 為「中華電信行動」(調門號)，AS3462 為「中華電信網路」(固網)。</li>
         </ul>
 
         <div class="help-section-title">5. 查詢處理</div>
         <ul class="help-list">
-            <li><strong>原始處理：</strong>針對每一筆原始資料，逐一進行 API 查詢，不進行合併。</li>
+            <li><strong>原始處理：</strong>針對每一筆原始資料，逐一列出，不合併時段。</li>
             <li><strong>省錢處理：</strong>根據分析結果，將重疊的時間區段自動合併為單一筆查詢，大幅減少 API 呼叫次數。結果表格會顯示合併後的起訖時間，並標註合併筆數。</li>
             <li><strong>暫停功能：</strong>處理過程中可隨時暫停與繼續，避免誤操作或網路不穩。</li>
         </ul>
 
         <div class="help-section-title">6. 結果輸出</div>
         <ul class="help-list">
-            <li><strong>操作功能：</strong>可針對單筆結果進行「重呼」(重新查詢) 或「刪除」該筆資料。</li>
-            <li><strong>匯出檔案：</strong>支援下載 .xlsx 或 .csv 格式。省錢模式下，匯出的備註欄位統一標示為「通訊使用者資料」，與原始處理一致。</li>
+            <li><strong>操作功能：</strong>可針對單筆結果進行「重呼」(重新查詢，相同 IP 會一併更新) 或「刪除」該筆資料。刪除會立即生效，8 秒內可按畫面下方的「復原」放回最後刪除的一筆 (滑鼠停在提示上會暫停倒數)。超過時間後，重新處理也不會再出現，重新匯入檔案才會還原。</li>
+            <li><strong>匯出檔案：</strong>支援下載 .xlsx 或 .csv 格式。有尚未下載的結果時，離開頁面會先提醒。省錢模式下，匯出的備註欄位統一標示為「通訊使用者資料」，與原始處理一致。</li>
         </ul>
-
-        <div class="text-center mt-4">
-            <small class="text-muted">點擊任意處即可關閉視窗</small>
-        </div>
     </div>
 </div>
 
-<div class="modal-mask" id="deleteConfirmModal">
-    <div class="modal-content delete-modal-content">
-        <h4 class="mb-3">確認刪除</h4>
-        <p>您確定要刪除這筆 IP 資料嗎？此操作無法還原。</p>
-        <div class="mt-4">
-            <button type="button" class="btn btn-confirm-delete" id="btnDoDelete">確認刪除</button>
-            <button type="button" class="btn btn-cancel-delete" id="btnCancelDelete">取消</button>
+<div class="modal-mask" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-content history-card">
+        <div class="history-head">
+            <h3 id="historyTitle" class="history-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.2l3.4 2"/></svg>版本歷程</h3>
+            <button type="button" class="history-close" id="btnHistoryClose"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 5.6 18.4 18.4M18.4 5.6 5.6 18.4"/></svg>關閉</button>
         </div>
+        <div id="historyList"></div>
     </div>
 </div>
 
-<div id="toastNotify" class="toast-notify"></div>
+<div class="toast-stack">
+    <div id="toastNotify" class="toast-notify" role="status" aria-live="polite"></div>
+    <div class="undo-bar" id="undoBar" hidden>
+        <span class="undo-text" id="undoText" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn-undo" id="btnUndo">復原</button>
+        <span class="undo-time" id="undoTime" aria-hidden="true"></span>
+    </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://raw.githack.com/SheetJS/js-codepage/master/dist/cptable.full.js" integrity="sha512-DbGpYRMWqvjKfwmyVt7VO+f+jdsTr10lTFC/MSlDO0b91F7CNoYOMu/91BQr48/RQY3pLqN8cz7fD2WwmnjqCw==" crossorigin="anonymous"></script>
@@ -916,31 +662,39 @@
 	let rawData = [];      
     let headers = [];
     let currentFile = null;
+    let currentWorkbook = null;
+    let currentSheet = '';
+    let dataVersion = 0;
+    let savedVersion = 0;
 	let isPaused = false;
 	let isProcessed = false;
-	let firstRowBackup = null;
-    let firstDataBackup = null; 
-	let rowToDelete = null;
+    let lastDeleted = null;
     let timelineDataCache = []; 
     let savingsData = null; 
-	let originalDupMap = {};
+	let originalDupMap = new Map();
     let currentProcessingMode = 'original';
-	let ispGroups = {};
 	let ipCache = {}; 
+    let rawRowIds = [];
+    let sourceRecords = [];
+    let deletedRowIds = new Set();
+    let manualNamesByGroup = new Map();
+    let manualNamesByIp = new Map();
+    let currentRun = 0;
+    let currentLoad = 0;
+    let isRunning = false;
+    window.finalProcessedData = [];
 	
-	// --- 彈珠物理變數 ---
     let spriteState = {
         x: 0, y: 0,
-        vx: 0, vy: 0,        // 初始速度設為 0
+        vx: 0, vy: 0,
         width: 70, height: 70,
         rafId: null,
         isBouncing: false,
         lastMouseX: 0,
         lastMouseY: 0,
-        friction: 0.97       // 摩擦係數 (0.9 ~ 0.99，越小停越快)
+        friction: 0.97
     };
 
-    // --- 物理運動迴圈 (加入摩擦力) ---
     function runSpritePhysics() {
         if (!spriteState.isBouncing) return;
 
@@ -970,7 +724,6 @@
             spriteState.vy = -spriteState.vy * 0.8;
         }
 
-        // 停止判定：如果速度極慢，就直接停下來，不要維持均速
         if (Math.abs(spriteState.vx) < 0.1 && Math.abs(spriteState.vy) < 0.1) {
             spriteState.isBouncing = false;
             cancelAnimationFrame(spriteState.rafId);
@@ -998,14 +751,20 @@
         fileNameDisplay: document.getElementById('fileNameDisplay'),
         fileInput: document.getElementById('fileInput'),
         encodingSelect: document.getElementById('encodingSelect'),
+        encodingField: document.getElementById('encodingField'),
+        sheetSelect: document.getElementById('sheetSelect'),
+        sheetField: document.getElementById('sheetField'),
+        portNote: document.getElementById('portNote'),
         headerCheck: document.getElementById('headerCheck'),
         resultSection: document.getElementById('resultSection'),
         resultBody: document.getElementById('resultBody'),
         progressContainer: document.getElementById('progressContainer'),
+        processHint: document.getElementById('processHint'),
+        originalSection: document.getElementById('originalStatsSection'),
         progressBar: document.getElementById('progressBar'),
         progressText: document.getElementById('progressText'),
         statusEl: document.getElementById('currentApiStatus'),
-        delayNotice: document.getElementById('delayNotice'),
+        progressTrack: document.getElementById('progressTrack'),
         mappingSection: document.getElementById('mappingSection'),
         previewTable: document.getElementById('previewTable'),
         btnProcess: document.getElementById('btnProcess'),
@@ -1015,7 +774,6 @@
         modeFit: document.getElementById('modeFit'),
         modeScale: document.getElementById('modeScale'),
         savingsSection: document.getElementById('savingsSection'),
-        savingsStatsBox: document.getElementById('savingsStatsBox'),
         savingsMin: document.getElementById('savingsMin'),
         savingsCount: document.getElementById('savingsCount'),
         savingsDetailsList: document.getElementById('savingsDetailsList'),
@@ -1027,18 +785,31 @@
         }
     };
 
-    dom.dropZone.addEventListener('click', () => dom.fileInput.click());
-    dom.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dom.dropZone.style.backgroundColor = '#e9ecef'; });
-    dom.dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dom.dropZone.style.backgroundColor = '#fff'; });
+    dom.dropZone.addEventListener('click', () => setTimeout(() => dom.fileInput.click()));
+    dom.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dom.dropZone.classList.add('is-dragover'); });
+    dom.dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dom.dropZone.classList.remove('is-dragover'); });
     dom.dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dom.dropZone.style.backgroundColor = '#fff';
+        dom.dropZone.classList.remove('is-dragover');
         if (e.dataTransfer.files.length) {
             currentFile = e.dataTransfer.files[0];
             handleFile(currentFile);
         }
     });
 	
+    const isFileDrag = (e) => !dom.dropZone.contains(e.target) && e.dataTransfer?.types.includes('Files');
+    document.addEventListener('dragover', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'none';
+    });
+    document.addEventListener('drop', (e) => { if (isFileDrag(e)) e.preventDefault(); });
+
+    window.addEventListener('beforeunload', (e) => {
+        const isUnsaved = window.finalProcessedData.length > 0 && dataVersion !== savedVersion;
+        if (isRunning || isUnsaved) e.preventDefault();
+    });
+
     dom.fileInput.addEventListener('click', () => { dom.fileInput.value = ''; });
     dom.fileInput.addEventListener('change', (e) => {
         if (e.target.files.length) {
@@ -1046,125 +817,400 @@
             handleFile(currentFile);
         }
     });
-    dom.encodingSelect.addEventListener('change', () => { if(currentFile) handleFile(currentFile); });
+    dom.encodingSelect.addEventListener('change', () => { if (currentFile) handleFile(currentFile, true); });
+    dom.sheetSelect.addEventListener('change', () => {
+        const rows = readSheet(dom.sheetSelect.value);
+        if (rows.length === 0) {
+            alert(`工作表「${dom.sheetSelect.value}」沒有資料`);
+            dom.sheetSelect.value = currentSheet;
+            return;
+        }
+        const previousColumns = getSelectedColumns();
+        resetAppState();
+        openSheet(dom.sheetSelect.value, rows, previousColumns);
+    });
     
     Object.values(dom.selects).forEach(el => {
         el.addEventListener('change', function() {
             updateSelectStyle(this);
+            timelineChanged = true;
             updateTimelineAndStats();
             
-            if (isProcessed) {
-                if (dom.selects.ip.value && dom.selects.time.value) {
-                    runProcess(currentProcessingMode === 'moneySaver');
-                } else {
-                    isProcessed = false;
-                    dom.resultBody.innerHTML = '';
-                    dom.resultSection.style.display = 'none';
-                    dom.progressContainer.style.display = 'none';
-                    window.finalProcessedData = [];
-                }
-            }
+            if (isProcessed || isRunning) rerunOrClear();
         });
     });
 
-    dom.modeFit.addEventListener('change', () => generateTimeline());
-    dom.modeScale.addEventListener('change', () => generateTimeline());
+    [dom.modeFit, dom.modeScale].forEach(el => el.addEventListener('change', () => {
+        timelineChanged = true;
+        generateTimeline();
+    }));
     dom.headerCheck.addEventListener('change', function() {
         if (currentFile && rawSheetData.length > 0) {
-            const wasResultVisible = dom.resultSection.style.display !== 'none';
-            
             reparseData();
-            
-            if (wasResultVisible && dom.selects.ip.value && dom.selects.time.value) {
-                runProcess(currentProcessingMode === 'moneySaver');
+            if (isProcessed || isRunning) rerunOrClear();
+        }
+    });
+
+    function rerunOrClear() {
+        if (dom.selects.ip.value && dom.selects.time.value) {
+            runProcess(currentProcessingMode === 'moneySaver');
+        } else {
+            clearResults();
+        }
+    }
+
+    function cancelRun() {
+        currentRun++;
+        isRunning = false;
+        isPaused = false;
+        dom.btnProcess.disabled = false;
+        dom.btnMoneyProcess.disabled = false;
+        dom.progressContainer.style.display = 'none';
+    }
+
+    function hideIspPanels() {
+        spriteState.isBouncing = false;
+        if (spriteState.rafId) cancelAnimationFrame(spriteState.rafId);
+        document.getElementById('ispSidebar').style.display = 'none';
+        document.getElementById('minimizedSprite').style.display = 'none';
+    }
+
+    function clearUndo() {
+        if (!lastDeleted) return;
+        clearInterval(lastDeleted.countdown);
+        lastDeleted = null;
+        document.getElementById('undoBar').hidden = true;
+    }
+
+    function clearResults() {
+        cancelRun();
+        isProcessed = false;
+        window.finalProcessedData = [];
+        dom.resultBody.innerHTML = '';
+        dom.resultSection.style.display = 'none';
+        hideIspPanels();
+        clearUndo();
+    }
+
+    const ICONS = {
+        pause: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg>',
+        play: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>',
+        link: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>'
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scrollBehavior = () => reducedMotion.matches ? 'auto' : 'smooth';
+
+    const SPRING = 'cubic-bezier(.34, 1.45, .64, 1)';
+
+    function popIn(el, scale, fromRect) {
+        if (reducedMotion.matches) return;
+        let move = '';
+        if (fromRect) {
+            const rect = el.getBoundingClientRect();
+            const dx = fromRect.left + fromRect.width / 2 - rect.left - rect.width / 2;
+            const dy = fromRect.top + fromRect.height / 2 - rect.top - rect.height / 2;
+            move = `translate(${dx}px, ${dy}px) `;
+        }
+        el.animate(
+            [{ opacity: 0.2, transform: `${move}scale(${scale})` }, { opacity: 1, transform: 'none' }],
+            { duration: fromRect ? 450 : 350, easing: fromRect ? 'cubic-bezier(.16, 1, .3, 1)' : SPRING }
+        );
+    }
+
+    const countFrames = new Map();
+    function countTo(el, target) {
+        cancelAnimationFrame(countFrames.get(el));
+        const from = el.offsetParent ? Number(el.innerText) || 0 : 0;
+        if (reducedMotion.matches || document.hidden || from === target) {
+            el.innerText = target;
+            return;
+        }
+        const startTime = performance.now();
+        const step = (now) => {
+            const progress = Math.min(1, Math.max(0, (now - startTime) / 700));
+            el.innerText = Math.round(from + (target - from) * (1 - (1 - progress) ** 3));
+            if (progress < 1) countFrames.set(el, requestAnimationFrame(step));
+        };
+        el.innerText = from;
+        countFrames.set(el, requestAnimationFrame(step));
+    }
+
+    function slideRows(row, offset) {
+        if (reducedMotion.matches) return;
+        for (let i = 0; row && i < 20; i++, row = row.nextElementSibling) {
+            row.animate(
+                [{ transform: `translateY(${offset}px)` }, { transform: 'none' }],
+                { duration: 300, easing: 'cubic-bezier(.16, 1, .3, 1)' }
+            );
+        }
+    }
+
+    function removeRow(row) {
+        if (reducedMotion.matches) {
+            row.remove();
+            return;
+        }
+        row.classList.add('row-leave');
+        return setTimeout(() => {
+            if (!row.isConnected) return;
+            const height = row.offsetHeight;
+            const next = row.nextElementSibling;
+            row.remove();
+            slideRows(next, height);
+        }, 380);
+    }
+
+    let lastRowTime = 0;
+    let rowBurst = 0;
+    function animateNewRow(row) {
+        const now = performance.now();
+        rowBurst = now - lastRowTime > 100 ? 0 : rowBurst + 1;
+        lastRowTime = now;
+        if (rowBurst >= 30) return;
+        row.style.setProperty('--delay', `${rowBurst * 40}ms`);
+        row.classList.add('row-enter');
+    }
+
+    let timelineChanged = false;
+
+    let modalOpener = null;
+    function openModal(modal, focusTarget) {
+        modalOpener = document.activeElement;
+        modal.style.display = 'flex';
+        focusTarget.focus();
+    }
+
+    function closeModal(modal) {
+        if (modal.style.display !== 'flex') return;
+        modal.style.display = 'none';
+        if (modalOpener?.isConnected) modalOpener.focus({ preventScroll: true });
+        modalOpener = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+        const modal = [...document.querySelectorAll('.modal-mask')].find(el => el.style.display === 'flex');
+        if (!modal) return;
+        if (e.key === 'Escape') {
+            closeModal(modal);
+        } else if (e.key === 'Tab') {
+            const items = [...modal.querySelectorAll('button, summary')];
+            const edge = e.shiftKey ? items[0] : items[items.length - 1];
+            if (document.activeElement === edge || !modal.contains(document.activeElement)) {
+                e.preventDefault();
+                (e.shiftKey ? items[items.length - 1] : items[0]).focus();
             }
         }
     });
 
-	function showToast(text) {
-		const toast = document.getElementById('toastNotify');
-		toast.innerText = text;
-		toast.style.display = 'block';
-		toast.style.opacity = '1';
-		setTimeout(() => {
-			toast.style.opacity = '0';
-			setTimeout(() => { toast.style.display = 'none'; }, 1000);
-		}, 1000); 
-	}
-	
+    let toastTimers = [];
+    function showToast(text) {
+        const toast = document.getElementById('toastNotify');
+        toastTimers.forEach(clearTimeout);
+        toast.style.display = 'block';
+        toast.style.opacity = '1';
+        toast.innerText = text;
+        toastTimers = [
+            setTimeout(() => { toast.style.opacity = '0'; }, 3500),
+            setTimeout(() => { toast.style.display = 'none'; }, 4200)
+        ];
+    }
+
+    function updateProcessHint() {
+        const hasChoice = [dom.originalSection, dom.savingsSection].some(el => el.style.display === 'flex');
+        dom.processHint.hidden = hasChoice;
+        if (rawSheetData.length > 0 && rawData.length === 0) {
+            dom.processHint.innerText = '檔案只有標題列，沒有可處理的資料';
+            return;
+        }
+        dom.processHint.innerText = dom.selects.ip.value && dom.selects.time.value
+            ? '沒有可處理的資料'
+            : '請先選擇上方的 IP 欄位與時間欄位';
+    }
+
     function updateSelectStyle(el) {
         if (el.value) el.classList.add('has-value');
         else el.classList.remove('has-value');
 		updateTableHighlight();
     }
 	
-    function renderIspCellHtml(ispResult, ip) {
-        let safeIp = escapeHtml(ip);
-        let linkUrl = (ispResult.source === 'ipwho.is') 
-            ? `https://ipwho.is/${safeIp}` 
-            : `http://ip-api.com/json/${safeIp}`;
-        
-        const safeSource = escapeHtml(ispResult.source);
-        const linkIcon = `<a href="${linkUrl}" target="_blank" class="link-icon" title="查看來源資料 (${safeSource})" type="button">🔗</a>`;
-        const apiRawValue = escapeHtml(ispResult.original);
-        const displayValue = escapeHtml(ispResult.display);
-        
-        return `<div><span class="original-data">API：${apiRawValue}</span></div>
-                <div><span class="converted-data">轉換：${displayValue}</span></div>${linkIcon}`;
+    function ispLabel(ispResult) {
+        return ispResult.asn ? `${ispResult.original} (AS${ispResult.asn})` : ispResult.original;
     }
 
-	async function retryRow(btn, ip) {
-		const row = btn.closest('tr');
-		const ispCell = row.cells[2]; 
-		
-		btn.disabled = true;
-		btn.innerText = '查詢中';
-		
-		delete ipCache[ip];
-		const ispResult = await fetchISP(ip);
-		ipCache[ip] = ispResult;
-		
-		if (ispResult.source === 'ipwho.is') dom.statusEl.innerText = '狀態: 重新呼叫 ipwho.is 完成';
-		else if (ispResult.source === 'ip-api') dom.statusEl.innerText = '狀態: 重新呼叫 ip-api 完成';
-	
-        ispCell.innerHTML = renderIspCellHtml(ispResult, ip);
-		
-		const rowIndex = row.rowIndex - 1; 
-		if(window.finalProcessedData && window.finalProcessedData[rowIndex]) {
-			window.finalProcessedData[rowIndex]['電信業者'] = ispResult.isMatched ? ispResult.display : ispResult.original;
-		}
+    function resolveIspName(record) {
+        const isp = record._isp;
+        const manual = isp.success ? manualNamesByGroup.get(ispLabel(isp)) : manualNamesByIp.get(record._ipKey);
+        return {
+            display: manual ?? isp.display,
+            exported: manual ?? (isp.isMatched ? isp.display : isp.original)
+        };
+    }
 
-		btn.disabled = false;
-		btn.innerText = '重呼';
-	}
-	
-	function deleteRow(btn) {
-		rowToDelete = btn.closest('tr');
-		document.getElementById('deleteConfirmModal').style.display = 'flex';
-	}
-	
-	document.getElementById('btnDoDelete').addEventListener('click', function() {
-		if (rowToDelete) {
-			const rowIndex = rowToDelete.rowIndex - 1;
-			if(window.finalProcessedData) window.finalProcessedData.splice(rowIndex, 1);
-            if (timelineDataCache[rowIndex]) {
-                 timelineDataCache.splice(rowIndex, 1);
-                 generateTimeline(true);
-            }
-			rowToDelete.remove();
-			updateRowIndices();
-			rowToDelete = null;
-		}
-		document.getElementById('deleteConfirmModal').style.display = 'none';
-	});
+    function renderIspCellHtml(record) {
+        const isp = record._isp;
+        const encodedIp = encodeURIComponent(record._ipKey);
+        const linkUrl = isp.source === 'geojs'
+            ? `https://get.geojs.io/v1/ip/geo/${encodedIp}.json`
+            : `https://ipwho.is/${encodedIp}`;
+        const linkIcon = record._valid && !isReservedAddress(record._ipKey)
+            ? `<a href="${linkUrl}" target="_blank" rel="noopener" class="link-icon" title="在新分頁開啟 ${escapeHtml(isp.source)} 的查詢結果">${ICONS.link}來源</a>`
+            : '';
+        const skipTag = record._noRequest ? '<span class="dup-tag">免投單</span>' : '';
 
-	document.getElementById('btnCancelDelete').addEventListener('click', function() {
-		document.getElementById('deleteConfirmModal').style.display = 'none';
-		rowToDelete = null;
-	});
-    
-    function updateRowIndices() {
-        Array.from(dom.resultBody.rows).forEach((r, idx) => { r.cells[0].innerText = idx + 1; });
+        return `<div><span class="original-data">API：${escapeHtml(ispLabel(isp))}</span></div>
+                <div><span class="converted-data">轉換：${escapeHtml(resolveIspName(record).display)}</span></div>${skipTag}${linkIcon}`;
+    }
+
+    function applyIsp(record, ispResult) {
+        record._isp = ispResult;
+        record._noRequest = isNoRequestIP(record._ipKey, ispResult);
+        record['電信業者'] = resolveIspName(record).exported;
+        record._row.cells[2].innerHTML = renderIspCellHtml(record);
+    }
+
+    async function retryRow(btn, record) {
+        if (!record._valid) { showToast('IP 格式錯誤，無法查詢'); return; }
+        if (isReservedAddress(record._ipKey)) { showToast('內網或保留位址，外部查不到業者'); return; }
+
+        btn.disabled = true;
+        btn.innerText = '查詢中';
+        const ispResult = await fetchISP(record._ipKey);
+        btn.disabled = false;
+        btn.innerText = '重呼';
+
+        if (ispResult.success) ipCache[record._ipKey] = ispResult;
+        if (!window.finalProcessedData.includes(record)) return;
+
+        if (ispResult.success) {
+            window.finalProcessedData
+                .filter(item => item._ipKey === record._ipKey)
+                .forEach(item => applyIsp(item, ispResult));
+            dataVersion++;
+            sidebarStale = true;
+            refreshStaleSidebar();
+            dom.statusEl.innerText = `狀態: 重新呼叫 ${ispResult.source} 完成`;
+        } else {
+            const message = record._isp.success ? '重新查詢失敗，保留原本結果' : '重新查詢失敗';
+            dom.statusEl.innerText = `狀態: ${message}`;
+            showToast(message);
+        }
+    }
+
+    dom.resultBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const row = btn.closest('tr');
+        const record = window.finalProcessedData.find(item => item._row === row);
+        if (!record) return;
+        if (btn.dataset.action === 'retry') {
+            dom.resultSection.classList.remove('is-done');
+            retryRow(btn, record);
+        } else {
+            if (e.detail < 2) deleteRecord(record, e.detail === 0);
+        }
+    });
+
+    dom.resultBody.addEventListener('keydown', (e) => {
+        if (e.repeat && e.key === 'Enter' && e.target.closest('.btn-delete')) e.preventDefault();
+    });
+
+    const UNDO_MS = 8000;
+
+    function deleteRecord(record, byKeyboard) {
+        clearUndo();
+        const index = window.finalProcessedData.indexOf(record);
+        window.finalProcessedData.splice(index, 1);
+        dataVersion++;
+        record._rowIds.forEach(id => deletedRowIds.add(id));
+        const leaveTimer = removeRow(record._row);
+        updateTimelineAndStats();
+        refreshResultRows();
+        showUndo(record, index, leaveTimer);
+
+        if (!byKeyboard) {
+            document.activeElement.blur();
+            return;
+        }
+        const next = window.finalProcessedData[Math.min(index, window.finalProcessedData.length - 1)];
+        const focusTarget = next ? next._row.querySelector('.btn-delete') : document.getElementById('btnUndo');
+        focusTarget.focus({ preventScroll: true });
+    }
+
+    function showUndo(record, index, leaveTimer) {
+        const bar = document.getElementById('undoBar');
+        const time = document.getElementById('undoTime');
+        let remaining = UNDO_MS;
+        let lastTick = performance.now();
+        const countdown = setInterval(() => {
+            const now = performance.now();
+            if (!bar.matches(':hover') && !bar.querySelector(':focus-visible')) remaining -= now - lastTick;
+            lastTick = now;
+            time.style.transform = `scaleX(${Math.max(0, remaining) / UNDO_MS})`;
+            if (remaining <= 0) clearUndo();
+        }, 100);
+        lastDeleted = { record, index, leaveTimer, countdown };
+
+        time.style.transform = 'none';
+        bar.hidden = false;
+        document.getElementById('undoText').innerText = `已刪除第 ${index + 1} 筆　${record['IP:Port'] || '(IP 空白)'}`;
+        popIn(bar, 0.85);
+    }
+
+    function undoDelete(e) {
+        if (!lastDeleted) return;
+        const { record, index, leaveTimer } = lastDeleted;
+        clearUndo();
+        clearTimeout(leaveTimer);
+
+        const row = record._row;
+        const nextRow = window.finalProcessedData[index]?._row ?? null;
+        const wasRemoved = !row.isConnected;
+        window.finalProcessedData.splice(index, 0, record);
+        dataVersion++;
+        record._rowIds.forEach(id => deletedRowIds.delete(id));
+        row.classList.remove('row-leave');
+        row.classList.add('row-enter');
+        row.style.setProperty('--delay', '0ms');
+        dom.resultBody.insertBefore(row, nextRow);
+        if (wasRemoved) slideRows(nextRow, -row.offsetHeight);
+
+        applyIsp(record, ipCache[record._ipKey] || record._isp);
+        updateTimelineAndStats();
+        refreshResultRows();
+        if (isProcessed && dom.resultSection.classList.contains('is-done')) showDoneStatus();
+
+        const rect = row.getBoundingClientRect();
+        if (rect.top < 64 || rect.bottom > window.innerHeight) row.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+        if (e?.detail === 0) row.querySelector('.btn-delete').focus({ preventScroll: true });
+    }
+
+    document.getElementById('btnUndo').addEventListener('click', undoDelete);
+
+    function renderDupTags(positions) {
+        return positions.length > 1 ? positions.map(n => `<span class="dup-tag">${n}</span>`).join('') : '';
+    }
+
+    function groupPositions(items, getKey) {
+        const map = new Map();
+        items.forEach((item, idx) => {
+            const key = getKey(item);
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(idx + 1);
+        });
+        return map;
+    }
+
+    function refreshResultRows() {
+        const records = window.finalProcessedData;
+        records.forEach((record, idx) => { record._row.cells[0].innerText = idx + 1; });
+        if (!isRunning) {
+            const positions = groupPositions(records, item => item._dupKey);
+            records.forEach(record => {
+                const box = record._row.querySelector('.dup-tag-container');
+                if (box) box.innerHTML = renderDupTags(positions.get(record._dupKey));
+            });
+        }
+        renderSidebar();
     }
 
 	function updateTableHighlight() {
@@ -1183,98 +1229,153 @@
 		});
 	}
 
-    function handleFile(file, retainResults = false) {
-        if (!retainResults) {
-            rawSheetData = [];
-            resetAppState();
-            dom.fileNameDisplay.innerText = `${file.name}`;
+    function getSelectedColumns() {
+        if (!dom.headerCheck.checked) return {};
+        return Object.fromEntries(Object.entries(dom.selects).map(([name, el]) => [name, el.value]));
+    }
+
+    function readSheet(name) {
+        return XLSX.utils.sheet_to_json(currentWorkbook.Sheets[name], {header: 1});
+    }
+
+    function openSheet(name, rows, previousColumns) {
+        currentSheet = name;
+        rawSheetData = rows;
+        reparseData(previousColumns);
+    }
+
+    function readCsv(text) {
+        const workbook = XLSX.read(text, {type: 'string'});
+        if (!text.includes('::')) return workbook;
+
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const plainWorkbook = XLSX.read(text, {type: 'string', raw: true});
+        const plainSheet = plainWorkbook.Sheets[plainWorkbook.SheetNames[0]];
+        Object.keys(plainSheet).forEach(address => {
+            const value = plainSheet[address].v;
+            if (typeof value === 'string' && value.includes('::') && parseAddress(value).valid) {
+                sheet[address] = { t: 's', v: value };
+            }
+        });
+        return workbook;
+    }
+
+    function listSheets(workbook) {
+        const isHidden = (index) => !!workbook.Workbook?.Sheets?.[index]?.Hidden;
+        const visible = workbook.SheetNames.filter((name, index) => !isHidden(index));
+        return visible.length > 0 ? visible : workbook.SheetNames;
+    }
+
+    function handleFile(file, isSameFile = false) {
+        if (typeof XLSX === 'undefined') {
+            alert('讀取檔案的元件載入失敗，請確認網路後重新整理頁面');
+            return;
         }
+        const loadId = ++currentLoad;
+        const isCsv = /\.csv$/i.test(file.name);
+        const previousColumns = isSameFile ? null : getSelectedColumns();
+        resetAppState();
+        dom.fileNameDisplay.innerText = `${file.name}`;
+        popIn(dom.fileNameDisplay, 0.5);
 		
         const reader = new FileReader();
         const encoding = dom.encodingSelect.value;
         
         reader.onload = function(e) {
-            let workbook;
+            if (loadId !== currentLoad) return;
             try {
-                if (file.name.endsWith('.csv')) {
-                    workbook = XLSX.read(e.target.result, {type: 'string'});
-                } else {
-                    workbook = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+                currentWorkbook = isCsv
+                    ? readCsv(e.target.result)
+                    : XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+
+                const sheetNames = listSheets(currentWorkbook);
+                const sheetName = sheetNames.find(name => readSheet(name).length > 0);
+                if (!sheetName) {
+                    dom.mappingSection.style.display = 'none';
+                    alert("檔案內容為空");
+                    return;
                 }
 
-                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                rawSheetData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
-
-                if (rawSheetData.length === 0) { alert("檔案內容為空"); return; }
-                
-                reparseData();
+                dom.encodingField.hidden = !isCsv;
+                dom.sheetField.hidden = isCsv;
+                dom.sheetSelect.replaceChildren(...sheetNames.map(name => new Option(name, name)));
+                dom.sheetSelect.value = sheetName;
+                openSheet(sheetName, readSheet(sheetName), previousColumns);
+                if (sheetNames.length > 1) showToast(`檔案有 ${sheetNames.length} 個工作表，目前讀取「${sheetName}」`);
 
 				setTimeout(() => {
-                    if (!retainResults) {
-                        dom.mappingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
+                    dom.mappingSection.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
                 }, 100);
             } catch (err) {
                 console.error(err);
+                dom.mappingSection.style.display = 'none';
                 alert("檔案讀取失敗，請確認格式或嘗試更換編碼");
             }
         };
 
-        if (file.name.endsWith('.csv')) {
+        if (isCsv) {
             reader.readAsText(file, encoding);
         } else {
             reader.readAsArrayBuffer(file);
         }
     }
 
-    function resetAppState(clearRawSheet = true) {
-        isProcessed = false;
-        firstRowBackup = null;
-        firstDataBackup = null;
-        if(clearRawSheet) rawSheetData = [];
+    function resetAppState() {
+        clearResults();
+        rawSheetData = [];
         rawData = [];
-        window.finalProcessedData = [];
+        rawRowIds = [];
+        sourceRecords = [];
         timelineDataCache = [];
         savingsData = null;
-        dom.resultBody.innerHTML = '';
-        dom.resultSection.style.display = 'none';
+        originalDupMap = new Map();
+        deletedRowIds = new Set();
+        manualNamesByGroup = new Map();
+        manualNamesByIp = new Map();
         dom.timelineSection.style.display = 'none'; 
         dom.savingsSection.style.display = 'none';
-        dom.progressContainer.style.display = 'none';
-        dom.progressBar.style.width = '0%';
-        dom.progressText.innerText = '0%';
+        dom.originalSection.style.display = 'none';
+        dom.portNote.hidden = true;
+        setProgress(0);
         dom.statusEl.innerText = '等待處理中...';
     }
 
-    function reparseData() {
-        const hasHeader = dom.headerCheck.checked;
-        
-        if (hasHeader) {
-            headers = rawSheetData[0];
-            const dataRows = rawSheetData.slice(1);
-            rawData = dataRows.map(row => {
-                let obj = {};
-                headers.forEach((h, index) => { obj[h] = row[index]; });
-                return obj;
-            });
-        } else {
-            const maxCols = rawSheetData[0].length;
-            headers = Array.from({length: maxCols}, (_, i) => `第${i+1}欄`);
-            rawData = rawSheetData.map(row => {
-                let obj = {};
-                headers.forEach((h, index) => { obj[h] = row[index]; });
-                return obj;
-            });
-        }
+    function buildHeaders(firstRow, width) {
+        const used = new Set();
+        return Array.from({ length: width }, (_, i) => {
+            const base = String(firstRow?.[i] ?? '').trim() || `第${i+1}欄`;
+            let name = base;
+            for (let n = 2; used.has(name); n++) name = `${base} (${n})`;
+            used.add(name);
+            return name;
+        });
+    }
 
-        renderMappingSection(headers, rawData.slice(0, 5));
+    function reparseData(previousColumns = null) {
+        const hasHeader = dom.headerCheck.checked;
+        const width = rawSheetData.reduce((max, row) => Math.max(max, row.length), 0);
+        headers = buildHeaders(hasHeader ? rawSheetData[0] : null, width);
+
+        rawData = [];
+        rawRowIds = [];
+        rawSheetData.forEach((row, rowId) => {
+            if (hasHeader && rowId === 0) return;
+            if (!row.some(cell => String(cell ?? '').trim() !== '')) return;
+            const obj = {};
+            headers.forEach((h, index) => { obj[h] = row[index]; });
+            rawData.push(obj);
+            rawRowIds.push(rowId);
+        });
+
+        renderMappingSection(headers, rawData.slice(0, 5), previousColumns);
+        timelineChanged = true;
         
         if(dom.selects.ip.value && dom.selects.time.value) {
             updateTimelineAndStats();
         }
     }
 
-    function renderMappingSection(headers, previewData) {
+    function renderMappingSection(headers, previewData, previousColumns) {
 		const prevIdx = {
             ip: dom.selects.ip.selectedIndex,
             time: dom.selects.time.selectedIndex,
@@ -1300,12 +1401,19 @@
 		updateSelect(dom.selects.time, false);
 		updateSelect(dom.selects.port, true);
 		
-		if (prevIdx.ip > 0 && prevIdx.ip < dom.selects.ip.options.length) dom.selects.ip.selectedIndex = prevIdx.ip;
-		if (prevIdx.time > 0 && prevIdx.time < dom.selects.time.options.length) dom.selects.time.selectedIndex = prevIdx.time;
-		if (prevIdx.port > 0 && prevIdx.port < dom.selects.port.options.length) dom.selects.port.selectedIndex = prevIdx.port;
+		Object.entries(dom.selects).forEach(([name, el]) => {
+            if (previousColumns) {
+                const index = headers.indexOf(previousColumns[name]);
+                if (index > -1) el.selectedIndex = index + el.options.length - headers.length;
+            } else if (prevIdx[name] > 0 && prevIdx[name] < el.options.length) {
+                el.selectedIndex = prevIdx[name];
+            }
+            el.classList.toggle('has-value', !!el.value);
+        });
 
 		renderPreviewTable(headers, previewData);
 		updateTableHighlight();
+		updateProcessHint();
 	}
 
 	function renderPreviewTable(headers, data) {
@@ -1361,43 +1469,53 @@
         const timeCol = dom.selects.time.value;
         const portCol = dom.selects.port.value;
 
-        if (!ipCol || !timeCol || rawData.length === 0) return;
+        if (!ipCol || !timeCol) return;
 
-        timelineDataCache = [];
-        
-        rawData.forEach(row => {
-            const originalIP = row[ipCol] || '';
-            const originalTime = row[timeCol];
-            const formattedIP = portCol && row[portCol] ? `${originalIP}:${row[portCol]}` : originalIP;
-
-            if (originalIP && originalTime) {
-                let dateObj = parseFlexibleDate(originalTime);
-                if (dateObj) {
-                    const dMinus = new Date(dateObj.getTime() - 30 * 60000);
-                    const dPlus = new Date(dateObj.getTime() + 30 * 60000);
-                    timelineDataCache.push({
-                        key: formattedIP,
-						rawIP: originalIP,
-                        timeObj: dateObj,
-                        tMinusObj: dMinus,
-                        tPlusObj: dPlus,
-                        originalTimeString: originalTime 
-                    });
-                }
-            }
+        let badPortCount = 0;
+        sourceRecords = [];
+        rawData.forEach((row, idx) => {
+            if (deletedRowIds.has(rawRowIds[idx])) return;
+            const address = parseAddress(row[ipCol]);
+            const portText = portCol ? String(row[portCol] ?? '').trim() : '';
+            const ports = [portText, address.port].map(parsePort);
+            const port = ports[0].value || ports[1].value;
+            if (!isIPv6(address.ip) && ports.some(item => item.isBad)) badPortCount++;
+            const time = row[timeCol];
+            const date = parseFlexibleDate(time);
+            sourceRecords.push({
+                rowId: rawRowIds[idx],
+                ip: address.ip,
+                ipKey: address.key,
+                valid: address.valid,
+                label: buildIpKey(address.ip, port),
+                key: buildIpKey(address.key, port),
+                time: time,
+                date: date && !isNaN(date.getTime()) ? date : null
+            });
         });
+
+        dom.portNote.hidden = badPortCount === 0;
+        dom.portNote.innerText = badPortCount > 0
+            ? `有 ${badPortCount} 筆 Port 無效 (須為 1～65535)，不會列入`
+            : '';
+
+        timelineDataCache = sourceRecords.filter(rec => rec.ip && rec.date).map(rec => ({
+            key: rec.key,
+            label: rec.label,
+            source: rec,
+            timeObj: rec.date,
+            tMinusObj: new Date(rec.date.getTime() - 30 * 60000),
+            tPlusObj: new Date(rec.date.getTime() + 30 * 60000),
+            originalTimeString: rec.time
+        }));
 
         generateTimeline(true);
         calculateSavings(); 
 		calculateOriginalDuplicates();
+        updateProcessHint();
     }
 
     function calculateSavings() {
-        if (timelineDataCache.length === 0) {
-            dom.savingsSection.style.display = 'none';
-            return;
-        }
-
         const groups = {};
         timelineDataCache.forEach(d => {
             if (!groups[d.key]) groups[d.key] = [];
@@ -1409,7 +1527,7 @@
         let originalCount = 0;
         let mergedCount = 0;
         let mergedGroups = []; 
-        let detailsHtml = '<ul class="mb-0" style="padding-left: 0; list-style: none;">';
+        let detailsHtml = '<ul class="savings-list-container">';
 
         for (const [key, items] of Object.entries(groups)) {
             originalCount += items.length;
@@ -1429,36 +1547,40 @@
                 let current = { 
                     start: intervals[0].start, 
                     end: intervals[0].end, 
-                    originalTimes: [intervals[0].originalTime]
+                    originalTimes: [intervals[0].originalTime],
+                    rowIds: [intervals[0].obj.source.rowId]
                 };
                 for (let i = 1; i < intervals.length; i++) {
                     if (intervals[i].start < current.end) {
                         current.end = Math.max(current.end, intervals[i].end);
                         current.originalTimes.push(intervals[i].originalTime);
+                        current.rowIds.push(intervals[i].obj.source.rowId);
                     } else {
                         merged.push(current);
                         current = { 
                             start: intervals[i].start, 
                             end: intervals[i].end, 
-                            originalTimes: [intervals[i].originalTime]
+                            originalTimes: [intervals[i].originalTime],
+                            rowIds: [intervals[i].obj.source.rowId]
                         };
                     }
                 }
                 merged.push(current);
             }
 
-            mergedCount += merged.length;
+            const exportCount = merged.reduce((sum, m) => sum + Math.ceil((m.end - m.start) / 3600000), 0);
+            mergedCount += exportCount;
             let mergedMins = 0;
             merged.forEach(m => {
                 const duration = (m.end - m.start) / 60000;
                 mergedMins += duration;
                 
                 mergedGroups.push({
-                    key: key,
-					rawIP: items[0].rawIP,
+                    ...items[0].source,
                     start: m.start,
                     end: m.end,
-                    originalTimes: m.originalTimes
+                    originalTimes: m.originalTimes,
+                    rowIds: m.rowIds
                 });
             });
             totalMergedMinutes += mergedMins;
@@ -1468,26 +1590,30 @@
                 detailsHtml += `
                     <li class="savings-list-item">
                         <div class="savings-row-top">
-                            <span class="savings-ip">${escapeHtml(key)}</span>
+                            <span class="savings-ip">${escapeHtml(items[0].label)}</span>
                         </div>
                         <div class="savings-row-bottom">
                             <span class="savings-badge">省 ${savedMins} 分鐘</span>
-                            <span class="savings-desc">原始 ${items.length} 筆 &rarr; 合併後 ${merged.length} 筆</span>
+                            <span class="savings-desc">原始 ${items.length} 筆 &rarr; 匯出 ${exportCount} 筆</span>
                         </div>
                     </li>`;
             }
         }
-        detailsHtml = `<ul class="savings-list-container">${detailsHtml}</ul>`;
+        const unmerged = sourceRecords.filter(rec => !rec.ip || !rec.date);
+        const warningHtml = unmerged.length > 0
+            ? `<div class="text-danger small">有 ${unmerged.length} 筆的 IP 空白或時間無法解析，不會合併，但仍會列在結果中。</div>`
+            : '';
+        detailsHtml = `${warningHtml}${detailsHtml}</ul>`;
 
         const savedMinutes = Math.round(totalOriginalMinutes - totalMergedMinutes);
         const reducedRequests = originalCount - mergedCount;
 
-        dom.savingsMin.innerText = savedMinutes;
-        dom.savingsCount.innerText = reducedRequests;
+        countTo(dom.savingsMin, savedMinutes);
+        countTo(dom.savingsCount, reducedRequests);
         dom.savingsDetailsList.innerHTML = detailsHtml;
 
-        dom.savingsSection.style.display = 'block';
-        savingsData = mergedGroups; 
+        savingsData = mergedGroups.concat(unmerged.map(toProcessItem));
+        dom.savingsSection.style.display = savingsData.length > 0 ? 'flex' : 'none';
     }
 	
     function calculateOriginalDuplicates() {
@@ -1496,46 +1622,34 @@
         const portCol = dom.selects.port.value;
         
         if (!ipCol || !timeCol || rawData.length === 0) {
-            document.getElementById('originalStatsSection').style.display = 'none';
+            dom.originalSection.style.display = 'none';
             return;
         }
 
-        originalDupMap = {}; 
-        
-        rawData.forEach((row, idx) => {
-            const originalIP = row[ipCol] || '';
-            const originalTime = row[timeCol];
-            const formattedIP = portCol && row[portCol] ? `${originalIP}:${row[portCol]}` : originalIP;
-            const uniqueKey = `${formattedIP}|${originalTime}`;
-            
-            if (!originalDupMap[uniqueKey]) originalDupMap[uniqueKey] = [];
-            originalDupMap[uniqueKey].push(idx);
+        originalDupMap = new Map();
+        sourceRecords.forEach(rec => {
+            const uniqueKey = getDupKey(rec);
+            if (!originalDupMap.has(uniqueKey)) originalDupMap.set(uniqueKey, []);
+            originalDupMap.get(uniqueKey).push(rec);
         });
 
         let duplicateItems = 0;
         let reducedQueries = 0;
         let detailsHtml = '<ul class="savings-list-container">';
-        let hasDuplicates = false;
 
-        for (const [key, indices] of Object.entries(originalDupMap)) {
-            if (indices.length > 1) {
-                hasDuplicates = true;
-                const count = indices.length;
+        for (const records of originalDupMap.values()) {
+            if (records.length > 1) {
+                const count = records.length;
                 duplicateItems += count;
                 reducedQueries += (count - 1); 
                 
-                const [ipPart, rawTimePart] = key.split('|');
-                
-                let displayTime = rawTimePart;
-                const dateObj = parseFlexibleDate(rawTimePart);
-                if (dateObj) {
-                    displayTime = formatTimeNoMs(dateObj);
-                }
+                const { label, time, date } = records[0];
+                const displayTime = date ? formatTimeNoMs(date) : time;
 
                 detailsHtml += `
                     <li class="savings-list-item">
                         <div class="savings-row-top">
-                            <span class="savings-ip" style="color:#084298">${escapeHtml(ipPart)}</span>
+                            <span class="savings-ip">${escapeHtml(label)}</span>
                         </div>
                         <div class="savings-row-bottom">
                             <span class="savings-badge savings-badge-blue">
@@ -1548,23 +1662,28 @@
         }
         detailsHtml += '</ul>';
 
-        if (hasDuplicates) {
-            document.getElementById('origDupItems').innerText = duplicateItems;
-            document.getElementById('origReducedCount').innerText = reducedQueries;
-            document.getElementById('originalDetailsList').innerHTML = detailsHtml;
-            document.getElementById('originalStatsSection').style.display = 'block';
-        } else {
-            document.getElementById('originalStatsSection').style.display = 'none';
-        }
+        countTo(document.getElementById('origDupItems'), duplicateItems);
+        countTo(document.getElementById('origReducedCount'), reducedQueries);
+        document.getElementById('originalDetailsList').innerHTML = duplicateItems > 0
+            ? detailsHtml
+            : '<div class="text-muted small">沒有重複資料</div>';
+        dom.originalSection.style.display = sourceRecords.length > 0 ? 'flex' : 'none';
     }
 
     function generateTimeline(useCache = true) {
         const container = dom.timelineContainer;
         const mode = document.querySelector('input[name="timelineMode"]:checked').value;
+        const scrollLeft = timelineChanged ? 0 : container.scrollLeft;
         container.innerHTML = '';
         
         let dataToProcess = useCache && timelineDataCache.length > 0 ? timelineDataCache : timelineDataCache;
-        if (dataToProcess.length === 0) return;
+        container.classList.toggle('is-animated', timelineChanged && dataToProcess.length <= 300);
+        timelineChanged = false;
+        if (dataToProcess.length === 0) {
+            dom.timelineSection.style.display = 'none';
+            return;
+        }
+        dom.timelineSection.style.display = 'block';
 
         let minTime = Infinity;
         let maxTime = -Infinity;
@@ -1588,6 +1707,8 @@
             else stepMs = 6 * 60 * 60 * 1000;
         }
 
+        while ((maxTime - minTime) / stepMs > 2000) stepMs *= 2;
+
         let startTime = Math.floor(minTime / stepMs) * stepMs;
         if(mode === 'fit') startTime -= stepMs; 
 
@@ -1607,7 +1728,7 @@
 
         if (mode === 'scale') {
             const minutes = totalDuration / 60000;
-            const pxPerMin = 2; 
+            const pxPerMin = 2.4;
             const totalPx = Math.max(minutes * pxPerMin, container.offsetWidth);
             trackWidthStyle = `${totalPx}px`;
             const bgSizePct = (stepMs / totalDuration) * 100;
@@ -1619,7 +1740,7 @@
         
         const axisLabel = document.createElement('div');
         axisLabel.className = 'timeline-axis-label-area';
-        axisLabel.innerHTML = '<span class="tl-idx" style="background:transparent; border:none; font-size:0.75rem;">#</span><span style="padding:4px; font-weight:bold; color:#495057; font-size:0.75rem;">IP/Port</span>';
+        axisLabel.innerHTML = '<span class="tl-idx" style="background:transparent; border:none; font-size:0.78rem;">#</span><span style="padding:4px; font-weight:bold; font-size:0.78rem;">IP:Port</span>';
         
         const resizer = document.createElement('div');
         resizer.className = 'timeline-resizer';
@@ -1671,10 +1792,11 @@
         for (const [key, items] of Object.entries(groups)) {
             const row = document.createElement('div');
             row.className = 'timeline-row';
+            row.style.setProperty('--row', Math.min(groupIndex, 15));
             
             const label = document.createElement('div');
             label.className = 'timeline-label';
-            const safeKey = escapeHtml(key);
+            const safeKey = escapeHtml(items[0].label);
             label.innerHTML = `<span class="tl-idx">${groupIndex}</span><span class="tl-key" title="${safeKey}">${safeKey}</span>`;
             row.appendChild(label);
             groupIndex++;
@@ -1723,6 +1845,7 @@
                     
                     if (prevCount < 2 && activeCount >= 2) overlapStart = p.t;
                     else if (prevCount >= 2 && activeCount < 2 && overlapStart !== null) {
+                         if (p.t === overlapStart) { overlapStart = null; return; }
                          const parentUnion = mergedIntervals.find(m => overlapStart >= m.s && p.t <= m.e);
                          overlaps.push({
                              start: overlapStart, 
@@ -1739,7 +1862,11 @@
                 const startPct = ((item.tMinusObj.getTime() - startTime) / totalDuration) * 100;
                 const widthPct = ((item.tPlusObj.getTime() - item.tMinusObj.getTime()) / totalDuration) * 100;
                 const centerPct = ((item.timeObj.getTime() - startTime) / totalDuration) * 100;
-                const tooltipText = `匯入時間：${fmt(item.timeObj)}\n時間區間：${fmt(item.tMinusObj)} ~ ${fmt(item.tPlusObj)}\n重複時段：無`;
+                const overlapText = overlaps
+                    .filter(ov => ov.start < item.tPlusObj.getTime() && ov.end > item.tMinusObj.getTime())
+                    .map(ov => `${fmt(new Date(Math.max(ov.start, item.tMinusObj.getTime())))} ~ ${fmt(new Date(Math.min(ov.end, item.tPlusObj.getTime())))}`)
+                    .join('、') || '無';
+                const tooltipText = `匯入時間：${fmt(item.timeObj)}\n時間區間：${fmt(item.tMinusObj)} ~ ${fmt(item.tPlusObj)}\n重複時段：${overlapText}`;
                 const bar = document.createElement('div');
 				
                 bar.className = 'tl-bar';
@@ -1760,7 +1887,7 @@
                 const widthPct = ((ov.end - ov.start) / totalDuration) * 100;
                 const unionStartStr = fmt(new Date(ov.unionStart));
                 const unionEndStr = fmt(new Date(ov.unionEnd));
-                const ovTooltip = `匯入時間：(多筆重疊)\n時間區間：${unionStartStr} ~ ${unionEndStr}\n重複時段：${unionStartStr} ~ ${unionEndStr}`;
+                const ovTooltip = `匯入時間：(多筆重疊)\n合併後區間：${unionStartStr} ~ ${unionEndStr}\n重複時段：${fmt(new Date(ov.start))} ~ ${fmt(new Date(ov.end))}`;
                 const ovBar = document.createElement('div');
                 
 				ovBar.className = 'tl-overlap';
@@ -1773,48 +1900,37 @@
             row.appendChild(track);
             container.appendChild(row);
         }
-        
-        dom.timelineSection.style.display = 'block';
+        container.scrollLeft = scrollLeft;
     }
 
     function setupResizer(resizer) {
-        let isResizing = false;
-        let startX, startWidth;
-
         resizer.addEventListener('mousedown', function(e) {
-            isResizing = true;
-            startX = e.pageX;
+            const startX = e.pageX;
             const currentWidthStr = getComputedStyle(document.documentElement).getPropertyValue('--label-width').trim();
-            startWidth = parseInt(currentWidthStr, 10) || 280;
-            
-            resizer.classList.add('resizing');
-            document.body.style.cursor = 'col-resize'; 
-            e.preventDefault(); 
-        });
+            const startWidth = parseInt(currentWidthStr, 10) || 280;
 
-        document.addEventListener('mousemove', function(e) {
-            if (!isResizing) return;
-            const diff = e.pageX - startX;
-            const newWidth = Math.max(100, startWidth + diff);
-            document.documentElement.style.setProperty('--label-width', `${newWidth}px`);
-        });
-
-        document.addEventListener('mouseup', function() {
-            if (isResizing) {
-                isResizing = false;
+            const onMove = (event) => {
+                const newWidth = Math.max(100, startWidth + event.pageX - startX);
+                document.documentElement.style.setProperty('--label-width', `${newWidth}px`);
+            };
+            const onUp = () => {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
                 resizer.classList.remove('resizing');
                 document.body.style.cursor = '';
-            }
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            resizer.classList.add('resizing');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault();
         });
     }
 
-    dom.btnProcess.addEventListener('click', async () => {
-        runProcess(false);
-    });
+    dom.btnProcess.addEventListener('click', () => startProcess(false));
 
-    dom.btnMoneyProcess.addEventListener('click', async () => {
-        runProcess(true);
-    });
+    dom.btnMoneyProcess.addEventListener('click', () => startProcess(true));
 	
     function formatTimeNoMs(dateObj) {
         if (!dateObj || isNaN(dateObj.getTime())) return "";
@@ -1822,6 +1938,11 @@
         return `${dateObj.getFullYear()}/${pad(dateObj.getMonth()+1)}/${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
     }
 	
+    function startProcess(isMoneySaving) {
+        runProcess(isMoneySaving);
+        if (isRunning) dom.resultSection.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    }
+
 	function formatDuration(ms) {
         let seconds = Math.floor(ms / 1000);
         let hours = Math.floor(seconds / 3600);
@@ -1832,283 +1953,278 @@
         return `${pad(hours)}時${pad(minutes)}分${pad(seconds)}秒`;
     }
 
+    function getDupKey(rec) { return `${rec.key}|${rec.time}`; }
+
+    function toProcessItem(rec) {
+        return {
+            ...rec,
+            start: rec.date ? rec.date.getTime() - 30 * 60000 : null,
+            end: rec.date ? rec.date.getTime() + 30 * 60000 : null,
+            originalTimes: [rec.time],
+            rowIds: [rec.rowId]
+        };
+    }
+
+    function renderTimeCellHtml(item, isMoneySaving, dupTagsHtml) {
+        const hasTime = item.start !== null;
+        const formatTime = (t) => {
+            const d = hasTime ? parseFlexibleDate(t) : null;
+            return escapeHtml(d ? formatTimeNoMs(d) : (t ?? ''));
+        };
+        let headHtml;
+
+        if (isMoneySaving) {
+            const tags = item.originalTimes.map(t => `<span class="tag-original">${formatTime(t)}</span>`).join('');
+            headHtml = `<div class="original-time-stack">${tags}</div>`;
+            if (hasTime) {
+                const diff = item.end - item.start;
+                const splitCount = Math.ceil(diff / 3600000);
+                const splitText = splitCount > 1 ? ` → 拆分成${splitCount}筆資料` : '';
+                headHtml += `<div class="range-note">時間區間為${formatDuration(diff)}${splitText}</div>`;
+            }
+        } else {
+            headHtml = `<div><span class="tag-original">原始時間：${formatTime(item.time)}</span></div>
+                        <div class="dup-tag-container">${dupTagsHtml}</div>`;
+        }
+
+        const half = (ts) => `
+            <div class="time-cell-half">
+                <div class="text-visual">${hasTime ? formatDateForDisplay(new Date(ts)) : ''}</div>
+                <div>${hasTime ? formatDate(new Date(ts)) : '格式錯誤'}</div>
+            </div>`;
+        return `${headHtml}<div class="time-group">${half(item.start)}${half(item.end)}</div>`;
+    }
+
+    function appendResultRow(item, ispResult, isMoneySaving, dupTagsHtml) {
+        const hasTime = item.start !== null;
+        const tr = dom.resultBody.insertRow();
+        animateNewRow(tr);
+        const record = {
+            '類別': 'IP',
+            '電信業者': '',
+            'IP:Port': item.label,
+            '時間-30分': hasTime ? formatDate(new Date(item.start)) : '格式錯誤',
+            '時間+30分': hasTime ? formatDate(new Date(item.end)) : '格式錯誤',
+            '備註': '通訊使用者資料',
+            _row: tr,
+            _rowIds: item.rowIds,
+            _ipKey: item.ipKey,
+            _valid: item.valid,
+            _dupKey: isMoneySaving ? null : getDupKey(item),
+            _tsStart: isMoneySaving ? item.start : null,
+            _tsEnd: isMoneySaving ? item.end : null
+        };
+        window.finalProcessedData.push(record);
+        dataVersion++;
+
+        tr.insertCell().innerText = window.finalProcessedData.length;
+        tr.insertCell().innerText = 'IP';
+        tr.insertCell();
+        const tdIp = tr.insertCell();
+        tdIp.innerHTML = escapeHtml(item.label).replace(/:(?=[0-9a-f])/gi, isIPv6(item.label) ? ':<wbr>' : ':');
+        tdIp.classList.toggle('is-wrap', !item.valid || isIPv6(item.label));
+        const tdTime = tr.insertCell();
+        tdTime.colSpan = 2;
+        tdTime.innerHTML = renderTimeCellHtml(item, isMoneySaving, dupTagsHtml);
+        tr.insertCell().innerText = '通訊使用者資料';
+        tr.insertCell().innerHTML = `
+            <div class="btn-action-group">
+                <button type="button" class="btn btn-action-sm btn-retry" data-action="retry">重呼</button>
+                <button type="button" class="btn btn-action-sm btn-delete" data-action="delete">刪除</button>
+            </div>`;
+        applyIsp(record, ispResult);
+    }
+
+    function showDoneStatus() {
+        const badTimeCount = window.finalProcessedData.filter(rec => rec['時間-30分'] === '格式錯誤').length;
+        dom.statusEl.setAttribute('aria-live', 'polite');
+        dom.resultSection.classList.toggle('is-done', badTimeCount === 0);
+        dom.statusEl.innerText = badTimeCount > 0
+            ? `處理完成，${badTimeCount} 筆時間無法解析，請確認`
+            : '處理完成';
+    }
+
     async function runProcess(isMoneySaving) {
+        if (!dom.selects.ip.value || !dom.selects.time.value) { alert("請選擇 IP 與時間欄位"); return; }
+
+        clearResults();
+        const runId = currentRun;
+        const isStale = () => runId !== currentRun;
         currentProcessingMode = isMoneySaving ? 'moneySaver' : 'original';
-        generateTimeline();
-
-        const ipCol = dom.selects.ip.value;
-        const timeCol = dom.selects.time.value;
-        const portCol = dom.selects.port.value;
-
-        if (!ipCol || !timeCol) { alert("請選擇 IP 與時間欄位"); return; }
+        isRunning = true;
+        updateTimelineAndStats();
 
         dom.btnProcess.disabled = true;
         dom.btnMoneyProcess.disabled = true;
-        
-        dom.btnPause.style.display = 'inline-block';
-        dom.btnPause.innerText = '⏸ 暫停處理';
-        dom.btnPause.className = 'btn btn-warning w-100'; 
-        isPaused = false;
-        
+        renderPauseButton();
+        setProgress(0);
+        dom.statusEl.setAttribute('aria-live', 'off');
+        dom.resultSection.classList.remove('is-done');
         dom.progressContainer.style.display = 'block';
         dom.resultSection.style.display = 'block';
-        dom.resultBody.innerHTML = '';
-        
-		ispGroups = {}; 
-        document.getElementById('ispSidebar').style.display = 'none'; 
-		
-        let exportData = [];
-        window.finalProcessedData = [];
-        firstDataBackup = null; 
-        let processItems = [];
-        
-        if (isMoneySaving) {
-            if (!savingsData) calculateSavings(); 
-            processItems = savingsData; 
-        } else {
-            processItems = rawData.map(row => {
-                const originalIP = row[ipCol] || '';
-                const originalTime = row[timeCol];
-                const formattedIP = portCol && row[portCol] ? `${originalIP}:${row[portCol]}` : originalIP;
-                
-                let dateObj = parseFlexibleDate(originalTime);
-                let tMinus = "格式錯誤", tPlus = "格式錯誤";
-                if (dateObj) {
-                     const dMinus = new Date(dateObj.getTime() - 30 * 60000);
-                     const dPlus = new Date(dateObj.getTime() + 30 * 60000);
-                     tMinus = formatDate(dMinus);
-                     tPlus = formatDate(dPlus);
-                }
-                return {
-                    ip: originalIP,
-                    formattedKey: formattedIP,
-                    originalTimeStr: originalTime, 
-                    originalTimes: [originalTime],
-                    tMinus: tMinus,
-                    tPlus: tPlus,
-                    start: dateObj ? dateObj.getTime() - 30 * 60000 : 0,
-                    end: dateObj ? dateObj.getTime() + 30 * 60000 : 0
-                };
-            });
-        }
+        renderSidebar();
+        ispSidebar.style.display = 'flex';
 
+        const processItems = isMoneySaving ? (savingsData || []) : sourceRecords.map(toProcessItem);
+        const plannedPositions = groupPositions(processItems, getDupKey);
+        const failures = new Map();
         const total = processItems.length;
 
         for (let i = 0; i < total; i++) {
-            while (isPaused) await sleep(200);
-			
+            while (isPaused && !isStale()) await sleep(200);
+            if (isStale()) return;
+
             const item = processItems[i];
-            const originalIP = isMoneySaving ? item.rawIP : item.ip; 
-			const formattedIP = isMoneySaving ? item.key : item.formattedKey;
-
-            let tMinus, tPlus, tMinusVisual, tPlusVisual, originalTimeDisplay;
-            let durationHtml = ''; 
-            let duplicateTagsHtml = '';
-            let tsStart = 0; 
-            let tsEnd = 0;   
-            
-            if (isMoneySaving) {
-                 tsStart = item.start;
-                 tsEnd = item.end;
-                 const dStart = new Date(tsStart);
-                 const dEnd = new Date(tsEnd);
-                 tMinus = formatDate(dStart);
-                 tPlus = formatDate(dEnd);
-                 tMinusVisual = formatDateForDisplay(dStart);
-                 tPlusVisual = formatDateForDisplay(dEnd);
-                 
-                 originalTimeDisplay = `<div class="original-time-stack">` + 
-                     item.originalTimes.map(t => {
-                         let d = parseFlexibleDate(t);
-                         let displayT = d ? formatTimeNoMs(d) : t;
-                         return `<span class="tag-original">${escapeHtml(displayT)}</span>`;
-                     }).join('') + 
-                     `</div>`;
- 
-                 const diff = tsEnd - tsStart;
-                 const durationStr = formatDuration(diff);
-                 const oneHourMs = 3600000;
- 
-                 if (diff > oneHourMs) {
-                     const splitCount = Math.ceil(diff / oneHourMs);
-                     durationHtml = `<div style="color: #dc3545; font-size: 0.85em; font-weight: bold; margin: 4px 0;">時間區間為${durationStr} → 拆分成${splitCount}筆資料</div>`;
-                 } else {
-                     durationHtml = `<div style="color: #dc3545; font-size: 0.85em; font-weight: bold; margin: 4px 0;">時間區間為${durationStr}</div>`;
-                 }
-
-            } else {
-                tMinus = item.tMinus;
-                tPlus = item.tPlus;
-                
-                if (tMinus !== "格式錯誤") {
-                    const dStart = parseFlexibleDate(item.originalTimeStr); 
-                    const dMinusD = new Date(dStart.getTime() - 30 * 60000);
-                    const dPlusD = new Date(dStart.getTime() + 30 * 60000);
-                    tMinusVisual = formatDateForDisplay(dMinusD);
-                    tPlusVisual = formatDateForDisplay(dPlusD);
+            let ispResult = { original: "無效IP", display: "格式錯誤", isMatched: false, source: 'none', success: false };
+            if (item.valid && isReservedAddress(item.ipKey)) {
+                ispResult = { original: "內網IP", display: "內網或保留位址", isMatched: false, source: 'none', success: false };
+            } else if (item.valid) {
+                ispResult = ipCache[item.ipKey] || failures.get(item.ipKey);
+                if (ispResult) {
+                    dom.statusEl.innerText = `當前狀態: 快取命中 (${item.ip})`;
                 } else {
-                    tMinusVisual = ""; tPlusVisual = "";
-                }
-				
-				let dOriginal = parseFlexibleDate(item.originalTimeStr);
-                let cleanOriginalTime = dOriginal ? formatTimeNoMs(dOriginal) : item.originalTimeStr;
-				
-                originalTimeDisplay = `<div><span class="tag-original">原始時間：${escapeHtml(cleanOriginalTime)}</span></div>`;
-
-                const uniqueKey = `${formattedIP}|${item.originalTimeStr}`;
-                if (originalDupMap[uniqueKey] && originalDupMap[uniqueKey].length > 1) {
-                    const indices = originalDupMap[uniqueKey];
-                    let tags = indices.map(idx => `<span class="dup-tag">${idx + 1}</span>`).join('');
-                    duplicateTagsHtml = `<div class="dup-tag-container">${tags}</div>`;
+                    ispResult = await fetchISP(item.ipKey);
+                    if (ispResult.success) ipCache[item.ipKey] = ispResult;
+                    else failures.set(item.ipKey, ispResult);
+                    if (isStale()) return;
+                    await sleep(500);
+                    if (isStale()) return;
                 }
             }
 
-            let ispResult = { original: "無效IP", display: "格式錯誤", isMatched: false, source: 'none' };
-            if (originalIP && isValidIP(originalIP)) {
-                if (ipCache[originalIP]) {
-                    ispResult = ipCache[originalIP];
-					dom.statusEl.innerText = `當前狀態: 快取命中 (${originalIP})`;
-                } else {
-                    ispResult = await fetchISP(originalIP);
-					if (ispResult.source === 'ipwho.is') await sleep(500);
-					else if (ispResult.source === 'ip-api') await sleep(1500);
-                    ipCache[originalIP] = ispResult; 
-                }
-            }
-			
-			const rawKey = ispResult.original || "Unknown";
-            if (!ispGroups[rawKey]) {
-                ispGroups[rawKey] = {
-                    display: ispResult.display, 
-                    isError: !ispResult.success && ispResult.original !== "Unknown" && !ispResult.isMatched, 
-                    indices: []
-                };
-            }
-            ispGroups[rawKey].indices.push(i);
-
-			let exportRow = {
-				'類別': 'IP',
-				'電信業者': ispResult.isMatched ? ispResult.display : ispResult.original,
-				'IP:Port': formattedIP,
-				'時間-30分': tMinus,
-				'時間+30分': tPlus,
-				'備註': '通訊使用者資料'
-			};
-            
-            if (!isMoneySaving) {
-                exportRow._rawTime = item.originalTimeStr; 
-            }
-
-            if (isMoneySaving) {
-                exportRow._tsStart = tsStart;
-                exportRow._tsEnd = tsEnd;
-            }
-
-            exportData.push(exportRow);
-
-			const tr = dom.resultBody.insertRow();
-			tr.insertCell().innerText = i + 1;
-			tr.insertCell().innerText = 'IP';
-			tr.insertCell().innerHTML = renderIspCellHtml(ispResult, originalIP);
-			tr.insertCell().innerText = formattedIP;
-			
-			const tdTime = tr.insertCell();
-			tdTime.colSpan = 2;
-            
-			tdTime.innerHTML = `${originalTimeDisplay}
-                                ${durationHtml}
-                                ${duplicateTagsHtml}
-								<div class="time-group">
-									<div class="time-cell-half">
-										<div class="text-visual">${tMinusVisual}</div>
-										<div>${tMinus}</div>
-									</div>
-									<div class="time-cell-half">
-										<div class="text-visual">${tPlusVisual}</div>
-										<div>${tPlus}</div>
-									</div>
-								</div>`;
-            
-			tr.insertCell().innerText = '通訊使用者資料';
-			
-			tr.insertCell().innerHTML = `
-                <div class="btn-action-group">
-                    <button type="button" class="btn btn-retry btn-action-sm" onclick="retryRow(this, '${originalIP}')">重呼</button>
-                    <button type="button" class="btn btn-delete btn-action-sm" onclick="deleteRow(this)">刪除</button>
-                </div>`;
+            appendResultRow(item, ispResult, isMoneySaving, renderDupTags(plannedPositions.get(getDupKey(item))));
 
 			const percent = Math.round(((i + 1) / total) * 100);
-			dom.progressBar.style.width = `${percent}%`;
-			dom.progressText.innerText = `${percent}%`;
+			setProgress(percent);
 		}
 
-        window.finalProcessedData = exportData;
+        isRunning = false;
         isProcessed = true;
+        refreshResultRows();
+        const ispList = document.getElementById('ispSidebarContent');
+        ispList.classList.add('is-entering');
+        setTimeout(() => ispList.classList.remove('is-entering'), 900);
 
-        updateRowIndices();
-
-        renderSidebar(); 
-
-		if (typeof spriteState !== 'undefined') {
-			spriteState.isBouncing = false;
-			if (spriteState.rafId) cancelAnimationFrame(spriteState.rafId);
-		}
-
-		document.getElementById('minimizedSprite').style.display = 'none';
-		document.getElementById('ispSidebar').style.display = 'flex';
-
-        dom.statusEl.innerText = '處理完成';
+        showDoneStatus();
         dom.btnProcess.disabled = false;
         dom.btnMoneyProcess.disabled = false;
-        dom.btnPause.style.display = 'none';
+        dom.progressContainer.style.display = 'none';
     }
 
+    function buildIspResult(name, asnValue, source) {
+        const parsedAsn = parseAsn(asnValue);
+        const isPrivateAsn = parsedAsn >= 64512 && parsedAsn <= 65534;
+        const asn = isPrivateAsn ? null : parsedAsn;
+        const original = name && !/^unknown$/i.test(name) ? name : 'Unknown';
+        const result = translateISP(original, asn);
+        if (original === 'Unknown' && !result.matched) return null;
+        return { original, asn, display: result.text, isMatched: result.matched, source, success: true };
+    }
+
+    const ISP_PROVIDERS = [
+        {
+            name: 'ipwho.is',
+            url: (ip) => `https://ipwho.is/${ip}`,
+            parse: (data) => {
+                if (!data.success) throw new Error(data.message || '查詢失敗');
+                return buildIspResult(data.connection?.org || data.org, data.connection?.asn, 'ipwho.is');
+            }
+        },
+        {
+            name: 'geojs',
+            url: (ip) => `https://get.geojs.io/v1/ip/geo/${ip}.json`,
+            parse: (data) => buildIspResult(data.organization_name, data.asn, 'geojs')
+        }
+    ];
+
     async function fetchISP(ip) {
-		try {
-			dom.delayNotice.innerText = "※ 為防止被鎖 IP，每筆查詢間隔 0.5 秒";
-			dom.statusEl.innerText = `當前 API: ipwho.is (處理 IP: ${ip})`;
-			const response = await fetch(`https://ipwho.is/${ip}`);
-			const data = await response.json();
-			
-			if (data.success) {
-				const originalText = data.connection?.org || data.org || "Unknown";
-				// const originalText = data.connection?.isp || data.isp || data.connection?.org || data.org || "Unknown";
-				// 台灣固網為台灣大哥大關係企業，隸屬於台灣大哥大集團，所以單看ISP會錯
-				const result = translateISP(originalText);
-				return { 
-					original: originalText, 
-					display: result.text,
-					isMatched: result.matched,
-					source: 'ipwho.is',
-					success: true
-				};
-			}
-		} catch (e) { console.warn('ipwho.is 失敗', e); }
+        let hasAnswer = false;
+        for (const provider of ISP_PROVIDERS) {
+            try {
+                dom.statusEl.innerText = `當前 API: ${provider.name} (處理 IP: ${ip})`;
+                const response = await fetch(provider.url(ip), { signal: AbortSignal.timeout(10000) });
+                const result = provider.parse(await response.json());
+                if (result) return result;
+                hasAnswer = true;
+            } catch (e) { console.warn(`${provider.name} 失敗`, e); }
+        }
+        return {
+            original: hasAnswer ? "Unknown" : "Error",
+            display: "查詢失敗", isMatched: false, source: 'none', success: false
+        };
+    }
 
-		try {
-			dom.delayNotice.innerText = "※ 為防止被鎖 IP，每筆查詢間隔 1.5 秒";
-			dom.statusEl.innerText = `當前 API: ip-api.com (備援中: ${ip})`;
-			const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,isp,org`);
-			const data = await response.json();
-			
-			if (data.status === 'success') {
-				const originalText = data.isp || "Unknown";
-				const result = translateISP(originalText);
-				return { 
-					original: originalText, 
-					display: result.text,
-					isMatched: result.matched, 
-					source: 'ip-api',
-					success: true
-				};
-			}
-		} catch (e) { console.error('ip-api 失敗', e); }
-		
-		return { original: "Error", display: "查詢失敗", isMatched: false, source: 'none', success: false };
-	}
+    function parseAddress(value) {
+        const text = String(value ?? '').replace(/^[\s\u200B-\u200D\uFEFF]+|[\s\u200B-\u200D\uFEFF]+$/g, '');
+        const v4 = text.match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?$/);
+        if (v4) {
+            const octets = v4[1].split('.').map(Number);
+            if (octets.every(n => n <= 255)) {
+                const ip = octets.join('.');
+                return { ip, key: ip, port: v4[2] || '', valid: true };
+            }
+        }
+        const v6 = text.match(/^\[([0-9a-fA-F:.]+)\](?::(\d{1,5}))?$/);
+        const candidate = v6 ? v6[1] : text;
+        if (isIPv6(candidate) && /^[0-9a-fA-F:.]+$/.test(candidate)) {
+            try {
+                const key = new URL(`http://[${candidate}]/`).hostname.slice(1, -1);
+                return { ip: candidate, key, port: '', valid: true };
+            } catch (e) {
+                return { ip: text, key: text, port: '', valid: false };
+            }
+        }
+        return { ip: text, key: text, port: '', valid: false };
+    }
 
-    function translateISP(text) {
+    function isIPv6(ip) { return (String(ip).match(/:/g) || []).length >= 2; }
+
+    function expandIPv6(text) {
+        const address = parseAddress(text);
+        if (!address.valid) return text;
+        const full = address.ip.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/, (_, a, b, c, d) =>
+            `${(a * 256 + Number(b)).toString(16)}:${(c * 256 + Number(d)).toString(16)}`);
+        if (!full.includes('::')) return full;
+
+        const [head, tail] = full.split('::').map(part => part ? part.split(':') : []);
+        const zeros = Array(8 - head.length - tail.length).fill('0');
+        return [...head, ...zeros, ...tail].join(':');
+    }
+
+    function parsePort(text) {
+        const number = /^\d+(\.0+)?$/.test(text) ? Number(text) : NaN;
+        const isValid = number >= 1 && number <= 65535;
+        return { value: isValid ? String(number) : '', isBad: !isValid && number !== 0 && /\d/.test(text) };
+    }
+
+    function isReservedAddress(key) {
+        if (isIPv6(key)) return /^(::1?$|fe[89ab]|f[cdf]|2001:db8:)/.test(key);
+        const [a, b, c] = key.split('.').map(Number);
+        return a === 0 || a === 10 || a === 127 || a >= 224
+            || (a === 100 && b >= 64 && b <= 127)
+            || (a === 169 && b === 254)
+            || (a === 172 && b >= 16 && b <= 31)
+            || (a === 192 && b === 168)
+            || (a === 192 && b === 0 && (c === 0 || c === 2))
+            || (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100)))
+            || (a === 203 && b === 0 && c === 113);
+    }
+
+    function buildIpKey(ip, port) {
+        return port && !isIPv6(ip) ? `${ip}:${port}` : ip;
+    }
+
+    function isNoRequestIP(ip, ispResult) { return isIPv6(ip) && ispResult.asn === 3462; }
+
+    function parseAsn(value) {
+        const m = String(value ?? '').match(/\d+/);
+        return m ? Number(m[0]) : null;
+    }
+
+    function translateISP(text, asn) {
         const lower = text.toLowerCase();
+        if (asn === 17421 || lower.includes("mobile business group")) return { text: "中華電信行動", matched: true };
+        if (asn === 3462 || lower.includes("data communication business group")) return { text: "中華電信網路", matched: true };
         if (lower.includes("taiwan fixed network")) return { text: "台灣固網", matched: true };
         if (lower.includes("chunghwa") || lower.includes("hinet")) return { text: "中華電信網路", matched: true };
         if (lower.includes("taiwan mobile") || lower.includes("taiwanmobile")) return { text: "台灣大哥大", matched: true };
@@ -2119,90 +2235,75 @@
         return { text: text, matched: false };
     }
 
-    function isValidIP(ip) { return /^[0-9.]/.test(ip) || /^[0-9a-fA-F:]/.test(ip); }
     function formatDate(date) {
         const pad = (n) => String(n).padStart(2, '0');
         return `${date.getFullYear()}${pad(date.getMonth()+1)}${pad(date.getDate())}${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
     }
 
+    const splitInput = document.getElementById('txtSplitBase');
+    function normalizeSplitBase() {
+        const value = Math.floor(Number(splitInput.value));
+        const base = value >= 1 ? value : 200;
+        splitInput.value = base;
+        return base;
+    }
+    splitInput.addEventListener('change', () => {
+        const typed = splitInput.value;
+        if (String(normalizeSplitBase()) !== typed) showToast(`每個檔案的筆數已改為 ${splitInput.value}`);
+    });
+
     window.exportFile = function(type) {
+        if (isRunning) { alert("資料尚在處理中，請等處理完成後再下載"); return; }
         let rawData = window.finalProcessedData || [];
         if (rawData.length === 0) { alert("無資料可匯出"); return; }
-        
-        let filteredData = [];
-        let seenKeys = new Set();
-        
-        rawData.forEach(row => {
-            if (row.hasOwnProperty('_rawTime')) {
-                const uniqueKey = `${row['IP:Port']}|${row._rawTime}`;
-                if (!seenKeys.has(uniqueKey)) {
-                    seenKeys.add(uniqueKey);
-                    let cleanRow = Object.assign({}, row);
-                    delete cleanRow._rawTime;
-                    filteredData.push(cleanRow);
-                }
-            } else {
-                filteredData.push(row);
-            }
-        });
-        rawData = filteredData;
-		
-        let expandedData = [];
-        const oneHourMs = 3600000;
 
-        rawData.forEach(row => {
-            if (row._tsStart && row._tsEnd && (row._tsEnd - row._tsStart > oneHourMs)) {
-                let curr = row._tsStart;
-                let end = row._tsEnd;
-                
-                while (curr < end) {
-                    let next = Math.min(curr + oneHourMs, end);
-                    let newRow = Object.assign({}, row);
-                    newRow['時間-30分'] = formatDate(new Date(curr));
-                    newRow['時間+30分'] = formatDate(new Date(next));
-                    delete newRow._tsStart;
-                    delete newRow._tsEnd;
-                    expandedData.push(newRow);
-                    curr = next;
-                }
-            } else {
-                let cleanRow = Object.assign({}, row);
-                delete cleanRow._tsStart;
-                delete cleanRow._tsEnd;
-                expandedData.push(cleanRow);
-            }
+        let skippedCount = 0;
+        if (document.getElementById('chkSkipNoRequest').checked) {
+            const kept = rawData.filter(row => !row._noRequest);
+            skippedCount = rawData.length - kept.length;
+            rawData = kept;
+            if (rawData.length === 0) { alert(`${skippedCount} 筆皆為免投單 IP，無資料可匯出`); return; }
+        }
+        const seenKeys = new Set();
+        rawData = rawData.filter(row => {
+            if (row._dupKey === null) return true;
+            if (seenKeys.has(row._dupKey)) return false;
+            seenKeys.add(row._dupKey);
+            return true;
         });
-        
-        rawData = expandedData;
+
+        const oneHourMs = 3600000;
+        rawData = rawData.flatMap(row => {
+            const output = Object.fromEntries(Object.entries(row).filter(([name]) => !name.startsWith('_')));
+            if (row._tsStart === null || row._tsEnd - row._tsStart <= oneHourMs) return [output];
+            const parts = [];
+            for (let curr = row._tsStart; curr < row._tsEnd; curr += oneHourMs) {
+                parts.push({
+                    ...output,
+                    '時間-30分': formatDate(new Date(curr)),
+                    '時間+30分': formatDate(new Date(Math.min(curr + oneHourMs, row._tsEnd)))
+                });
+            }
+            return parts;
+        });
 
         const needPad = document.getElementById('chkIpv6Pad').checked;
         const needUpper = document.getElementById('chkIpv6Upper').checked;
-        const hasPort = dom.selects.port.value !== ""; 
         const needSplit = document.getElementById('chkSplitFile').checked;
-        const splitBaseStr = document.getElementById('txtSplitBase').value;
-        let splitBase = parseInt(splitBaseStr);
-        if (isNaN(splitBase) || splitBase < 1) splitBase = 200; 
+        const splitBase = normalizeSplitBase();
 
         const processedData = rawData.map(row => {
             let newRow = Object.assign({}, row);
             let ipStr = newRow['IP:Port'];
 
-            if (ipStr && ipStr.indexOf(':') > -1) {
-                let parts = ipStr.split(':');
-                let ipSegments = hasPort ? parts.slice(0, -1) : parts;
-                let portSegment = hasPort ? parts[parts.length - 1] : null;
-
-                ipSegments = ipSegments.map(seg => {
+            if (isIPv6(ipStr)) {
+                newRow['IP:Port'] = (needPad ? expandIPv6(ipStr) : ipStr).split(':').map(seg => {
                     if (seg.length === 0 || seg.includes('.')) return seg;
                     let newSeg = seg;
                     if (needPad) newSeg = newSeg.padStart(4, '0');
                     if (needUpper) newSeg = newSeg.toUpperCase();
                     return newSeg;
-                });
-
-                let formattedIP = ipSegments.join(':');
-                if (hasPort && portSegment) formattedIP += ':' + portSegment;
-                newRow['IP:Port'] = formattedIP;
+                }).join(':');
             }
             return newRow;
         });
@@ -2225,163 +2326,341 @@
             URL.revokeObjectURL(url);
         };
 
-        if (needSplit && processedData.length > splitBase) {
-            let partCount = 0;
-            for (let i = 0; i < processedData.length; i += splitBase) {
-                partCount++;
-                const chunk = processedData.slice(i, i + splitBase);
-                const ws_chunk = XLSX.utils.json_to_sheet(chunk, { skipHeader: true }); 
-                
-                setTimeout(() => {
-                    if (type === 'csv') {
-                        downloadAnsi(ws_chunk, `${baseName}_part${partCount}.csv`);
-                    } else {
-                        const wb = XLSX.utils.book_new();
-                        XLSX.utils.book_append_sheet(wb, ws_chunk, "Result");
-                        XLSX.writeFile(wb, `${baseName}_part${partCount}.xlsx`, { bookType: 'xlsx' });
-                    }
-                }, partCount * 500);
+        const groups = document.getElementById('chkSplitFamily').checked
+            ? [
+                { suffix: '_IPv4', rows: processedData.filter(row => !isIPv6(row['IP:Port'])) },
+                { suffix: '_IPv6', rows: processedData.filter(row => isIPv6(row['IP:Port'])) }
+            ].filter(g => g.rows.length > 0)
+            : [{ suffix: '', rows: processedData }];
+
+        const files = [];
+        groups.forEach(({ suffix, rows }) => {
+            if (needSplit && rows.length > splitBase) {
+                for (let i = 0; i < rows.length; i += splitBase) {
+                    files.push({ name: `${baseName}${suffix}_part${i / splitBase + 1}`, rows: rows.slice(i, i + splitBase) });
+                }
+            } else {
+                files.push({ name: `${baseName}${suffix}`, rows });
             }
-            showToast(`已開始下載 ${partCount} 個分割檔案`);
-        } else {
-            const ws = XLSX.utils.json_to_sheet(processedData, { skipHeader: true }); 
-            
+        });
+
+        const exportedVersion = dataVersion;
+        files.forEach((file, idx) => setTimeout(() => {
+            const ws = XLSX.utils.json_to_sheet(file.rows, { skipHeader: true });
             if (type === 'csv') {
-                downloadAnsi(ws, `${baseName}.csv`);
+                downloadAnsi(ws, `${file.name}.csv`);
             } else {
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "Result");
-                XLSX.writeFile(wb, `${baseName}.${type}`, { bookType: 'xlsx' });
+                XLSX.writeFile(wb, `${file.name}.xlsx`, { bookType: 'xlsx' });
             }
-        }
+            if (idx === files.length - 1) savedVersion = exportedVersion;
+        }, idx * 500));
+
+        const messages = [];
+        if (files.length > 1) messages.push(`已開始下載 ${files.length} 個檔案`);
+        if (skippedCount > 0) messages.push(`已排除 ${skippedCount} 筆免投單 IP`);
+        if (messages.length > 0) showToast(messages.join('，'));
     }
 	
-    dom.btnPause.addEventListener('click', function() {
+    function renderPauseButton() {
+        dom.btnPause.innerHTML = isPaused ? `${ICONS.play}接續處理` : `${ICONS.pause}暫停處理`;
+        dom.btnPause.classList.toggle('btn-primary', isPaused);
+        dom.progressContainer.classList.toggle('is-paused', isPaused);
+    }
+
+    function setProgress(percent) {
+        dom.progressBar.style.width = `${percent}%`;
+        dom.progressText.innerText = `${percent}%`;
+        dom.progressTrack.setAttribute('aria-valuenow', percent);
+    }
+
+    dom.btnPause.addEventListener('click', () => {
         isPaused = !isPaused;
-        if (isPaused) {
-            this.innerText = '▶ 接續處理';
-            this.className = 'btn btn-success w-100';
-        } else {
-            this.innerText = '⏸ 暫停處理';
-            this.className = 'btn btn-warning w-100';
-        }
+        renderPauseButton();
     });
 
     const helpModal = document.getElementById('helpModal');
-    document.getElementById('btnHelp').addEventListener('click', () => helpModal.style.display = 'flex');
-    helpModal.addEventListener('click', () => helpModal.style.display = 'none');
-	
+    const btnHelpClose = document.getElementById('btnHelpClose');
+    document.getElementById('btnHelp').addEventListener('click', () => {
+        openModal(helpModal, btnHelpClose);
+        helpModal.querySelector('.modal-content').scrollTop = 0;
+    });
+    btnHelpClose.addEventListener('click', () => closeModal(helpModal));
+    document.querySelectorAll('.modal-mask').forEach(modal => {
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
+    });
+
+    const VERSIONS = [
+        { version: '3.5', date: '2026-12-24', summary: 'IPv6 匯出完整格式', changes: [
+            ['優化', '勾選「補 0」時，匯出的 IPv6 會展開「::」成完整 8 組']
+        ] },
+        { version: '3.4', date: '2026-12-24', summary: '全面檢查與修正', changes: [
+            ['修正', '用滑鼠刪除後，按空白鍵或 Enter 會再刪掉下一筆'],
+            ['修正', '換檔時依位置沿用上一個檔案的欄位，改為欄位名稱相同才沿用'],
+            ['修正', '重呼完成時，打斷正在輸入的業者名稱'],
+            ['修正', '時間軸提示的重複時段不正確'],
+            ['修正', 'Port 不是 1～65535 的數字仍被匯出'],
+            ['修正', 'CSV 中較短的 IPv6 被當成時間'],
+            ['修正', '讀檔元件載入失敗、檔案只有標題列、分割筆數填 0 時，提示不正確'],
+            ['修正', '刪除資料後，時間軸捲回最左邊'],
+            ['新增', 'Excel 有多個工作表時，可選擇要讀取的工作表'],
+            ['新增', '結果尚未下載就離開頁面時會提醒；檔案拖到匯入區以外不會離開頁面'],
+            ['優化', '內網與保留位址不再送到外部查詢'],
+            ['優化', 'Excel 檔不再顯示 CSV 編碼設定']
+        ] },
+        { version: '3.3', date: '2026-12-24', summary: '刪除後可復原', changes: [
+            ['新增', '刪除資料後 8 秒內可按「復原」，放回最後刪除的一筆'],
+            ['優化', '取消刪除前的確認視窗，按下刪除立即生效'],
+            ['修正', '資料時間範圍很短時，時間軸第一次顯示沒有填滿寬度']
+        ] },
+        { version: '3.2', date: '2026-12-24', summary: '增強動畫效果', changes: [
+            ['優化', '卡片、時間軸、查詢結果與視窗的動作更明顯，並依序出現'],
+            ['優化', '刪除資料時，下方資料會滑動補上'],
+            ['優化', 'ISP 視窗縮小時飛到小圓圈，展開時飛回來'],
+            ['新增', '選好欄位、滑過卡片與按鈕、處理完成時的提示動畫']
+        ] },
+        { version: '3.1', date: '2026-12-24', summary: '加入簡潔的動畫效果', changes: [
+            ['新增', '卡片、時間軸、查詢結果與視窗出現時的動畫'],
+            ['新增', '處理完成時顯示打勾'],
+            ['優化', '統計數字變動、刪除資料時有過渡效果'],
+            ['優化', '電腦設定「減少動態效果」時不播放動畫'],
+            ['修正', '電腦設定「減少動態效果」時，拖曳 ISP 視窗會跳位']
+        ] },
+        { version: '3.0', date: '2026-12-24', summary: '重新設計介面，手機也能操作', changes: [
+            ['新增', '手機與平板版面'],
+            ['新增', '匯入、視窗與懸浮窗可用鍵盤操作'],
+            ['優化', '原始處理與省錢處理並排，並說明差異'],
+            ['優化', 'ISP 對照與分組停靠在結果表格旁，不再擋住表格，仍可拖曳與縮小'],
+            ['優化', '進度與暫停按鈕移到處理結果上方，開始處理後自動捲動過去'],
+            ['優化', '刪除前顯示要刪除的是哪一筆'],
+            ['優化', '配色與標題列一致，提高文字對比'],
+            ['修正', '提示訊息太快消失']
+        ] },
+        { version: '2.2', date: '2026-12-24', summary: '修正原始處理按鈕與省錢筆數', changes: [
+            ['修正', '沒有重複資料時，「原始處理」按鈕消失'],
+            ['修正', '省錢模式的減少查詢次數，改以實際匯出筆數計算']
+        ] },
+        { version: '2.1', date: '2026-12-24', summary: '全面檢查與修正', changes: [
+            ['修正', '省錢模式遺漏時間無法解析或 IP 空白的資料'],
+            ['修正', '處理中匯入新檔、更改欄位時，新舊資料混在一起'],
+            ['修正', '刪除的資料仍被匯出，或刪除後改業者名稱改到別筆'],
+            ['修正', 'IP 前後有空白，或 IP 欄位附有 Port 時無法查詢'],
+            ['修正', '欄位名稱重複時讀到錯誤的欄位'],
+            ['修正', '副檔名為大寫 .CSV 時，中文變成亂碼'],
+            ['修正', '匯入檔案含有惡意內容時可能被執行'],
+            ['修正', '時間跨度過大時，畫面停止回應'],
+            ['優化', '備援 API 改用 GeoJS，查無業者時也會改查備援'],
+            ['優化', '查詢失敗的 IP，重新處理時會再查一次'],
+            ['優化', '同一個 IPv6 的不同寫法視為相同'],
+            ['優化', '更改欄位後，保留手動修改的業者名稱與刪除紀錄']
+        ] },
+        { version: '2.0', date: '2026-12-24', summary: '區分中華電信行動與網路、IPv4/IPv6 分開匯出', changes: [
+            ['新增', '以 AS 號區分中華電信行動 (AS17421) 與中華電信網路 (AS3462)'],
+            ['新增', 'IPv4 與 IPv6 分成不同檔案匯出'],
+            ['新增', '標示免投單的 IP (IPv6 且屬 AS3462)，匯出時可排除'],
+            ['新增', '「版本歷程」與「回到首頁」按鈕'],
+            ['優化', 'IPv6 不再附上 Port'],
+            ['優化', '標題列改為固定在畫面上方'],
+            ['修正', '分割下載時，每個檔案的檔名都相同']
+        ] },
+        { version: '1.6', date: '2026-01-07', summary: '重複資料分析的顯示調整', changes: [
+            ['優化', '重複資料分析的時間改用一般日期格式顯示'],
+            ['優化', '重複資料分析與省錢模式的版面一致']
+        ] },
+        { version: '1.5', date: '2025-12-31', summary: '原始處理可找出重複資料', changes: [
+            ['新增', '重複資料分析，列出重複筆數與可減少的查詢'],
+            ['新增', '結果表格標示與哪幾筆重複'],
+            ['優化', '原始處理匯出時，自動去除重複資料']
+        ] },
+        { version: '1.4', date: '2025-12-31', summary: '省錢模式依一小時拆分', changes: [
+            ['新增', '合併後超過一小時的區間，匯出時拆成每筆最多一小時'],
+            ['新增', '結果表格顯示時間區間長度與拆分筆數']
+        ] },
+        { version: '1.3', date: '2025-12-31', summary: '分割檔案、Big5 CSV 與可拖曳懸浮窗', changes: [
+            ['新增', '依指定筆數分割成多個檔案下載'],
+            ['新增', 'ISP 懸浮窗可以拖曳，也能縮成小圓圈'],
+            ['優化', 'CSV 改用 Big5 編碼匯出'],
+            ['優化', '重新排列匯出設定，原始時間改用一般日期格式顯示']
+        ] },
+        { version: '1.2', date: '2025-12-30', summary: 'ISP 對照與分組懸浮窗', changes: [
+            ['新增', '依電信業者分組的懸浮窗，可一次修改同組名稱'],
+            ['新增', '點選懸浮窗的編號，跳到該筆資料'],
+            ['修正', '台灣固網被歸類為台灣大哥大']
+        ] },
+        { version: '1.1', date: '2025-12-29', summary: 'IPv6 匯出格式', changes: [
+            ['新增', '匯出時可將 IPv6 補 0、轉為大寫'],
+            ['修正', '省錢模式無法正確查詢 IPv6']
+        ] },
+        { version: '1.0', date: '2025-12-22', summary: '首次推出', changes: [
+            ['新增', '匯入 CSV、Excel，查詢 IP 所屬的電信業者'],
+            ['新增', '時間序分析，以及合併重疊時段的省錢模式'],
+            ['新增', '匯出 XLSX、CSV']
+        ] }
+    ];
+    const CHANGE_STYLES = { 新增: 'is-new', 優化: 'is-better', 修正: 'is-fixed' };
+    const historyModal = document.getElementById('historyModal');
+    const btnHistory = document.getElementById('btnHistory');
+    const btnHistoryClose = document.getElementById('btnHistoryClose');
+
+    document.getElementById('historyList').innerHTML = VERSIONS.map((item, index) => `
+        <details class="version-item" ${index === 0 ? 'open' : ''}>
+            <summary class="version-head">
+                <span class="version-title">
+                    <strong>v${escapeHtml(item.version)}</strong>
+                    ${index === 0 ? '<span class="version-current">目前版本</span>' : ''}
+                    <time class="version-date" datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time>
+                </span>
+                <span class="version-summary">${escapeHtml(item.summary)}</span>
+            </summary>
+            <ul class="version-changes">${item.changes.map(([type, text]) =>
+                `<li><span class="change-type ${CHANGE_STYLES[type]}">${type}</span><span>${escapeHtml(text)}</span></li>`).join('')}
+            </ul>
+        </details>`).join('');
+
+    btnHistory.addEventListener('click', () => {
+        openModal(historyModal, btnHistoryClose);
+        historyModal.querySelector('.history-card').scrollTop = 0;
+    });
+    btnHistoryClose.addEventListener('click', () => closeModal(historyModal));
+
+    let sidebarStale = false;
+    function refreshStaleSidebar() {
+        const isEditing = document.activeElement.classList.contains('isp-edit-input');
+        if (sidebarStale && !isEditing) renderSidebar();
+    }
+
+    document.getElementById('ispSidebarContent').addEventListener('focusout', (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setTimeout(refreshStaleSidebar);
+    });
+
     function renderSidebar() {
+        sidebarStale = false;
+        document.getElementById('ispSidebarContent').classList.remove('is-entering');
         const container = document.getElementById('ispSidebarContent');
         container.innerHTML = '';
 
-        const sortedKeys = Object.keys(ispGroups).sort((a, b) => {
-            if (ispGroups[a].isError && !ispGroups[b].isError) return -1;
-            if (!ispGroups[a].isError && ispGroups[b].isError) return 1;
-            return a.localeCompare(b);
-        });
-
-        if (sortedKeys.length === 0) {
-            container.innerHTML = '<div class="text-muted text-center mt-3">無資料</div>';
+        if (isRunning) {
+            container.innerHTML = '<div class="sidebar-empty">處理完成後，可在這裡修改業者名稱</div>';
             return;
         }
 
-        sortedKeys.forEach(rawKey => {
-            const group = ispGroups[rawKey];
-            const isErrorClass = group.isError ? 'is-error' : '';
-            const div = document.createElement('div');
-            div.className = `isp-group-item ${isErrorClass}`;
-            
-            let tagsHtml = '';
-			group.indices.forEach(idx => {
-                tagsHtml += `<span class="idx-tag" onclick="highlightRow(${idx})">${idx + 1}</span>`;
-            });
+        const groups = new Map();
+        window.finalProcessedData.forEach((record, idx) => {
+            const label = ispLabel(record._isp);
+            if (!groups.has(label)) groups.set(label, { label, isError: !record._isp.success, items: [] });
+            groups.get(label).items.push({ record, position: idx + 1 });
+        });
 
+        if (groups.size === 0) {
+            container.innerHTML = '<div class="sidebar-empty">無資料</div>';
+            return;
+        }
+
+        const sorted = [...groups.values()].sort((a, b) => (b.isError - a.isError) || a.label.localeCompare(b.label));
+        sorted.forEach(group => {
+            const names = new Set(group.items.map(({ record }) => resolveIspName(record).display));
+            const div = document.createElement('div');
+            div.className = `isp-group-item ${group.isError ? 'is-error' : ''}`;
             div.innerHTML = `
-                <div class="isp-raw-name" title="${escapeHtml(rawKey)}">API: ${escapeHtml(rawKey)}</div>
-                <input type="text" class="isp-edit-input" 
-                       value="${escapeHtml(group.display)}" 
-                       oninput="updateGlobalIspName('${escapeHtml(rawKey).replace(/'/g, "\\'")}', this.value)"
-                       placeholder="輸入中文對照名稱">
-                <div class="tag-container">${tagsHtml}</div>
+                <div class="isp-raw-name" title="${escapeHtml(group.label)}">API: ${escapeHtml(group.label)}</div>
+                <input type="text" class="isp-edit-input" placeholder="輸入中文對照名稱" aria-label="${escapeHtml(group.label)} 的中文對照名稱">
+                <div class="tag-container"></div>
             `;
+            const input = div.querySelector('.isp-edit-input');
+            input.value = names.size === 1 ? [...names][0] : '';
+            input.addEventListener('input', () => renameIspGroup(group, input.value));
+            const tags = div.querySelector('.tag-container');
+            group.items.forEach(({ record, position }) => {
+                const tag = document.createElement('button');
+                tag.type = 'button';
+                tag.className = 'idx-tag';
+                tag.setAttribute('aria-label', `跳到第 ${position} 筆`);
+                tag.innerText = position;
+                tag.addEventListener('click', () => highlightRow(record._row));
+                tags.appendChild(tag);
+            });
             container.appendChild(div);
         });
     }
 
-    window.updateGlobalIspName = function(rawKey, newName) {
-        if (!ispGroups[rawKey]) return;
-
-        ispGroups[rawKey].display = newName;
-
-        const indices = ispGroups[rawKey].indices;
-        const resultBody = document.getElementById('resultBody');
-        
-        indices.forEach(rowIndex => {
-            if (resultBody.rows[rowIndex]) {
-                const row = resultBody.rows[rowIndex];
-                const cell = row.cells[2];
-                const convertedSpan = cell.querySelector('.converted-data');
-                if (convertedSpan) {
-                    convertedSpan.innerText = `轉換：${newName}`;
-                } else {
-                     cell.innerHTML = cell.innerHTML.replace(/>[^<]+<\/div>$/, `>${escapeHtml(newName)}</div>`); 
-                }
-            }
-            
-            if (window.finalProcessedData && window.finalProcessedData[rowIndex]) {
-                window.finalProcessedData[rowIndex]['電信業者'] = newName;
-            }
+    function renameIspGroup(group, newName) {
+        const name = newName.trim();
+        dataVersion++;
+        const update = (map, key) => { if (name) map.set(key, name); else map.delete(key); };
+        if (!group.isError) update(manualNamesByGroup, group.label);
+        group.items.forEach(({ record }) => {
+            if (group.isError) update(manualNamesByIp, record._ipKey);
+            applyIsp(record, record._isp);
         });
-    };
+    }
 
-    window.highlightRow = function(rowIndex) {
-        const row = document.getElementById('resultBody').rows[rowIndex];
-        if (row) {
-            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            row.style.backgroundColor = '#ffffd0';
-            setTimeout(() => { row.style.backgroundColor = ''; }, 2000);
-        }
-    };
+    function highlightRow(row) {
+        row.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+        row.classList.add('row-highlight');
+        setTimeout(() => row.classList.remove('row-highlight'), 2000);
+    }
     
     const ispSidebar = document.getElementById('ispSidebar');
     const minimizedSprite = document.getElementById('minimizedSprite');
     const sidebarHeader = document.getElementById('sidebarHeader');
 
-    window.toggleSidebar = function(show) {
+    const btnIspMinimize = document.getElementById('btnIspMinimize');
+    const narrowScreen = window.matchMedia('(max-width: 1000px)');
+
+    function dockSidebar() {
+        ispSidebar.classList.remove('is-floating');
+        ispSidebar.style.left = '';
+        ispSidebar.style.top = '';
+    }
+
+    function undockSidebar() {
+        const rect = ispSidebar.getBoundingClientRect();
+        ispSidebar.classList.add('is-floating');
+        ispSidebar.style.left = `${rect.left}px`;
+        ispSidebar.style.top = `${rect.top}px`;
+    }
+
+    function toggleSidebar(show) {
+        const isFloating = ispSidebar.classList.contains('is-floating') && !narrowScreen.matches;
         if (show) {
-            // 開啟側邊欄：停止彈射，隱藏圓圈
             spriteState.isBouncing = false;
             if (spriteState.rafId) cancelAnimationFrame(spriteState.rafId);
 
             const rect = minimizedSprite.getBoundingClientRect();
             minimizedSprite.style.display = 'none';
             ispSidebar.style.display = 'flex';
-            ispSidebar.style.left = rect.left + 'px';
-            ispSidebar.style.top = rect.top + 'px';
-            ensureInViewport(ispSidebar);
-            
+            if (isFloating) {
+                ispSidebar.style.left = `${rect.left}px`;
+                ispSidebar.style.top = `${rect.top}px`;
+                ensureInViewport(ispSidebar);
+            }
+            popIn(ispSidebar, 0.2, rect);
+            btnIspMinimize.focus({ preventScroll: true });
         } else {
-            // 關閉側邊欄（顯示小圓圈）：設定初始位置並開始彈射
             const rect = ispSidebar.getBoundingClientRect();
             ispSidebar.style.display = 'none';
             minimizedSprite.style.display = 'flex';
-            
-            // 同步位置變數
-            spriteState.x = rect.left;
-            spriteState.y = rect.top;
-            
-            // 給予一個隨機的初始速度 (讓它噴出去)
-            spriteState.vx = 0;
-            spriteState.vy = 0;
-            
+            minimizedSprite.style.left = `${isFloating ? rect.left : window.innerWidth}px`;
+            minimizedSprite.style.top = `${isFloating ? rect.top : window.innerHeight}px`;
             ensureInViewport(minimizedSprite);
-            
-            // 雖然速度是 0 還是可以呼叫一下 update 位置，但不啟動迴圈以節省資源
-            minimizedSprite.style.left = spriteState.x + 'px';
-            minimizedSprite.style.top = spriteState.y + 'px';
+
+            const position = minimizedSprite.getBoundingClientRect();
+            Object.assign(spriteState, { x: position.left, y: position.top, vx: 0, vy: 0 });
+            popIn(minimizedSprite, 2.2, rect);
+            minimizedSprite.focus({ preventScroll: true });
         }
-    };
+    }
+
+    btnIspMinimize.addEventListener('click', () => toggleSidebar(false));
+    document.getElementById('btnIspDock').addEventListener('click', () => {
+        dockSidebar();
+        btnIspMinimize.focus({ preventScroll: true });
+    });
+    window.addEventListener('resize', () => {
+        if (minimizedSprite.style.display === 'flex') ensureInViewport(minimizedSprite);
+        if (ispSidebar.style.display === 'flex' && ispSidebar.classList.contains('is-floating') && !narrowScreen.matches) ensureInViewport(ispSidebar);
+    });
 
     let isDraggingSprite = false;
     minimizedSprite.addEventListener('click', function(e) {
@@ -2399,8 +2678,8 @@
 
         function dragMouseDown(e) {
             e = e || window.event;
-            // 允許右鍵或中鍵操作不觸發拖曳(選擇性)，這裡維持原樣只擋非左鍵
             if (e.button !== 0) return;
+            if (!isSprite && (narrowScreen.matches || e.target.closest('button'))) return;
             
             e.preventDefault();
             pos3 = e.clientX;
@@ -2409,12 +2688,12 @@
             if (isSprite) {
                 spriteState.isBouncing = false;
                 if (spriteState.rafId) cancelAnimationFrame(spriteState.rafId);
-                // 記錄抓取時的滑鼠位置，用於計算投擲速度
                 spriteState.lastMouseX = e.clientX;
                 spriteState.lastMouseY = e.clientY;
             }
 
             isDragStarted = false;
+            isDraggingSprite = false;
             document.onmouseup = closeDragElement;
             document.onmousemove = elementDrag;
         }
@@ -2423,10 +2702,11 @@
             e = e || window.event;
             e.preventDefault();
             
+            if (!isDragStarted && Math.hypot(e.clientX - pos3, e.clientY - pos4) < 4) return;
             isDragStarted = true;
+            if (!isSprite && !element.classList.contains('is-floating')) undockSidebar();
             if (isSprite) {
                 isDraggingSprite = true;
-                // --- 計算投擲速度 (當前位置 - 上次位置) ---
                 spriteState.vx = e.clientX - spriteState.lastMouseX;
                 spriteState.vy = e.clientY - spriteState.lastMouseY;
                 spriteState.lastMouseX = e.clientX;
@@ -2444,7 +2724,6 @@
             element.style.top = newTop + "px";
             element.style.left = newLeft + "px";
             
-            // 如果是 Sprite，同步更新物理位置變數，避免放開瞬間跳動
             if (isSprite) {
                 spriteState.x = newLeft;
                 spriteState.y = newTop;
@@ -2455,18 +2734,14 @@
             document.onmouseup = null;
             document.onmousemove = null;
             
-            // --- 放開滑鼠後的物理行為 ---
             if (isSprite && isDragStarted) {
-                // 限制最大投擲速度
                 spriteState.vx = Math.max(Math.min(spriteState.vx, 20), -20);
                 spriteState.vy = Math.max(Math.min(spriteState.vy, 20), -20);
                 
-                // 只有當速度夠快時(有甩動)，才啟動物理動畫
                 if (Math.abs(spriteState.vx) > 1 || Math.abs(spriteState.vy) > 1) {
                     spriteState.isBouncing = true;
                     runSpritePhysics();
                 } else {
-                    // 沒甩動則靜止
                     spriteState.vx = 0;
                     spriteState.vy = 0;
                     spriteState.isBouncing = false;
@@ -2483,13 +2758,8 @@
         const winW = window.innerWidth;
         const winH = window.innerHeight;
         
-        let newLeft = rect.left;
-        let newTop = rect.top;
-
-        if (newLeft < 0) newLeft = 10;
-        if (newLeft + 50 > winW) newLeft = winW - 100;
-        if (newTop < 0) newTop = 10;
-        if (newTop + 50 > winH) newTop = winH - 100;
+        const newLeft = Math.max(10, Math.min(rect.left, winW - rect.width - 10));
+        const newTop = Math.max(10, Math.min(rect.top, winH - rect.height - 10));
 
         el.style.left = newLeft + 'px';
         el.style.top = newTop + 'px';

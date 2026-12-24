@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>警察逮捕人犯障礙時間計算工具</title>
   <script>
-    /* 3. 深色/淺色模式：在 <style> 解析前就決定好 data-theme，避免載入時先閃一下淺色再跳深色 */
     (function() {
       var saved = null;
-      try { saved = localStorage.getItem('jsrf-theme'); } catch (e) { /* localStorage 不可用，saved 保持 null */ }
+      try { saved = localStorage.getItem('jsrf-theme'); } catch (e) { }
       var theme = (saved === 'dark' || saved === 'light') ? saved
         : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
@@ -17,7 +17,7 @@
   <style>
     :root {
       --primary: #1a365d;
-      --primary-text: var(--primary); /* 標題/文字用色；深色模式會改亮，--primary 本身維持深藍當作頁首背景 */
+      --primary-text: var(--primary);
       --primary-light: #2b6cb0;
       --accent: #2c7a7b;
       --bg: #eff3f8;
@@ -32,7 +32,7 @@
       --radius: 9px;
       --shadow: 0 1px 2px rgba(16, 42, 67, .06), 0 5px 14px rgba(16, 42, 67, .06);
       --header-h: 52px;
-      --node-track: #dbe3ec;   /* 節點圖的連接線顏色 */
+      --node-track: #dbe3ec;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -47,7 +47,6 @@
       line-height: 1.5;
     }
 
-    /* ---------------- 線條風單色 icon ---------------- */
     .icon {
       width: 1.05em; height: 1.05em; flex: none;
       stroke: currentColor; fill: none;
@@ -56,7 +55,6 @@
     }
     .icon-lg { width: 1.25em; height: 1.25em; }
 
-    /* ---------------- 頁首 ---------------- */
     .app-header {
       position: sticky; top: 0; z-index: 60;
       background: var(--primary);
@@ -68,7 +66,7 @@
       padding: 6px 16px; width: 100%;
     }
     .app-title { font-size: 1.02rem; font-weight: 700; margin: 0; letter-spacing: .01em; }
-    .app-sub { font-size: .71rem; opacity: .7; margin: 0; font-weight: 400; }
+    .app-sub { font-size: .75rem; opacity: .7; margin: 0; font-weight: 400; }
     .header-inner .spacer { flex: 1 1 auto; }
     .hbtn {
       background: transparent;
@@ -82,7 +80,6 @@
     }
     .hbtn:hover { background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .55); }
 
-    /* 3. 深色/淺色模式切換開關 */
     .theme-switch {
       position: relative; width: 46px; height: 25px; flex: none;
       border-radius: 13px; border: 1px solid rgba(255, 255, 255, .35);
@@ -111,7 +108,6 @@
     .theme-switch[aria-checked="false"] .ts-sun { opacity: 1; }
     .theme-switch[aria-checked="false"] .ts-moon { opacity: .55; }
 
-    /* ---------------- 版面：主欄 + 右側節點圖 ---------------- */
     .app-body {
       display: flex; align-items: flex-start; gap: 14px;
       padding: 12px 16px 0; width: 100%;
@@ -123,7 +119,6 @@
       max-height: calc(100vh - var(--header-h) - 24px);
       overflow-y: auto; overflow-x: hidden;
     }
-    /* 窄螢幕：工作列改為整段落在人犯卡片下方，功能完全不損失 */
     @media (max-width: 1080px) {
       .app-body { padding: 10px 10px 0; flex-wrap: wrap; }
       .main-col { flex: 1 1 100%; }
@@ -151,10 +146,9 @@
 
     code {
       background: #edf2f7; padding: 1px 5px; border-radius: 3px;
-      font-size: .95em; font-family: "Consolas", "Menlo", monospace;
+      font-size: 1em; font-family: "Consolas", "Menlo", monospace;
     }
 
-    /* 單行緊湊提示列 */
     .hint-inline {
       display: flex; align-items: flex-start; gap: 8px;
       font-size: .78rem; color: var(--muted); line-height: 1.6;
@@ -163,7 +157,6 @@
     .hint-inline b { color: var(--ink); }
     .hint-inline .sep { color: var(--line); margin: 0 3px; }
 
-    /* ---------------- 工具列 ---------------- */
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .field-inline {
       display: flex; align-items: center; gap: 6px;
@@ -188,8 +181,7 @@
     .btn-mini.danger { color: var(--err); }
     .btn-mini.danger:hover { background: #fff5f5; border-color: var(--err); }
 
-    /* ---------------- 人犯卡片 ---------------- */
-    .suspect-card {
+    :is(.suspect-card, .card-ghost) {
       background: var(--card-bg);
       border: 1px solid var(--line-soft);
       border-left: 4px solid var(--primary-light);
@@ -203,19 +195,18 @@
                   opacity .26s ease, transform .3s ease,
                   border-color .2s, box-shadow .2s;
     }
-    .suspect-card.has-error { border-left-color: var(--err); }
-    /* 3. 刪除時「被抽走」，下方卡片平順往上補位 */
-    .suspect-card.removing {
+    :is(.suspect-card, .card-ghost).has-error { border-left-color: var(--err); }
+    :is(.suspect-card, .card-ghost).removing {
       opacity: 0; transform: translateX(-34px) scale(.96);
       pointer-events: none;
     }
     @keyframes cardIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-    .suspect-card.entering { animation: cardIn .34s cubic-bezier(.4, 0, .2, 1); }
+    :is(.suspect-card, .card-ghost).entering { animation: cardIn .34s cubic-bezier(.4, 0, .2, 1); }
     @keyframes cardFlash {
       0%   { box-shadow: 0 0 0 0 rgba(43, 108, 176, .55), var(--shadow); }
       100% { box-shadow: 0 0 0 14px rgba(43, 108, 176, 0), var(--shadow); }
     }
-    .suspect-card.flash { animation: cardFlash 1s ease-out; border-left-color: var(--primary-light); }
+    :is(.suspect-card, .card-ghost).flash { animation: cardFlash 1s ease-out; border-left-color: var(--primary-light); }
 
     .suspect-header {
       font-size: .9rem; font-weight: 700; color: var(--primary-text);
@@ -225,7 +216,6 @@
     }
     .suspect-header .hdr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* 4. 三個區塊各有專屬色系與外框，一眼就能區分 */
     .card-section {
       margin: 9px 12px 0; border: 1px solid var(--sec-line);
       border-radius: 8px; overflow: hidden; background: var(--card-bg);
@@ -244,7 +234,7 @@
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .section-label .sec-note {
-      font-size: .69rem; font-weight: 400; color: var(--muted); letter-spacing: 0;
+      font-size: .75rem; font-weight: 400; color: var(--muted); letter-spacing: 0;
     }
     .card-body { padding: 9px 10px; }
     @media (max-width: 640px) {
@@ -252,13 +242,12 @@
       .card-body { padding: 8px; }
     }
 
-    /* 緊湊欄位網格：標籤在上、輸入在下，取代原本高聳的兩列表格 */
     .compact-grid { display: grid; gap: 7px 10px; }
     .cols-4 { grid-template-columns: repeat(4, 1fr); }
     .cols-3 { grid-template-columns: .85fr 1.35fr 1fr; }
     .cfield { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .cfield > .cflabel {
-      font-size: .72rem; font-weight: 700; color: var(--primary-text);
+      font-size: .75rem; font-weight: 700; color: var(--primary-text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     @media (max-width: 980px) { .cols-4, .cols-3 { grid-template-columns: repeat(2, 1fr); } }
@@ -276,30 +265,23 @@
     }
     table.form-table thead th { background: #e3eaf3; }
 
-    /* 2 + 5. 法定障礙事由：置左、事由與操作鈕分置兩端
-       （選擇器需壓過 table.form-table th 的置中設定） */
-    table.form-table .barrier-row > th,
+    table.form-table :is(.barrier-row, .row-ghost) > th,
     table.form-table .group-row > th {
       text-align: left; white-space: normal; font-weight: 600;
     }
     .rsn { display: flex; align-items: center; gap: 6px; min-height: 26px; }
     .rsn > .rsn-text { flex: 1 1 auto; min-width: 0; }
-    /* 交通障礙的「起訖地點」與其他障礙的「障礙事由」在同一個位置、同樣撐滿剩餘寬度 */
     .rsn > .reason-input,
     .rsn > .loc-input { flex: 1 1 auto; min-width: 0; }
     .rsn > .seg-badge { flex: none; margin-left: 0; }
-    /* 3. 其他障礙時間的刪除鍵緊貼事由輸入框右側 */
     .rsn > .btn-add, .rsn > .btn-del { flex: none; margin-left: 0; }
     .rsn > .rsn-text + .btn-add, .rsn > .rsn-text + .btn-del { margin-left: auto; }
 
-    /* 每個事由的識別圖示；未填寫的列整體淡化，已填寫的一眼突顯 */
     .rsn-icon { color: var(--primary-light); opacity: .75; flex: none; }
-    .barrier-row.is-empty .rsn-text { color: #93a3b5; font-weight: 500; }
-    .barrier-row.is-empty .rsn-icon { opacity: .3; }
-    .barrier-row.is-empty .seg-badge { opacity: .5; }
-    .barrier-row.is-filled .rsn-text { color: var(--primary-text); }
+    :is(.barrier-row, .row-ghost).is-empty .rsn-text { color: var(--muted); font-weight: 500; }
+    :is(.barrier-row, .row-ghost).is-empty .rsn-icon { opacity: .3; }
+    :is(.barrier-row, .row-ghost).is-filled .rsn-text { color: var(--primary-text); }
 
-    /* 小計：文字下方加上佔比橫條，一眼看出哪個事由影響最大 */
     .row-subtotal .sub-val { display: block; }
     .sub-bar {
       display: block; height: 3px; border-radius: 2px;
@@ -308,24 +290,21 @@
     .sub-bar > i { display: block; height: 100%; width: 0; background: var(--primary-light); transition: width .25s ease; }
     .row-subtotal.zero .sub-bar, .row-subtotal.bad .sub-bar { visibility: hidden; }
 
-    /* 交通障礙段號徽章 */
     .seg-badge {
       display: inline-block; margin-left: 5px; padding: 0 6px;
-      border-radius: 9px; background: #dbe7f5; color: var(--primary-light);
-      font-size: .69rem; font-weight: 700; white-space: nowrap;
+      border-radius: 9px; background: #dbe7f5; color: #245a94;
+      font-size: .75rem; font-weight: 700; white-space: nowrap;
     }
 
-    /* 其他障礙時間的群組標題列 */
     .group-row > th {
       background: #e8eff8 !important; color: var(--primary-text);
       font-size: .78rem; padding: 4px 7px !important;
     }
 
-    /* 目前作用中的列highlight，方便對照 */
-    .barrier-row > th, .barrier-row > td { transition: background .12s; }
-    .barrier-row:hover > td { background: #f7fbff; }
-    .barrier-row:focus-within > th { background: #dfeaf8; }
-    .barrier-row:focus-within > td { background: #f4f9ff; }
+    :is(.barrier-row, .row-ghost) > th, :is(.barrier-row, .row-ghost) > td { transition: background .12s; }
+    :is(.barrier-row, .row-ghost):hover > td { background: #f7fbff; }
+    :is(.barrier-row, .row-ghost):focus-within > th { background: #dfeaf8; }
+    :is(.barrier-row, .row-ghost):focus-within > td { background: #f4f9ff; }
 
     input[type="text"], select {
       width: 100%; padding: 5px 8px;
@@ -337,9 +316,8 @@
       outline: none; border-color: var(--primary-light);
       box-shadow: 0 0 0 3px rgba(43, 108, 176, .16);
     }
-    /* 1. 提示字調淡，與實際輸入內容明顯區隔 */
-    input::placeholder { color: #c2ccd8; opacity: 1; font-weight: 400; }
-    input::-ms-input-placeholder { color: #c2ccd8; }
+    input::placeholder { color: #5f6e80; opacity: 1; font-weight: 400; }
+    input::-ms-input-placeholder { color: #5f6e80; }
     input.time-input, input.arrest-time-input, input.idno-input {
       font-family: "Consolas", "Menlo", "Courier New", monospace; letter-spacing: .05em;
     }
@@ -350,10 +328,9 @@
     }
     input.is-pending { border-color: #d69e2e; background: #fffdf5; }
     input.is-valid { border-color: #68d391; }
-    .field-msg { font-size: .715rem; line-height: 1.35; margin-top: 2px; display: none; }
+    .field-msg { font-size: .75rem; line-height: 1.35; margin-top: 2px; display: none; }
     .field-msg.show { display: flex; align-items: flex-start; gap: 4px; }
 
-    /* 障礙時間列：把驗證訊息移到輸入框右側同一行，省下每列一行的高度 */
     .input-line { display: flex; align-items: center; gap: 9px; }
     .input-line > input { flex: 0 1 188px; }
     .input-line > .field-msg { margin-top: 0; flex: 1 1 auto; min-width: 0; }
@@ -362,14 +339,14 @@
       .input-line > input { flex: none; }
     }
     .field-msg.err { color: var(--err); font-weight: 700; }
-    .field-msg.pending { color: var(--warn); }
+    .field-msg.pending { color: #8a5a10; }
     .field-msg.ok { color: var(--ok); }
 
     .row-subtotal {
       font-weight: 700; color: var(--primary-text); white-space: nowrap;
       text-align: center; background: #fafcfe;
     }
-    .row-subtotal.zero { color: #b6c2d0; font-weight: 400; }
+    .row-subtotal.zero { color: var(--muted); font-weight: 400; }
     .row-subtotal.bad { color: var(--err); background: #fff5f5; }
 
     .btn-add {
@@ -406,7 +383,6 @@
     .btn-add-suspect:hover { background: #285e61; }
     .btn-add-suspect:disabled { background: #cbd5e0; color: #718096; cursor: not-allowed; box-shadow: none; }
 
-    /* 計算結果：改為橫向並排，取代原本兩列的表格 */
     .result-strip { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
     .stat {
       flex: 1 1 220px; display: flex; align-items: center; gap: 10px;
@@ -420,9 +396,8 @@
     .stat-value { font-size: .95rem; font-weight: 700; margin-left: auto; text-align: right; }
     .stat.deadline { background: #fff7f7; border-color: #e8b4b4; }
     .highlight-text { color: var(--err); }
-    .deadline-result:not(.highlight-ready) { font-size: .8rem; font-weight: 600; color: #a0aec0; }
+    .deadline-result:not(.highlight-ready) { font-size: .8rem; font-weight: 600; color: var(--muted); }
 
-    /* ---------------- 總覽 ---------------- */
     .summary-list { list-style: none; margin: 0; padding: 0; font-size: .8rem; }
     .summary-list li {
       display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
@@ -436,7 +411,6 @@
     .sum-deadline { font-weight: 700; color: var(--err); }
     .sum-pending { color: #a0aec0; }
 
-    /* ---------------- 匯出 ---------------- */
     .export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .export-row label { font-size: .85rem; font-weight: 700; color: var(--primary-text); }
     .export-row select { width: auto; min-width: 230px; padding: 7px 9px; }
@@ -466,17 +440,15 @@
       font-size: .76rem; line-height: 1.55; display: flex; gap: 7px; align-items: flex-start;
     }
 
-    /* ---------------- 右側節點圖 ---------------- */
     .side-panel {
       background: var(--card-bg); border-radius: var(--radius);
       box-shadow: var(--shadow); padding: 10px; margin-bottom: 11px;
     }
     .side-panel:last-child { margin-bottom: 0; }
 
-    /* 右側工作列：年度欄位與各項操作鈕 */
     .rail-year { display: flex; flex-direction: column; gap: 3px; }
     .rail-year label {
-      font-size: .73rem; font-weight: 700; color: var(--primary-text);
+      font-size: .75rem; font-weight: 700; color: var(--primary-text);
       display: flex; align-items: center; gap: 5px;
     }
     .rail-year input { width: 100%; text-align: center; }
@@ -486,34 +458,28 @@
     .rail-actions .btn-mini { width: 100%; justify-content: center; padding: 6px 4px; }
     .rail-hint {
       margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-soft);
-      font-size: .71rem; line-height: 1.55; color: var(--muted);
+      font-size: .75rem; line-height: 1.55; color: var(--muted);
     }
     .rail-hint b { color: var(--ink); }
-    .rail-hint code { font-size: .92em; padding: 0 3px; }
+    .rail-hint code { font-size: 1em; padding: 0 3px; }
 
-    /* 右側工作列：匯出區塊改為直式堆疊 */
     .rail-export .export-row { flex-direction: column; align-items: stretch; gap: 7px; }
-    .rail-export .export-row label { font-size: .73rem; }
+    .rail-export .export-row label { font-size: .75rem; }
     .rail-export select { width: 100%; min-width: 0; padding: 6px 8px; font-size: .8rem; }
     .rail-export .btn-main { width: 100%; flex: none; font-size: .84rem; padding: 9px 8px; }
-    .rail-export .format-note { font-size: .69rem; line-height: 1.5; margin-top: 6px; }
-    .rail-export .error-banner { font-size: .71rem; padding: 7px 9px; line-height: 1.5; }
+    .rail-export .format-note { font-size: .75rem; line-height: 1.5; margin-top: 6px; }
+    .rail-export .error-banner { font-size: .75rem; padding: 7px 9px; line-height: 1.5; }
     .rail-export .error-banner ul { padding-left: 15px; }
-    .rail-export .privacy-note { font-size: .69rem; line-height: 1.5; padding: 6px 8px; }
+    .rail-export .privacy-note { font-size: .75rem; line-height: 1.5; padding: 6px 8px; }
     .side-title {
       font-size: .8rem; font-weight: 700; color: var(--primary-text);
       display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
       padding-bottom: 7px; border-bottom: 1px solid var(--line-soft);
     }
-    /* 人數多時（上限 30）節點清單會很長，讓它自己內部捲動，
-       避免把下方的「匯出一覽表」面板推到工作列外而難以找到 */
     .node-list {
       list-style: none; margin: 0; padding: 0 2px 0 0; position: relative;
       max-height: 46vh; overflow-y: auto; overscroll-behavior: contain;
     }
-    /* 節點間的連接線：由每個節點各畫一段、相鄰自然接成一條。
-       不用掛在捲動容器上的絕對定位 ::before —— 那樣線長只會等於
-       可視區高度，捲動後下半段就斷掉。 */
     .node-item::before {
       content: ''; position: absolute; left: 12px; top: 0; bottom: 0;
       width: 2px; background: var(--node-track); z-index: 0;
@@ -521,14 +487,12 @@
     .node-item:first-child::before { top: 14px; }
     .node-item:last-child::before  { bottom: 14px; }
 
-    /* ---- 節點拖曳排序 ---- */
-    .node-item[data-card-id] { cursor: grab; touch-action: none; }
+    .node-item[data-card-id] { cursor: grab; }
     .node-grip {
       flex: none; display: flex; align-items: center; color: var(--muted);
       opacity: 0; transition: opacity .15s; margin-left: 2px;
     }
     .node-item:hover .node-grip { opacity: .55; }
-    /* 拖曳中的節點：抬起、加陰影、蓋在其他節點之上 */
     .node-item.dragging {
       cursor: grabbing; z-index: 5;
       background: var(--card-bg);
@@ -536,14 +500,12 @@
       outline: 2px solid var(--primary-light); outline-offset: -2px;
     }
     .node-item.dragging .node-grip { opacity: .9; }
-    .node-item.dragging::before { opacity: 0; }  /* 抬起時不顯示自己那段連接線 */
-    /* 讓出位置的其他節點淡化一點，凸顯正在拖曳的那個 */
+    .node-item.dragging::before { opacity: 0; }
     .node-list.is-dragging .node-item:not(.dragging) { opacity: .62; }
     .node-list.is-dragging { cursor: grabbing; }
     .node-list::-webkit-scrollbar { width: 6px; }
     .node-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
     .node-list::-webkit-scrollbar-track { background: transparent; }
-    /* 窄螢幕時工作列已改為滿版靜態排列，不需要再限制高度 */
     @media (max-width: 1080px) {
       .node-list { max-height: none; overflow-y: visible; }
     }
@@ -570,30 +532,28 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .node-meta {
-      font-size: .68rem; color: var(--muted); line-height: 1.3;
+      font-size: .75rem; color: var(--muted); line-height: 1.3;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .node-item.err .node-meta { color: var(--err); }
-    /* 3. 原「總覽」的資料併入節點：障礙總計與滿 16 小時 */
     .node-deadline {
-      font-size: .72rem; font-weight: 700; line-height: 1.3;
+      font-size: .75rem; font-weight: 700; line-height: 1.3;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       color: var(--err);
     }
-    .node-item:not(.ok) .node-deadline { color: #b6c2d0; font-weight: 400; }
+    .node-item:not(.ok) .node-deadline { color: var(--muted); font-weight: 400; }
     .node-item { padding: 5px 5px 5px 0; }
-    .node-add { opacity: .8; }
+    .node-add { opacity: 1; }
     .node-add .node-dot { border-style: dashed; border-color: var(--accent); color: var(--accent); }
     .node-add .node-name { color: var(--accent); }
     .node-add.disabled { opacity: .4; cursor: not-allowed; }
     .node-legend {
       margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line-soft);
-      font-size: .68rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px;
+      font-size: .75rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px;
     }
     .node-legend span { display: flex; align-items: center; gap: 5px; }
     .lg-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; flex: none; }
 
-    /* ---------------- 彈跳視窗 ---------------- */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 30, 50, .55);
       display: flex; align-items: center; justify-content: center;
@@ -639,7 +599,6 @@
     .modal-btn.danger:hover { background: #9b2c2c; }
     .modal-btn:focus-visible { outline: 3px solid rgba(43, 108, 176, .4); outline-offset: 2px; }
 
-    /* ---------------- 2. 匯出進度視窗 ---------------- */
     .progress-overlay {
       position: fixed; inset: 0; background: rgba(15, 30, 50, .55);
       display: flex; align-items: center; justify-content: center;
@@ -678,7 +637,6 @@
     }
     .progress-pct { font-size: .82rem; font-weight: 700; color: var(--primary-text); flex: none; }
 
-    /* ---------------- 浮動提示 ---------------- */
     .toast-wrap {
       position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
       z-index: 10000; display: flex; flex-direction: column; gap: 8px;
@@ -709,16 +667,6 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
-    /* =====================================================================
-       3. 深色模式
-       ---------------------------------------------------------------------
-       --primary（#1a365d）刻意維持不變 —— 它只用來當頁首/浮動提示/回頂端
-       這幾個「navy 色塊」的背景色，在深色頁面上仍然清楚可辨。真正需要隨主題
-       變亮的文字改用 --primary-text（已在對應規則中把原本的
-       color:var(--primary) 全部換成 color:var(--primary-text)）。
-       其餘規則中大量使用「淺色調背景 + 深色文字」的字面色碼（表格底色、
-       輸入框、提示框、節點圖…），在此統一覆寫為深色對應版本。
-       ===================================================================== */
     :root[data-theme="dark"] {
       --primary-text: #7fb0e8;
       --primary-light: #5b9fe0;
@@ -750,23 +698,23 @@
     :root[data-theme="dark"] table.form-table th { background: #182234; }
     :root[data-theme="dark"] table.form-table thead th { background: #1f2c42; }
 
-    :root[data-theme="dark"] .barrier-row.is-empty .rsn-text { color: #64748b; }
+    :root[data-theme="dark"] :is(.barrier-row, .row-ghost).is-empty .rsn-text { color: #94a3b8; }
     :root[data-theme="dark"] .sub-bar { background: #253449; }
     :root[data-theme="dark"] .seg-badge { background: #1f3a5c; }
     :root[data-theme="dark"] .group-row > th { background: #1c2940 !important; }
-    :root[data-theme="dark"] .barrier-row:hover > td { background: #182234; }
-    :root[data-theme="dark"] .barrier-row:focus-within > th { background: #20304a; }
-    :root[data-theme="dark"] .barrier-row:focus-within > td { background: #1b2a40; }
+    :root[data-theme="dark"] :is(.barrier-row, .row-ghost):hover > td { background: #182234; }
+    :root[data-theme="dark"] :is(.barrier-row, .row-ghost):focus-within > th { background: #20304a; }
+    :root[data-theme="dark"] :is(.barrier-row, .row-ghost):focus-within > td { background: #1b2a40; }
 
     :root[data-theme="dark"] input[type="text"],
     :root[data-theme="dark"] select { background: #101826; color: var(--ink); }
-    :root[data-theme="dark"] input::placeholder { color: #4a5a70; }
-    :root[data-theme="dark"] input::-ms-input-placeholder { color: #4a5a70; }
+    :root[data-theme="dark"] input::placeholder { color: #8292a8; }
+    :root[data-theme="dark"] input::-ms-input-placeholder { color: #8292a8; }
     :root[data-theme="dark"] input.is-invalid { background: #34191c; }
     :root[data-theme="dark"] input.is-pending { background: #2e2712; }
 
     :root[data-theme="dark"] .row-subtotal { background: #131c29; }
-    :root[data-theme="dark"] .row-subtotal.zero { color: #5b6b80; }
+    :root[data-theme="dark"] .row-subtotal.zero { color: #94a3b8; }
     :root[data-theme="dark"] .row-subtotal.bad { background: #34191c; }
 
     :root[data-theme="dark"] .btn-add,
@@ -778,7 +726,7 @@
 
     :root[data-theme="dark"] .stat { border-color: #33455c; background: #121b28; }
     :root[data-theme="dark"] .stat.deadline { background: #2c1a1c; border-color: #5c3438; }
-    :root[data-theme="dark"] .deadline-result:not(.highlight-ready) { color: #64748b; }
+    :root[data-theme="dark"] .deadline-result:not(.highlight-ready) { color: #94a3b8; }
     :root[data-theme="dark"] .sum-no { background: #1f2c42; }
 
     :root[data-theme="dark"] .error-banner { background: #2c1a1c; }
@@ -796,6 +744,439 @@
     :root[data-theme="dark"] .progress-modal { background: #151e2c; }
     :root[data-theme="dark"] .modal-overlay { background: rgba(0, 0, 0, .65); }
     :root[data-theme="dark"] .progress-overlay { background: rgba(0, 0, 0, .65); }
+
+    :root[data-theme="dark"] .seg-badge { color: #9cc8f3; }
+    :root[data-theme="dark"] .field-msg.pending { color: var(--warn); }
+    :root[data-theme="dark"] .btn-add-suspect:not(:disabled) { background: #1f6f6a; }
+    :root[data-theme="dark"] .btn-add-suspect:not(:disabled):hover { background: #285e61; }
+    :root[data-theme="dark"] .btn-add:hover { background: #276749; }
+    :root[data-theme="dark"] .btn-del:hover { background: #c53030; }
+    :root[data-theme="dark"] .btn-copy:hover { background: #2b6cb0; }
+    :root[data-theme="dark"] .modal-btn.primary { background: #2b6cb0; }
+    :root[data-theme="dark"] .modal-btn.primary:hover { background: #245a94; }
+    :root[data-theme="dark"] .modal-btn.danger { background: #c53030; }
+    :root[data-theme="dark"] .modal-btn.danger:hover { background: #9b2c2c; }
+
+    html { scroll-padding-top: calc(var(--header-h) + 14px); }
+    button:focus-visible, a:focus-visible, .node-item:focus-visible,
+    .suspect-title:focus-visible, .modal-body:focus-visible {
+      outline: 3px solid var(--primary-light); outline-offset: 2px;
+    }
+    .node-item:focus-visible, .modal-body:focus-visible { outline-offset: -3px; }
+    .app-header .hbtn:focus-visible, .app-header .theme-switch:focus-visible { outline-color: #fff; }
+
+    @media (max-width: 900px) {
+      table.form-table { display: block; min-width: 0; }
+      table.form-table thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+      }
+      table.form-table tbody { display: flex; flex-direction: column; gap: 8px; }
+      table.form-table :is(.barrier-row, .row-ghost), table.form-table .group-row { display: block; }
+      table.form-table :is(.barrier-row, .row-ghost) {
+        border: 1px solid var(--line); border-radius: 7px; overflow: hidden;
+      }
+      table.form-table :is(.barrier-row, .row-ghost) > th, table.form-table :is(.barrier-row, .row-ghost) > td {
+        display: block; width: auto; border: 0; padding: 7px 9px;
+      }
+      table.form-table .group-row > th {
+        display: block; border-radius: 7px; padding: 6px 9px !important;
+      }
+      table.form-table :is(.barrier-row, .row-ghost) > .row-subtotal {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        border-top: 1px dashed var(--line-soft); text-align: right;
+      }
+      .row-subtotal::before { content: '小計'; color: var(--muted); font-weight: 600; }
+      .row-subtotal .sub-bar { flex: 1 1 auto; order: 1; margin: 0; max-width: none; }
+      .row-subtotal .sub-val { order: 2; }
+      .traffic-row .rsn { flex-wrap: wrap; }
+      .traffic-row .rsn > .btn-del { margin-left: auto; }
+      .traffic-row .rsn > .loc-input { flex: 1 0 100%; order: 3; }
+    }
+
+    @media (max-width: 900px), (pointer: coarse) {
+      .hbtn, .btn-mini, .btn-add, .btn-del, .btn-copy, .btn-add-suspect,
+      .btn-main, .modal-btn, .back-top, input[type="text"], select { min-height: 44px; }
+      .back-top { min-width: 44px; }
+      .btn-add, .btn-del, .btn-copy, .hbtn { justify-content: center; min-width: 44px; }
+      input[type="text"], select { font-size: 16px !important; }
+      .theme-switch::after { content: ''; position: absolute; inset: -11px -2px; }
+      .node-item { min-height: 48px; }
+      .suspect-header .hdr-actions, .rail-actions { gap: 8px; }
+    }
+    @media (any-pointer: coarse) {
+      .node-info { flex: 1 1 auto; }
+      .node-grip {
+        width: 44px; height: 44px; margin: -2px 0; justify-content: center;
+        opacity: .8; font-size: 1.2rem; touch-action: none;
+      }
+      .node-item:hover .node-grip { opacity: .8; }
+    }
+    @media (max-width: 480px) {
+      .app-title { font-size: .95rem; text-wrap: balance; }
+      .header-inner .hbtn { font-size: .75rem; padding: 5px 7px; }
+      .header-inner .hbtn .icon, .hbtn-more { display: none; }
+    }
+
+    :root { --flash-tint: #fdeeb0; }
+    :root[data-theme="dark"] { --flash-tint: #5a4713; }
+
+    .hbtn, .btn-mini, .btn-add, .btn-del, .btn-copy, .btn-add-suspect,
+    .btn-main, .modal-btn, .back-top {
+      transition: background .15s, border-color .15s, color .15s, transform .15s ease;
+    }
+    .hbtn:active, .btn-mini:active, .btn-add:active, .btn-del:active, .btn-copy:active,
+    .btn-main:not(:disabled):active, .modal-btn:active, .back-top:active { transform: scale(.96); }
+    .btn-add-suspect:not(:disabled):active { transform: scale(.99); }
+
+    .app-body { overflow-x: clip; }
+    :root { --spring: cubic-bezier(.2, 1.4, .4, 1); --smooth: cubic-bezier(.2, .8, .2, 1); }
+
+    @keyframes cardIn {
+      0% { opacity: 0; transform: translateY(34px) scale(.95); }
+      60% { opacity: 1; transform: translateY(-5px) scale(1.006); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes cardGlow {
+      0% { box-shadow: 0 0 0 0 rgba(43, 108, 176, .5), var(--shadow); }
+      100% { box-shadow: 0 0 0 16px rgba(43, 108, 176, 0), var(--shadow); }
+    }
+    @keyframes sectionIn { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+    :is(.suspect-card, .card-ghost).entering {
+      animation: cardIn .5s var(--smooth) var(--enter-delay, 0ms) backwards,
+                 cardGlow .7s ease-out calc(var(--enter-delay, 0ms) + .15s);
+    }
+    :is(.suspect-card, .card-ghost).entering .card-section {
+      animation: sectionIn .42s var(--smooth) calc(var(--enter-delay, 0ms) + .1s) backwards;
+    }
+    :is(.suspect-card, .card-ghost).entering .sec-arrest { animation-delay: calc(var(--enter-delay, 0ms) + .18s); }
+    :is(.suspect-card, .card-ghost).entering .sec-barrier { animation-delay: calc(var(--enter-delay, 0ms) + .26s); }
+
+    @keyframes panelIn { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+    body.page-enter .side-panel { animation: panelIn .5s var(--smooth) backwards; }
+    body.page-enter .side-panel:nth-child(2) { animation-delay: .1s; }
+    body.page-enter .side-panel:nth-child(3) { animation-delay: .2s; }
+
+    @keyframes rowFade {
+      0% { opacity: 0; transform: translateX(-28px); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes rowTint { 0%, 45% { background-color: var(--flash-tint); } }
+    @keyframes cellOpen { from { padding-top: 0; padding-bottom: 0; } }
+    @keyframes rowOpen {
+      from { max-height: 0; min-height: 0; overflow: hidden; }
+      to { max-height: var(--open-h, 110px); min-height: 0; overflow: hidden; }
+    }
+    @keyframes rowLeave { to { opacity: 0; transform: translateX(-46px); } }
+    @keyframes cellClose { to { padding-top: 0; padding-bottom: 0; } }
+    @keyframes rowClose {
+      from { max-height: var(--open-h, 110px); min-height: 0; overflow: hidden; }
+      to { max-height: 0; min-height: 0; overflow: hidden; }
+    }
+    @keyframes gapOpen { from { margin-bottom: -8px; } }
+    @keyframes gapClose { to { margin-bottom: -8px; } }
+    :is(.barrier-row, .row-ghost).row-enter {
+      animation: rowFade .6s var(--smooth), rowOpen .35s ease-in-out, gapOpen .35s ease-in-out;
+    }
+    :is(.barrier-row, .row-ghost).row-enter > * { animation: cellOpen .35s var(--smooth), rowTint .6s ease-out; }
+    :is(.barrier-row, .row-ghost).row-enter > * > * { animation: rowOpen .35s ease-in-out; }
+    :is(.barrier-row, .row-ghost).row-leave {
+      animation: rowLeave .28s ease-in forwards, rowClose .28s ease-in-out forwards, gapClose .28s ease-in-out forwards;
+      pointer-events: none;
+    }
+    :is(.barrier-row, .row-ghost).row-leave > * { animation: cellClose .28s ease-in-out forwards; }
+    :is(.barrier-row, .row-ghost).row-leave > * > * { animation: rowClose .28s ease-in-out forwards; }
+
+    @keyframes iconPop {
+      0% { transform: scale(.4) rotate(-25deg); }
+      55% { transform: scale(1.5) rotate(10deg); }
+      100% { transform: none; }
+    }
+    :is(.barrier-row, .row-ghost).is-filled .rsn-icon { animation: iconPop .5s var(--smooth); opacity: 1; }
+    .sub-bar > i { transition: width .6s var(--smooth); }
+
+    @keyframes resultFlash {
+      0% { background-color: var(--flash-tint); box-shadow: 0 0 0 0 rgba(214, 158, 46, .6); }
+      45% { background-color: var(--flash-tint); }
+      100% { box-shadow: 0 0 0 12px rgba(214, 158, 46, 0); }
+    }
+    @keyframes valuePop {
+      0% { transform: translateY(9px) scale(.9); }
+      40% { transform: translateY(-2px) scale(1.14); }
+      100% { transform: none; }
+    }
+    .stat.value-changed { animation: resultFlash .7s ease-out; }
+    .stat.value-changed .stat-value { animation: valuePop .5s var(--smooth); transform-origin: right center; }
+
+    @keyframes fieldShake {
+      0%, 100% { transform: none; }
+      15% { transform: translateX(-9px); }
+      32% { transform: translateX(8px); }
+      50% { transform: translateX(-6px); }
+      68% { transform: translateX(4px); }
+      84% { transform: translateX(-2px); }
+    }
+    @keyframes fieldAlarm { 0%, 60% { box-shadow: 0 0 0 6px rgba(197, 48, 48, .32); } }
+    input.shake { animation: fieldShake .45s ease-out, fieldAlarm .45s ease-out; }
+
+    .modal-overlay { transition: opacity .22s ease; }
+    .modal { transform: translateY(34px) scale(.9); transition: transform .22s ease-in; }
+    .modal-overlay.show .modal { transform: none; transition: transform .42s var(--spring); }
+    .progress-modal { transform: translateY(34px) scale(.9); }
+    .progress-overlay.show .progress-modal { transform: none; transition: transform .42s var(--spring); }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .progress-fill { position: relative; overflow: hidden; }
+    .progress-fill::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent);
+      animation: shimmer .9s linear infinite;
+    }
+    .progress-fill.done::after { display: none; }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateY(44px) scale(.85); }
+      60% { opacity: 1; transform: translateY(-6px) scale(1.03); }
+      100% { opacity: 1; transform: none; }
+    }
+    .toast { animation: toastIn .45s var(--smooth); }
+    .toast .icon { animation: iconPop .5s var(--smooth) .12s backwards; }
+
+    :root { --node-done: #38a169; --node-comet: #2b6cb0; --node-ring: rgba(43, 108, 176, .55); }
+    :root[data-theme="dark"] { --node-done: #48bb78; --node-comet: #9cc8f3; --node-ring: rgba(127, 176, 232, .6); }
+
+    .node-list { isolation: isolate; margin: -6px 0 -6px -10px; padding: 6px 2px 6px 10px; }
+    .node-item::before {
+      z-index: -1; transform-origin: top;
+      background: linear-gradient(var(--node-done), var(--node-done)) 0 0 / 100% 0 no-repeat, var(--node-track);
+      transition: background-size .7s var(--smooth), opacity .2s;
+    }
+    .node-item.ok::before { background-size: 100% 100%, auto; }
+
+    @keyframes nodeComet {
+      0% { transform: translateY(-20px); opacity: 0; }
+      12%, 85% { opacity: 1; }
+      100% { transform: translateY(var(--line-h, 0px)); opacity: 0; }
+    }
+    .node-list::before {
+      content: ''; position: absolute; left: 21px; top: 6px; width: 4px; height: 38px; z-index: 0;
+      border-radius: 3px; pointer-events: none;
+      background: linear-gradient(transparent, var(--node-comet));
+      filter: drop-shadow(0 0 4px var(--node-comet));
+      animation: nodeComet var(--comet-dur, 3s) linear infinite;
+    }
+    .node-list::after {
+      content: ''; position: absolute; left: 6px; right: 0; top: 0; height: var(--cur-h, 0px); z-index: -2;
+      border-radius: 8px; pointer-events: none; opacity: var(--cur-on, 0);
+      background: linear-gradient(90deg, #e3eefb, #f1f6fd); box-shadow: inset 3px 0 0 var(--primary-light);
+      transform: translateY(var(--cur-y, 0px));
+      transition: transform .5s var(--spring), height .3s, opacity .2s;
+    }
+    :root[data-theme="dark"] .node-list::after { background: linear-gradient(90deg, #1c2c42, #182234); }
+    .node-list .node-item.active { background: transparent; }
+    body.is-idle .node-list::before, body.is-idle .node-list .node-item .node-dot::before { animation: none; opacity: 0; }
+    .node-list.is-dragging::before, .node-list.is-dragging::after { opacity: 0; animation: none; }
+
+    .node-info { transition: transform .3s var(--spring); }
+    .node-item.active .node-info { transform: translateX(4px); }
+    .node-dot::before, .node-dot::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 50%;
+      border: 2px solid var(--node-ring); opacity: 0; pointer-events: none;
+    }
+    @keyframes nodeBreathe {
+      0% { transform: scale(1); opacity: .9; }
+      70%, 100% { transform: scale(1.65); opacity: 0; }
+    }
+    .node-item.active .node-dot::before { animation: nodeBreathe 2.2s ease-out infinite; }
+    .node-item.err .node-dot::before { border-color: var(--err); animation: nodeBreathe 1.5s ease-out infinite; }
+    @keyframes nodeRing {
+      0% { transform: scale(1); opacity: 1; border-width: 5px; }
+      100% { transform: scale(2.5); opacity: 0; border-width: 1px; }
+    }
+
+    @keyframes nodeDotIn {
+      0% { transform: scale(0) rotate(-180deg); }
+      60% { transform: scale(1.3) rotate(12deg); }
+      100% { transform: none; }
+    }
+    @keyframes nodeInfoIn { from { opacity: 0; transform: translateX(46px); } }
+    @keyframes nodeLineIn { from { transform: scaleY(0); } }
+    .node-item.fx-new .node-dot { animation: nodeDotIn .6s var(--smooth) var(--fx-delay, 0ms) backwards; }
+    .node-item.fx-new .node-dot::after { animation: nodeRing .6s ease-out calc(var(--fx-delay, 0ms) + .25s); }
+    .node-item.fx-new .node-info { animation: nodeInfoIn .5s var(--smooth) calc(var(--fx-delay, 0ms) + .12s) backwards; }
+    .node-item.fx-new::before { animation: nodeLineIn .45s ease-out var(--fx-delay, 0ms) backwards; }
+
+    @keyframes nodeDotPop {
+      0% { transform: scale(1) rotate(0); }
+      30% { transform: scale(1.6) rotate(-14deg); }
+      55% { transform: scale(.86) rotate(8deg); }
+      78% { transform: scale(1.14) rotate(-3deg); }
+      100% { transform: none; }
+    }
+    @keyframes nodeDotAlarm {
+      0%, 100% { transform: none; }
+      15%, 55% { transform: translateX(-6px) scale(1.2); }
+      35%, 75% { transform: translateX(6px) scale(1.2); }
+    }
+    @keyframes nodeTint { 0%, 35% { background-color: var(--fx-tint); } }
+    @keyframes nodeTextUp { from { opacity: 0; transform: translateY(12px); } }
+    .node-item.ok { --fx-tint: rgba(56, 161, 105, .3); }
+    .node-item.warn { --fx-tint: rgba(214, 158, 46, .3); }
+    .node-item.err { --fx-tint: rgba(229, 62, 62, .3); }
+    .node-item.fx-state { animation: nodeTint .8s ease-out; }
+    .node-item.fx-state .node-dot { animation: nodeDotPop .7s ease-out; z-index: 2; }
+    .node-item.err.fx-state .node-dot { animation: nodeDotAlarm .5s ease-in-out; }
+    .node-item.fx-state .node-dot::after { border-color: currentColor; animation: nodeRing .7s ease-out; }
+    .node-item.fx-state .node-deadline { animation: nodeTextUp .45s var(--smooth); }
+
+    @keyframes nodeNumFlip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+    .node-num { display: block; }
+    .node-item.fx-num .node-num { animation: nodeNumFlip .4s ease-in-out; }
+
+    @keyframes nodeLand {
+      0% { transform: scale(1.22); }
+      35% { transform: scale(.8); }
+      65% { transform: scale(1.18); }
+      100% { transform: none; }
+    }
+    .node-item.fx-hit .node-dot { animation: nodeLand .5s ease-out; }
+    .node-item.fx-hit .node-dot::after { animation: nodeRing .6s ease-out; }
+
+    @keyframes nodeCollapse { to { height: 0; padding-top: 0; padding-bottom: 0; min-height: 0; } }
+    @keyframes nodeInfoOut { to { opacity: 0; transform: translateX(60px); } }
+    @keyframes nodeDotOut { 30% { transform: scale(1.3); } 100% { transform: scale(0) rotate(180deg); } }
+    .node-item.fx-leave { height: var(--node-h); pointer-events: none; animation: nodeCollapse .22s ease-in-out .17s forwards; }
+    .node-item.fx-leave .node-dot { animation: nodeDotOut .3s ease-in forwards; }
+    .node-item.fx-leave .node-info, .node-item.fx-leave .node-grip { animation: nodeInfoOut .3s ease-in forwards; }
+
+    @keyframes nodeLift {
+      0%, 100% { box-shadow: 0 10px 24px rgba(16, 42, 67, .3), 0 0 0 0 var(--node-ring); }
+      50% { box-shadow: 0 14px 30px rgba(16, 42, 67, .36), 0 0 0 5px var(--node-ring); }
+    }
+    .node-item.dragging { animation: nodeLift 1.1s ease-in-out infinite; }
+    .node-dot { transition: transform .25s var(--spring), box-shadow .2s, border-color .4s, color .4s, background .4s; }
+    .node-add .node-dot .icon { transition: transform .4s var(--spring); }
+    @media (hover: hover) {
+      .node-item:hover .node-info { transform: translateX(6px); }
+      .node-add:hover .node-dot .icon { transform: rotate(180deg) scale(1.3); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .node-list::before, .node-dot::before, .node-dot::after { display: none; }
+      .node-info { transform: none !important; }
+    }
+    .node-item.dragging .node-dot { transform: scale(1.22); }
+
+    .hbtn:active, .btn-mini:active, .btn-add:active, .btn-del:active, .btn-copy:active,
+    .btn-main:not(:disabled):active, .modal-btn:active, .back-top:active { transform: scale(.92); }
+    .btn-add-suspect:not(:disabled):active { transform: scale(.98); }
+    .hbtn .icon, .btn-mini .icon, .btn-add .icon, .btn-del .icon, .btn-copy .icon,
+    .btn-add-suspect .icon, .btn-main .icon, .back-top .icon { transition: transform .3s var(--spring); }
+    @media (hover: hover) {
+      .hbtn:hover:not(:active), .btn-mini:hover:not(:active), .btn-add:hover:not(:active),
+      .btn-del:hover:not(:active), .btn-copy:hover:not(:active), .modal-btn:hover:not(:active),
+      .back-top:hover:not(:active), .btn-main:hover:not(:disabled):not(:active),
+      .btn-add-suspect:hover:not(:disabled):not(:active) {
+        transform: translateY(-2px); box-shadow: 0 6px 14px rgba(16, 42, 67, .22);
+      }
+      .btn-add:hover .icon, .btn-add-suspect:hover:not(:disabled) .icon, .btn-del:hover .icon { transform: rotate(90deg) scale(1.15); }
+      .hbtn:hover .icon, .btn-mini:hover .icon, .btn-copy:hover .icon { transform: scale(1.25) rotate(-8deg); }
+      .btn-main:hover:not(:disabled) .icon { transform: translateY(2px) scale(1.15); }
+      .back-top:hover .icon { transform: translateY(-3px); }
+      .node-item:hover .node-dot { transform: scale(1.14); }
+    }
+
+    ::view-transition { pointer-events: none; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-delay: 0s !important; animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
+      }
+      .hbtn, .btn-mini, .btn-add, .btn-del, .btn-copy, .btn-add-suspect, .btn-main, .modal-btn,
+      .back-top, .hbtn .icon, .btn-mini .icon, .btn-add .icon, .btn-del .icon, .btn-copy .icon,
+      .btn-add-suspect .icon, .btn-main .icon, .back-top .icon, .node-dot { transform: none !important; }
+    }
+
+    .card-ghost, .row-ghost, .node-ghost { pointer-events: none; user-select: none; }
+    .undo-wrap {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9000;
+      width: max-content; max-width: calc(100vw - 24px);
+    }
+    .undo-bar {
+      position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px;
+      background: var(--primary); color: #fff; border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 10px; padding: 9px 9px 12px 15px; font-size: .88rem; font-weight: 600;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .38); animation: toastIn .45s var(--smooth);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .undo-bar.out { opacity: 0; transform: translateY(26px) scale(.94); }
+    .undo-text { min-width: 0; overflow-wrap: anywhere; }
+    .undo-btn {
+      flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 104px; padding: 6px 13px; border: 0; border-radius: 7px;
+      background: #fff; color: #1a365d; font: inherit; font-weight: 700; cursor: pointer;
+      transition: transform .15s ease, background .15s;
+    }
+    .undo-btn:hover { background: #dbe7f5; }
+    .undo-btn .icon { transition: transform .4s var(--spring); }
+    .undo-btn:hover .icon { transform: rotate(-50deg) scale(1.15); }
+    .undo-btn:active, .undo-close:active { transform: scale(.93); }
+    .undo-sec { min-width: 1.4em; font-variant-numeric: tabular-nums; }
+    .undo-close {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border: 0; border-radius: 7px; background: transparent;
+      color: #fff; cursor: pointer; transition: transform .15s ease, background .15s;
+    }
+    .undo-close:hover { background: rgba(255, 255, 255, .16); }
+    .undo-btn:focus-visible, .undo-close:focus-visible { outline-color: #90cdf4; }
+    .undo-track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .2); }
+    .undo-track > i { display: block; height: 100%; background: #90cdf4; transform-origin: left; transition: transform .1s linear; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    body.has-undo .toast-wrap { bottom: 98px; }
+    @media (max-width: 900px), (pointer: coarse) {
+      .undo-btn { min-height: 44px; }
+      .undo-close { width: 44px; height: 44px; }
+    }
+    @media (max-width: 640px) {
+      .undo-wrap { width: calc(100vw - 24px); bottom: 14px; }
+      .undo-text { flex: 1 1 auto; }
+      body.has-undo .back-top { bottom: 104px; }
+      body.has-undo .toast-wrap { bottom: 104px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .undo-btn, .undo-close, .undo-btn .icon { transform: none !important; }
+    }
+
+    :root { --version-tint: #eaf2fc; }
+    :root[data-theme="dark"] { --version-tint: #1c2c42; }
+    .version-item { border-top: 1px solid var(--line-soft); }
+    .version-item:first-child { border-top: 0; }
+    .version-head { position: relative; padding: 10px 26px 10px 6px; cursor: pointer; list-style: none; border-radius: 6px; }
+    .version-head::-webkit-details-marker { display: none; }
+    .version-head::after {
+      content: ''; position: absolute; top: 19px; right: 9px; width: 7px; height: 7px;
+      border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg); transition: transform .15s ease;
+    }
+    .version-item[open] .version-head::after { transform: translateY(4px) rotate(225deg); }
+    .version-head:hover { background: var(--version-tint); }
+    .version-head:focus-visible { outline: 2px solid var(--primary-light); outline-offset: -2px; }
+    .version-title { display: flex; align-items: center; gap: 8px; color: var(--primary-text); }
+    .version-current {
+      padding: 1px 7px; font-size: .72rem; font-weight: 600; color: var(--primary-text);
+      background: var(--version-tint); border: 1px solid var(--primary-light); border-radius: 10px;
+    }
+    .version-date { margin-left: auto; font-size: .8rem; color: var(--muted); }
+    .version-summary { display: block; margin-top: 2px; font-size: .86rem; }
+    .modal-body .version-changes { margin: 0; padding: 0 6px 12px; list-style: none; font-size: .85rem; line-height: 1.6; }
+    .modal-body .version-changes li { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 3px 0; }
+    .change-type {
+      flex: none; margin-top: 2px; padding: 0 6px; font-size: .72rem; font-weight: 600; line-height: 19px;
+      border: 1px solid var(--line); border-left-width: 3px; border-radius: 3px;
+    }
+    .change-type.is-new { border-left-color: var(--ok); }
+    .change-type.is-better { border-left-color: var(--primary-light); }
+    .change-type.is-fixed { border-left-color: var(--warn); }
+    @media (prefers-reduced-motion: reduce) { .version-head::after { transition: none; } }
   </style>
 </head>
 <body>
@@ -808,13 +1189,14 @@
     </div>
     <span class="spacer"></span>
     <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false"
-            title="切換深色／淺色模式" onclick="toggleTheme()">
+            title="切換深色／淺色模式" aria-label="深色模式" onclick="toggleTheme()">
       <i data-icon="sun" class="ts-icon ts-sun"></i>
       <i data-icon="moon" class="ts-icon ts-moon"></i>
       <span class="ts-thumb"></span>
     </button>
-    <button type="button" class="hbtn" onclick="showHelp()"><i data-icon="book"></i> 功能說明</button>
-    <a class="hbtn" href="https://mygodcatisfat.github.io" target="_blank" rel="noopener"><i data-icon="home"></i> 回到首頁</a>
+    <button type="button" class="hbtn" id="historyBtn" onclick="showHistory()"><i data-icon="clock"></i> <span><span class="hbtn-more">版本</span>歷程</span></button>
+    <button type="button" class="hbtn" onclick="showHelp()"><i data-icon="book"></i> <span><span class="hbtn-more">功能</span>說明</span></button>
+    <a class="hbtn" href="https://mygodcatisfat.github.io" target="_blank" rel="noopener"><i data-icon="home"></i> <span><span class="hbtn-more">回到</span>首頁</span></a>
   </div>
 </header>
 
@@ -824,7 +1206,7 @@
 
     <div id="suspectCardsContainer"></div>
 
-    <button type="button" id="addSuspectBtn" class="btn-add-suspect" onclick="addNewSuspectCard()">
+    <button type="button" id="addSuspectBtn" class="btn-add-suspect" onclick="addNewSuspectCard(null, true)">
       <i data-icon="plus"></i> <span id="addSuspectLabel">新增人犯 (最多 30 人)</span>
     </button>
 
@@ -832,7 +1214,6 @@
 
   <aside class="side-col">
 
-    <!-- 5. 原本的工具列面板，置於節點圖上方 -->
     <div class="side-panel">
       <div class="rail-year">
         <label for="baseYear"><i data-icon="calendar"></i> 案件年度 (西元)</label>
@@ -852,18 +1233,16 @@
       </div>
     </div>
 
-    <!-- 3. 節點圖，內含原「總覽」的障礙總計與滿 16 小時 -->
     <div class="side-panel">
       <div class="side-title"><i data-icon="nodes"></i> 人犯節點圖</div>
-      <ol class="node-list" id="nodeList"></ol>
+      <ol class="node-list" id="nodeList" role="group" aria-label="人犯節點圖"></ol>
       <div class="node-legend">
         <span><i class="lg-dot" style="border-color:#38a169;"></i> 已完成計算</span>
-        <span><i class="lg-dot" style="border-color:#d69e2e;"></i> 尚未填寫逮捕時間</span>
+        <span><i class="lg-dot" style="border-color:#d69e2e;"></i> 尚未填寫逮捕時間／輸入中</span>
         <span><i class="lg-dot" style="border-color:#c53030;"></i> 有格式錯誤</span>
       </div>
     </div>
 
-    <!-- 4. 匯出一覽表，置於節點圖下方 -->
     <div class="side-panel rail-export">
       <div class="side-title"><i data-icon="file-down"></i> 匯出一覽表</div>
       <div class="export-row">
@@ -878,10 +1257,11 @@
         </button>
       </div>
       <div class="format-note" id="formatNote"></div>
-      <div class="error-banner" id="errorBanner"></div>
+      <div class="error-banner" id="errorBanner" role="status"></div>
+      <div class="error-banner" id="storeWarn" role="alert"></div>
       <div class="privacy-note">
         <i data-icon="lock" class="icon-lg"></i>
-        <span>所有計算都在本機完成，不會上傳資料。內容暫存於本機瀏覽器，公用電腦用畢請按「清除全部」。</span>
+        <span>所有計算都在本機完成，不會上傳資料。內容只暫存在這個分頁，關閉分頁就會清除；要保留請用「匯出 JSON」。</span>
       </div>
     </div>
 
@@ -889,19 +1269,18 @@
 
 </div>
 
-<button type="button" class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端">
+<button type="button" class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端" aria-label="回到頂端">
   <i data-icon="arrow-up" class="icon-lg"></i>
 </button>
 
 <div class="modal-overlay" id="modalOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-header" id="modalTitle"></div>
-    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-body" id="modalBody" tabindex="0"></div>
     <div class="modal-footer" id="modalFooter"></div>
   </div>
 </div>
 
-<!-- 2. 匯出進度視窗（獨立於確認彈窗，不受 Esc / 背景點擊關閉影響，匯出中不可中斷） -->
 <div class="progress-overlay" id="progressOverlay" hidden>
   <div class="progress-modal" role="status" aria-live="polite">
     <div class="progress-title"><i data-icon="file-down" class="icon-lg"></i> <span id="progressTitle">匯出中…</span></div>
@@ -913,12 +1292,11 @@
   </div>
 </div>
 
-<div class="toast-wrap" id="toastWrap"></div>
+<div class="undo-wrap" id="undoWrap"></div>
+<div class="sr-only" id="undoLive" role="status"></div>
+<div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 
 <script>
-/* =========================================================================
-   單色線條 icon（stroke 使用 currentColor，隨文字顏色變化）
-   ========================================================================= */
 const ICONS = {
   home:      '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 10v9.4a1.1 1.1 0 0 0 1.1 1.1h3.3v-5.6h3.6v5.6h3.3a1.1 1.1 0 0 0 1.1-1.1V10"/>',
   book:      '<path d="M12 6.6S10 4.6 6.2 4.6H3.2v12.9h3c3.8 0 5.8 2 5.8 2s2-2 5.8-2h3V4.6h-3c-3.8 0-5.8 2-5.8 2Z"/><path d="M12 6.6v13.9"/>',
@@ -931,6 +1309,7 @@ const ICONS = {
   export:    '<path d="M12 14.4V3.8"/><path d="M8.2 7.6 12 3.8l3.8 3.8"/><path d="M4 16.8v2.5a1.2 1.2 0 0 0 1.2 1.2h13.6a1.2 1.2 0 0 0 1.2-1.2v-2.5"/>',
   trash:     '<path d="M4 7h16"/><path d="M9.5 7V4.6h5V7"/><path d="M6.6 7l.9 13.1h9l.9-13.1"/><path d="M10.4 10.6v6.6M13.6 10.6v6.6"/>',
   copy:      '<rect x="9" y="9" width="11.2" height="11.2" rx="2"/><path d="M15.4 6.6V5.6A1.8 1.8 0 0 0 13.6 3.8H5.6A1.8 1.8 0 0 0 3.8 5.6v8a1.8 1.8 0 0 0 1.8 1.8h1"/>',
+  undo:      '<path d="M8.4 5 4 9.4l4.4 4.4"/><path d="M4 9.4h10.2a5.6 5.6 0 0 1 0 11.2H9"/>',
   x:         '<path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/>',
   plus:      '<path d="M12 5.2v13.6M5.2 12h13.6"/>',
   lock:      '<rect x="4.4" y="10.2" width="15.2" height="10.4" rx="2.2"/><path d="M8 10.2V7.2a4 4 0 0 1 8 0v3"/>',
@@ -954,9 +1333,6 @@ function iconSvg(name, cls) {
   return `<svg class="icon ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
-/** 把 <i data-icon="xxx"> 佔位符換成實際 SVG
- *  注意：要以「class token」為單位過濾，不能用字串 replace，
- *  否則 rsn-icon / icon-lg 這類名稱會被截斷 */
 function renderIcons(root) {
   (root || document).querySelectorAll('i[data-icon]').forEach(el => {
     const n = el.getAttribute('data-icon');
@@ -966,9 +1342,6 @@ function renderIcons(root) {
   });
 }
 
-/* =========================================================================
-   全域狀態
-   ========================================================================= */
 let suspectCounter = 0;
 let subItemCounters = {};
 let cardObserver = null;
@@ -978,8 +1351,41 @@ const STORAGE_KEY = 'jsrfList-v3';
 const APP_TAG = 'jsrf-list';
 const DATA_VERSION = 3;
 const PERSONAL_FIELDS = ['name', 'birth', 'idno', 'addr'];
-/** 人犯數量上限。改這一個值即可，所有按鈕文案、節點圖、匯入截斷都會跟著調整 */
 const MAX_SUSPECTS = 30;
+const MAX_ROWS = 20;
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+const LONG_BARRIER_MINUTES = 24 * 60;
+const IDLE_MS = 15000;
+
+let batching = false;
+function batchUpdate(change) {
+  const outer = batching;
+  batching = true;
+  try { change(); } finally { batching = outer; }
+}
+
+let idleTimer = null;
+function markActive() {
+  document.body.classList.remove('is-idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => document.body.classList.add('is-idle'), IDLE_MS);
+}
+
+function quietInputs(root) {
+  root.querySelectorAll('input[type="text"]').forEach(input => {
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('spellcheck', 'false');
+  });
+}
+
+function localDateStamp() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function halfWidthDigits(s) {
+  return s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+}
 
 const FORMAT_NOTES = {
   docx: '產生標準 Office Open XML 文件，可用 Word 2007 以上、LibreOffice、Google 文件開啟。',
@@ -987,20 +1393,9 @@ const FORMAT_NOTES = {
   odt:  '產生 OpenDocument 標準文件，可用 LibreOffice、OpenOffice、Word 2010 以上開啟。'
 };
 
-/* =========================================================================
-   效能優化：全域重算（節點圖 + 匯出可用性 + 暫存）以 rAF 合併
-   ---------------------------------------------------------------------
-   單一欄位變動只需重畫「該欄位所在的那張卡片」；節點圖與匯出檢查是
-   O(n) 的全域工作，若每個按鍵都同步重跑，人數多時會變成連續的
-   O(n²)（尤其匯入/還原時逐一新增卡片，每次都重建整份節點圖）。
-   這裡把這兩件事＋本機暫存寫入合併到「每個畫面影格最多跑一次」，
-   按鍵手感不變，但同一影格內的多次變動只會計算一次。
-   結構性操作（新增/刪除人犯、複製、匯入、清除…）改呼叫
-   flushGlobalUpdate()，確保回傳當下 DOM／節點圖已同步、可立即讀取。
-   ========================================================================= */
 let _rafHandle = null;
 function scheduleGlobalUpdate() {
-  if (_rafHandle !== null) return;
+  if (batching || _rafHandle !== null) return;
   _rafHandle = requestAnimationFrame(() => {
     _rafHandle = null;
     updateExportAvailability();
@@ -1009,6 +1404,7 @@ function scheduleGlobalUpdate() {
   });
 }
 function flushGlobalUpdate() {
+  if (batching) return;
   if (_rafHandle !== null) { cancelAnimationFrame(_rafHandle); _rafHandle = null; }
   updateExportAvailability();
   buildNodeMap();
@@ -1016,11 +1412,6 @@ function flushGlobalUpdate() {
 }
 window.addEventListener('beforeunload', flushGlobalUpdate);
 
-/* =========================================================================
-   3. 深色/淺色模式切換
-   （<head> 內的行內 script 已在畫面繪製前設好 data-theme，這裡只需要
-   把開關的視覺狀態同步、並提供切換時的行為）
-   ========================================================================= */
 const THEME_KEY = 'jsrf-theme';
 
 function syncThemeSwitch() {
@@ -1030,12 +1421,77 @@ function syncThemeSwitch() {
   btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
 }
 
+let themeTarget = null;
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
 function toggleTheme() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const next = isDark ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  syncThemeSwitch();
+  const current = themeTarget || document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  themeTarget = next;
+  const apply = () => {
+    document.documentElement.setAttribute('data-theme', next);
+    syncThemeSwitch();
+  };
+  if (document.startViewTransition && !prefersReducedMotion()) {
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      const b = document.getElementById('themeToggle').getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+    vt.finished.catch(() => {});
+  } else {
+    apply();
+  }
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+}
+
+function playAnimation(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  const done = e => {
+    if (e.target !== el || el.getAnimations().some(a => a.playState === 'running' && !a.transitionProperty)) return;
+    el.classList.remove(cls);
+    el.removeEventListener('animationend', done);
+  };
+  el.addEventListener('animationend', done);
+}
+
+function measureRow(tr) {
+  tr.style.setProperty('--open-h', tr.offsetHeight + 'px');
+  tr.querySelectorAll(':scope > * > *').forEach(el => {
+    el.style.setProperty('--open-h', el.offsetHeight + 'px');
+  });
+}
+
+function staggerCards() {
+  Array.from(document.querySelectorAll('.suspect-card')).slice(0, 3).forEach((card, i) => {
+    card.style.setProperty('--enter-delay', i * 90 + 'ms');
+    card.classList.add('entering');
+    setTimeout(() => {
+      card.classList.remove('entering');
+      card.style.removeProperty('--enter-delay');
+    }, 1000 + i * 90);
+  });
+}
+
+function openRow(tr) {
+  measureRow(tr);
+  playAnimation(tr, 'row-enter');
+}
+
+function setResultText(el, text) {
+  if (el.textContent === text) return;
+  el.innerText = text;
+  const card = el.closest('.suspect-card');
+  if (card && card.dataset.live && /^\d/.test(text)) playAnimation(el.closest('.stat'), 'value-changed');
 }
 
 window.onload = function() {
@@ -1046,14 +1502,19 @@ window.onload = function() {
 
   document.getElementById('baseYear').value = new Date().getFullYear();
   document.getElementById('baseYear').addEventListener('input', function() {
-    this.value = this.value.replace(/\D/g, '').slice(0, 4);
-    recalculateAll(); // 年度影響所有人犯的計算，需立即同步重算（內含 flushGlobalUpdate，已含存檔)
+    this.value = halfWidthDigits(this.value).replace(/\D/g, '').slice(0, 4);
+    recalculateAll();
   });
   document.getElementById('exportFormat').addEventListener('change', updateFormatNote);
   document.getElementById('importFile').addEventListener('change', handleImportFile);
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && !document.getElementById('modalOverlay').hidden) { closeModal(false); return; }
-    // Enter 直接跳到同一位人犯的下一個時間欄位，連續輸入不用一直點滑鼠
+    if (e.key === 'Escape' && modalResolve) { closeModal(false); return; }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyZ' && undoState && !document.getElementById('undoWrap').inert) {
+      e.preventDefault();
+      runUndo();
+      return;
+    }
+    if (e.key === 'Tab' && modalResolve) { trapModalTab(e); return; }
     if (e.key === 'Enter' && e.target && e.target.classList &&
         (e.target.classList.contains('time-input') || e.target.classList.contains('arrest-time-input'))) {
       e.preventDefault();
@@ -1072,10 +1533,28 @@ window.onload = function() {
     document.getElementById('backTop').classList.toggle('show', window.pageYOffset > 400);
   }, { passive: true });
 
+  document.getElementById('suspectCardsContainer').addEventListener('focusout', function(e) {
+    if (e.target.matches('.time-input.is-invalid, .arrest-time-input.is-invalid')) playAnimation(e.target, 'shake');
+  });
+
+  document.getElementById('suspectCardsContainer').addEventListener('compositionend', function(e) {
+    if (e.target.matches('.time-input, .arrest-time-input')) e.target.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(type => {
+    window.addEventListener(type, markActive, { passive: true });
+  });
+  markActive();
+  quietInputs(document);
+  listenForOtherTabs();
+
   updateFormatNote();
-  initNodeDrag();   // 節點拖曳排序（監聽器掛在清單本身，重建子節點不受影響）
+  initNodeDrag();
   if (!restoreState()) addNewSuspectCard();
   recalculateAll();
+  staggerCards();
+  window.addEventListener('resize', syncNodeCursor);
+  document.body.classList.add('page-enter');
+  setTimeout(() => document.body.classList.remove('page-enter'), 900);
 };
 
 function updateFormatNote() {
@@ -1088,17 +1567,36 @@ function getBaseYear() {
   return (v >= 1912 && v <= 9999) ? v : new Date().getFullYear();
 }
 
-/* =========================================================================
-   彈跳視窗與浮動提示
-   ========================================================================= */
 let modalResolve = null;
+let modalOpener = null;
+let modalHideTimer = null;
+let fieldMsgSeq = 0;
+
+function setBackgroundInert(on) {
+  document.querySelectorAll('.app-header, .app-body, #backTop, #undoWrap').forEach(el => { el.inert = on; });
+  setUndoPause('dialog', on);
+}
+
+function trapModalTab(e) {
+  const items = [document.getElementById('modalBody'), ...document.querySelectorAll('#modalBody summary, #modalFooter button')];
+  const i = items.indexOf(document.activeElement);
+  const next = i === -1 ? (e.shiftKey ? items.length - 1 : 0)
+    : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+  e.preventDefault();
+  items[next].focus();
+}
 
 function showModal(opts) {
   return new Promise(resolve => {
+    const wasOpen = !!modalResolve;
     if (modalResolve) { const r = modalResolve; modalResolve = null; r(undefined); }
     modalResolve = resolve;
 
     const overlay = document.getElementById('modalOverlay');
+    if (!wasOpen) modalOpener = document.activeElement;
+    clearTimeout(modalHideTimer);
+    overlay.inert = false;
+    setBackgroundInert(true);
     document.getElementById('modalTitle').innerHTML =
       (opts.icon ? iconSvg(opts.icon, 'icon-lg') : '') + escapeHtml(opts.title || '訊息');
 
@@ -1118,8 +1616,9 @@ function showModal(opts) {
     });
 
     overlay.hidden = false;
-    requestAnimationFrame(() => overlay.classList.add('show'));
+    requestAnimationFrame(() => { if (modalResolve === resolve) overlay.classList.add('show'); });
     setTimeout(() => {
+      if (modalResolve !== resolve) return;
       const f = footer.querySelector('.primary, .danger') || footer.querySelector('button');
       if (f) f.focus();
     }, 40);
@@ -1127,9 +1626,16 @@ function showModal(opts) {
 }
 
 function closeModal(value) {
+  if (!modalResolve) return;
   const overlay = document.getElementById('modalOverlay');
   overlay.classList.remove('show');
-  overlay.hidden = true;
+  overlay.inert = true;
+  clearTimeout(modalHideTimer);
+  modalHideTimer = setTimeout(() => { overlay.hidden = true; }, 230);
+  setBackgroundInert(false);
+  const opener = modalOpener;
+  modalOpener = null;
+  if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
   if (modalResolve) { const r = modalResolve; modalResolve = null; r(value); }
 }
 
@@ -1146,7 +1652,6 @@ function showConfirm(message, title, okLabel) {
     buttons: [{ label: '取消', value: false }, { label: okLabel || '確定', value: true, danger: true }] });
 }
 
-/** 非阻斷式浮動提示 */
 function toast(message, iconName) {
   const wrap = document.getElementById('toastWrap');
   const el = document.createElement('div');
@@ -1160,9 +1665,6 @@ function toast(message, iconName) {
   }, 2400);
 }
 
-/* ---- 2. 匯出進度視窗：讓使用者看到匯出的實際執行情形 ---- */
-
-/** 等待瀏覽器完成一次繪製，讓進度條的畫面更新真的有機會顯示出來 */
 function nextFrame() {
   return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
@@ -1176,6 +1678,7 @@ function showProgress(title) {
   document.getElementById('progressStage').innerText = '準備中…';
   document.getElementById('progressPct').innerText = '0%';
   const overlay = document.getElementById('progressOverlay');
+  setBackgroundInert(true);
   overlay.hidden = false;
   requestAnimationFrame(() => overlay.classList.add('show'));
 }
@@ -1193,6 +1696,54 @@ async function hideProgress(delayMs) {
   overlay.classList.remove('show');
   await wait(150);
   overlay.hidden = true;
+  setBackgroundInert(false);
+  document.getElementById('exportBtn').focus({ preventScroll: true });
+}
+
+const VERSIONS = [
+  { version: '2.0', date: '2026-12-24', summary: '個資保護、復原、動畫與全面檢查', changes: [
+    ['新增', '「版本歷程」按鈕，列出每個版本的變更'],
+    ['新增', '刪除人犯、刪除障礙時間、清除全部或填入範例後，8 秒內可以復原'],
+    ['新增', '節點圖、卡片與按鈕的動畫效果，閒置時自動暫停'],
+    ['新增', '單段障礙超過 24 小時，以及瀏覽器無法暫存時的提醒'],
+    ['優化', '資料只暫存在目前的分頁，關閉分頁就會清除'],
+    ['優化', '禁止網頁對外連線，並限制匯入檔案的大小與筆數'],
+    ['優化', '節點圖可用鍵盤操作，手機拖到邊緣會自動捲動'],
+    ['優化', '加大手機上的按鈕、提高文字對比，並加快匯入速度'],
+    ['修正', '12 月逮捕、障礙從隔年 1 月開始時，年份計算錯誤'],
+    ['修正', '手機滑動節點圖時，誤觸拖曳排序'],
+    ['修正', '時間輸入到一半就顯示錯誤，以及全形數字無法輸入'],
+    ['修正', '匯出檔名的日期可能差一天、同一位人犯被切到兩頁'],
+    ['修正', '.odt 的中文字級，以及特殊字元造成文件損壞']
+  ] },
+  { version: '1.1', date: '2026-08-27', summary: '人數上限提高到 30 人', changes: [
+    ['新增', '拖曳節點圖調整人犯順序'],
+    ['優化', '人犯上限從 10 人提高到 30 人'],
+    ['優化', '交通障礙改成需要時再新增，不再預設一段'],
+    ['優化', '人數較多時，節點圖可以單獨捲動']
+  ] },
+  { version: '1.0', date: '2026-08-25', summary: '首次推出', changes: [
+    ['新增', '計算法定障礙時間與滿 16 小時的期限'],
+    ['新增', '多位人犯、複製上一位的案件資料，以及人犯節點圖'],
+    ['新增', '匯出 .docx、.doc、.odt 一覽表，以及匯入、匯出 JSON'],
+    ['新增', '深色模式']
+  ] }
+];
+const CHANGE_STYLES = { 新增: 'is-new', 優化: 'is-better', 修正: 'is-fixed' };
+
+function showHistory() {
+  showModal({
+    title: '版本歷程', icon: 'clock',
+    html: VERSIONS.map((item, index) => `<details class="version-item"${index === 0 ? ' open' : ''}>
+      <summary class="version-head">
+        <span class="version-title"><strong>v${item.version}</strong>${index === 0 ? '<span class="version-current">目前版本</span>' : ''}<time class="version-date" datetime="${item.date}">${item.date}</time></span>
+        <span class="version-summary">${escapeHtml(item.summary)}</span>
+      </summary>
+      <ul class="version-changes">${item.changes.map(([type, text]) =>
+        `<li><span class="change-type ${CHANGE_STYLES[type]}">${type}</span><span>${escapeHtml(text)}</span></li>`).join('')}</ul>
+    </details>`).join(''),
+    buttons: [{ label: '關閉', value: true, primary: true }]
+  });
 }
 
 function showHelp() {
@@ -1211,6 +1762,7 @@ function showHelp() {
         <li>月份、日期 (含閏年)、時、分都會檢查，結束時間必須晚於開始時間。</li>
         <li>有誤時欄位轉紅並顯示原因；<b>未修正前無法匯出一覽表</b>。</li>
         <li>輸入到一半時顯示橘色提示，離開欄位後才轉為紅色警告。</li>
+        <li>單段障礙超過 24 小時會以橘色提醒確認日期，但仍可匯出。</li>
       </ul>
 
       <h4>3. 計算方式</h4>
@@ -1222,33 +1774,32 @@ function showHelp() {
 
       <h4>4. 多人作業</h4>
       <ul>
-        <li>最多可建立 30 位人犯。</li>
+        <li>最多可建立 30 位人犯，每位的交通障礙與其他障礙各最多 ${MAX_ROWS} 筆。</li>
         <li>從第 2 位起會出現「<b>複製上一個人犯資料（不含人別資料）</b>」，可把上一位的<b>逮捕資訊與各項障礙時間</b>整份帶過來（同案多人常常這些都一樣）。</li>
+        <li>刪除人犯、刪除障礙時間或清除全部或填入範例後，<b>8 秒內</b>可按畫面下方的「<b>復原</b>」（或 <b>Alt+Z</b>）救回最近一次的內容。</li>
         <li><b>人別資料不會被複製</b>，姓名、出生日期、身分證號、戶籍地址仍需個別填寫，避免誤植。</li>
         <li>右側「人犯節點圖」可一眼看出每位的狀態，點擊節點即可跳到該位人犯。</li>
+        <li>節點圖也可用鍵盤操作：<b>↑↓</b> 選擇、<b>Enter</b> 跳轉、<b>Alt+↑↓</b> 調整順序。</li>
+        <li>手機、平板調整順序：按住節點<b>右側的六點把手</b>上下拖曳；滑動其他位置則是捲動頁面。</li>
       </ul>
 
       <h4>5. 匯出與存檔</h4>
       <ul>
         <li><b>一覽表</b>可匯出 <code>.docx</code>、<code>.doc</code>、<code>.odt</code> 三種格式，皆為 A4 橫向標準格式。</li>
         <li><b>匯出 JSON</b>：把目前所有輸入存成檔案，日後可用「匯入 JSON」還原繼續編輯。</li>
-        <li>輸入內容會自動暫存在本機瀏覽器，關閉後重開仍在。</li>
+        <li>輸入內容會自動暫存在目前的分頁，重新整理仍在；<b>關閉分頁就會清除</b>，要保留請先「匯出 JSON」。每個分頁的內容各自獨立。</li>
       </ul>
 
       <h4>6. 資料安全</h4>
       <ul>
         <li>所有計算都在本機完成，<b>不會上傳任何資料</b>。</li>
-        <li>個資欄位為選填，一旦填寫就會存入本機暫存與匯出檔案。</li>
-        <li>公用電腦使用完畢，請按「<b>清除全部</b>」清除暫存資料。</li>
+        <li>個資欄位為選填，一旦填寫就會存入這個分頁的暫存與匯出檔案。</li>
+        <li>公用電腦使用完畢，請按「<b>清除全部</b>」清除暫存資料，並等復原提示消失（或按 ✕ 關閉），再關閉分頁；下載的檔案也請一併處理。</li>
       </ul>
     `,
     buttons: [{ label: '關閉', value: true, primary: true }]
   });
 }
-
-/* =========================================================================
-   時間解析與格式驗證
-   ========================================================================= */
 
 function daysInMonth(year, month) { return new Date(year, month, 0).getDate(); }
 
@@ -1275,7 +1826,13 @@ function validateSingleTime(str, year) {
   return { empty: false, ok: true, msg: '', date: new Date(year, MM - 1, DD, HH, mm) };
 }
 
-function validateTimeRange(str, year) {
+function barrierYear(str, year, arrestRes) {
+  const arrestedInDec = !!(arrestRes && arrestRes.ok && arrestRes.date && arrestRes.date.getMonth() === 11);
+  return arrestedInDec && /^01/.test((str || '').trim()) ? year + 1 : year;
+}
+
+function validateTimeRange(str, year, arrestRes) {
+  year = barrierYear(str, year, arrestRes);
   const s = (str || '').trim();
   if (s === '') return { empty: true, ok: true, msg: '', minutes: 0, start: null, end: null, crossYear: false };
 
@@ -1307,6 +1864,11 @@ function validateTimeRange(str, year) {
     minutes: Math.floor((endDate - startDate) / 60000), start: startDate, end: endDate, crossYear: crossYear };
 }
 
+function isTypingPartial(input) {
+  if (input !== document.activeElement) return false;
+  return input.classList.contains('arrest-time-input') ? /^\d{1,7}$/.test(input.value) : isPartialRange(input.value);
+}
+
 function isPartialRange(s) { return /^\d{1,8}-?\d{0,7}$/.test((s || '').trim()); }
 
 function formatMinutes(mins) {
@@ -1329,13 +1891,10 @@ function rangeText(res) {
   return `${rocDateTimeText(res.start)} - ${rocDateTimeText(res.end)}`;
 }
 
-/* =========================================================================
-   輸入遮罩
-   ========================================================================= */
-
 function maskRangeInput(input, ev) {
   const deleting = !!(ev && typeof ev.inputType === 'string' && ev.inputType.indexOf('delete') === 0);
-  const oldVal = input.value;
+  const typed = input.value;
+  const oldVal = halfWidthDigits(typed);
   const pos = input.selectionStart === null ? oldVal.length : input.selectionStart;
   const digitsBefore = oldVal.slice(0, pos).replace(/\D/g, '').length;
 
@@ -1345,7 +1904,7 @@ function maskRangeInput(input, ev) {
   else if (d.length === 8 && !deleting) newVal = d + '-';
   else newVal = d;
 
-  if (newVal === oldVal) return;
+  if (newVal === typed) return;
   input.value = newVal;
 
   let counted = 0, i = 0;
@@ -1355,19 +1914,18 @@ function maskRangeInput(input, ev) {
 }
 
 function maskSingleInput(input) {
-  const oldVal = input.value;
+  const typed = input.value;
+  const oldVal = halfWidthDigits(typed);
   const pos = input.selectionStart === null ? oldVal.length : input.selectionStart;
   const newVal = oldVal.replace(/\D/g, '').slice(0, 8);
-  if (newVal === oldVal) return;
+  if (newVal === typed) return;
   input.value = newVal;
   const c = Math.min(pos, newVal.length);
   try { input.setSelectionRange(c, c); } catch (e) {}
 }
 
-// 三者都會（透過 calculateSuspectTotal 或直接）以 scheduleGlobalUpdate() 合併節點圖／匯出檢查／存檔，
-// 讓連續輸入時每個影格只做一次全域重算，而非每個按鍵都做。
-function onRangeInput(input, cardId, ev) { maskRangeInput(input, ev); calculateSuspectTotal(cardId); }
-function onArrestInput(input, cardId) { maskSingleInput(input); calculateSuspectTotal(cardId); }
+function onRangeInput(input, cardId, ev) { if (ev && ev.isComposing) return; maskRangeInput(input, ev); calculateSuspectTotal(cardId); }
+function onArrestInput(input, cardId, ev) { if (ev && ev.isComposing) return; maskSingleInput(input); calculateSuspectTotal(cardId); }
 function onFieldInput(cardId) { scheduleGlobalUpdate(); }
 
 function onIdInput(input) {
@@ -1376,10 +1934,6 @@ function onIdInput(input) {
   if (up !== input.value) { input.value = up; try { input.setSelectionRange(pos, pos); } catch (e) {} }
   scheduleGlobalUpdate();
 }
-
-/* =========================================================================
-   人犯卡片
-   ========================================================================= */
 
 function addNewSuspectCard(data, animate) {
   const container = document.getElementById('suspectCardsContainer');
@@ -1401,7 +1955,7 @@ function addNewSuspectCard(data, animate) {
 
   card.innerHTML = `
     <div class="suspect-header">
-      <span class="suspect-title">【編號 ${num}】人犯時間與地點資料</span>
+      <span class="suspect-title" tabindex="-1">【編號 ${num}】人犯時間與地點資料</span>
       <div class="hdr-actions">
         <button type="button" class="btn-copy" onclick="copyFromPrevious(this)" hidden>
           <i data-icon="copy"></i> 複製上一個人犯資料（不含人別資料）
@@ -1435,8 +1989,8 @@ function addNewSuspectCard(data, animate) {
     <div class="card-body">
       <div class="compact-grid cols-3">
         <label class="cfield"><span class="cflabel">逮捕時間</span>
-          <input type="text" class="arrest-time-input" maxlength="8" inputmode="numeric"
-                 placeholder="09251601" oninput="onArrestInput(this, ${id})" onblur="calculateSuspectTotal(${id})">
+          <input type="text" class="arrest-time-input" aria-label="逮捕時間" maxlength="8" inputmode="numeric"
+                 placeholder="09251601" oninput="onArrestInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
           <div class="field-msg"></div>
         </label>
         <label class="cfield"><span class="cflabel">逮捕地點</span>
@@ -1466,7 +2020,7 @@ function addNewSuspectCard(data, animate) {
             <td>
               <div class="input-line">
                 <input type="text" class="time-input" maxlength="17" inputmode="numeric"
-                       placeholder="09251800-09251900" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
+                       placeholder="09251800-09251900" aria-label="等候辯護人致未予訊問時間，起訖時間" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
                 <div class="field-msg"></div>
               </div>
             </td>
@@ -1478,7 +2032,7 @@ function addNewSuspectCard(data, animate) {
             <td>
               <div class="input-line">
                 <input type="text" class="time-input" maxlength="17" inputmode="numeric"
-                       placeholder="09251900-09251945" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
+                       placeholder="09251900-09251945" aria-label="辯護人接見時間，起訖時間" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
                 <div class="field-msg"></div>
               </div>
             </td>
@@ -1490,7 +2044,7 @@ function addNewSuspectCard(data, animate) {
             <td>
               <div class="input-line">
                 <input type="text" class="time-input" maxlength="17" inputmode="numeric"
-                       placeholder="09252131-09260549" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
+                       placeholder="09252131-09260549" aria-label="夜障時間，起訖時間" oninput="onRangeInput(this, ${id}, event)" onblur="calculateSuspectTotal(${id})">
                 <div class="field-msg"></div>
               </div>
             </td>
@@ -1536,25 +2090,22 @@ function addNewSuspectCard(data, animate) {
 
   container.appendChild(card);
   renderIcons(card);
+  quietInputs(card);
   if (data) fillCardData(card, id, data);
-  if (animate) setTimeout(() => card.classList.remove('entering'), 400);
+  if (animate) setTimeout(() => card.classList.remove('entering'), 1000);
 
   reindexSuspectCards();
   calculateSuspectTotal(id);
   observeCards();
-  // 注意：這裡刻意不 flush —— applyState/restoreState 會在迴圈中重複呼叫本函式
-  // 逐一建立多位人犯，若每次都同步 flush 會重新製造 O(n²)；改由呼叫端最後
-  // 統一呼叫 recalculateAll()（內含一次 flush）即可，單一按鈕新增時則在下一
-  // 影格內自動同步，人眼無法感知這 16ms 級的延遲。
+  requestAnimationFrame(() => { card.dataset.live = '1'; });
   return card;
 }
 
-/** 3. 刪除動畫：卡片被抽走，下方卡片平順往上補位 */
 function animateRemoveCard(card, done) {
   const h = card.offsetHeight;
   card.style.height = h + 'px';
   card.style.overflow = 'hidden';
-  void card.offsetHeight;                 // 強制 reflow，讓高度動畫生效
+  void card.offsetHeight;
   card.classList.add('removing');
   card.style.height = '0px';
   card.style.marginBottom = '0px';
@@ -1563,21 +2114,158 @@ function animateRemoveCard(card, done) {
   setTimeout(() => { card.remove(); if (done) done(); }, 400);
 }
 
-async function removeSuspectCard(btn) {
-  const card = btn.closest('.suspect-card');
-  const title = card.querySelector('.suspect-title').innerText;
-  const ok = await showConfirm(`確定要刪除「${title}」嗎？\n此動作無法復原。`, '刪除人犯', '刪除');
-  if (!ok) return;
+const UNDO_MS = 8000;
+const UNDO_MAX_MS = 30000;
+let undoState = null;
 
-  animateRemoveCard(card, () => {
+function showUndo(message, restore, card) {
+  dismissUndo();
+  const wrap = document.getElementById('undoWrap');
+  const bar = document.createElement('div');
+  bar.className = 'undo-bar';
+  bar.innerHTML = `<span class="undo-text"></span>
+    <button type="button" class="undo-btn" aria-label="復原" aria-keyshortcuts="Alt+Z" title="復原（Alt+Z）">${iconSvg('undo')}<span>復原</span><span class="undo-sec"></span></button>
+    <button type="button" class="undo-close" aria-label="關閉，不復原" title="關閉，不復原">${iconSvg('x')}</button>
+    <span class="undo-track"><i></i></span>`;
+  bar.querySelector('.undo-text').textContent = message;
+  const now = performance.now();
+  const state = { bar, restore, card: card || null, left: UNDO_MS, last: now, end: now + UNDO_MAX_MS, pauses: new Set(), timer: null };
+  undoState = state;
+
+  bar.querySelector('.undo-btn').addEventListener('click', runUndo);
+  bar.querySelector('.undo-close').addEventListener('click', dismissUndo);
+  bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setUndoPause('hover', true); });
+  bar.addEventListener('pointerleave', () => setUndoPause('hover', false));
+  bar.addEventListener('focusin', () => setUndoPause('focus', true));
+  bar.addEventListener('focusout', () => setUndoPause('focus', false));
+
+  wrap.replaceChildren(bar);
+  document.body.classList.add('has-undo');
+  document.getElementById('undoLive').textContent = `${message}。${UNDO_MS / 1000} 秒內可按 Alt+Z 復原。`;
+  drawUndo(state);
+  state.timer = setInterval(() => tickUndo(state), 100);
+}
+
+function setUndoPause(reason, on) {
+  if (!undoState) return;
+  tickUndo(undoState);
+  if (!undoState) return;
+  if (on) undoState.pauses.add(reason); else undoState.pauses.delete(reason);
+}
+
+function tickUndo(state) {
+  if (undoState !== state) return;
+  const now = performance.now();
+  if (!state.pauses.size) state.left -= now - state.last;
+  state.last = now;
+  if (state.left <= 0 || now >= state.end) { dismissUndo(); return; }
+  drawUndo(state);
+}
+
+function drawUndo(state) {
+  setText(state.bar.querySelector('.undo-sec'), String(Math.ceil(state.left / 1000)));
+  state.bar.querySelector('.undo-track > i').style.transform = `scaleX(${Math.max(0, state.left / UNDO_MS)})`;
+}
+
+function dismissUndo() {
+  const state = undoState;
+  if (!state) return;
+  undoState = null;
+  clearInterval(state.timer);
+  state.restore = null;
+  state.card = null;
+  document.body.classList.remove('has-undo');
+  document.getElementById('undoLive').textContent = '';
+  state.bar.inert = true;
+  state.bar.classList.add('out');
+  setTimeout(() => state.bar.remove(), 230);
+}
+
+function runUndo() {
+  if (!undoState) return;
+  const restore = undoState.restore;
+  dismissUndo();
+  restore();
+}
+
+function makeGhost(el, cls, baseCls) {
+  const ghost = el.cloneNode(true);
+  const from = el.querySelectorAll('input');
+  ghost.querySelectorAll('input').forEach((input, i) => { input.value = from[i].value; });
+  ghost.classList.remove(baseCls, 'entering', 'flash', 'row-enter');
+  ghost.classList.add(cls);
+  ghost.removeAttribute('data-card-id');
+  ghost.removeAttribute('data-type');
+  ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  return ghost;
+}
+
+function ghostNode(id) {
+  const li = nodeEls.get(id);
+  if (!li) return;
+  nodeEls.delete(id);
+  li.style.setProperty('--node-h', li.offsetHeight + 'px');
+  li.removeAttribute('data-card-id');
+  li.removeAttribute('onclick');
+  li.setAttribute('aria-hidden', 'true');
+  li.inert = true;
+  li.classList.remove('active');
+  li.classList.add('node-ghost', 'fx-leave');
+  setTimeout(() => { li.remove(); syncNodeCursor(); }, 400);
+}
+
+function putBack(el, parent, next, prev, fallback) {
+  if (next && next.parentNode === parent) next.before(el);
+  else if (prev && prev.parentNode === parent) prev.after(el);
+  else parent.insertBefore(el, fallback || null);
+}
+
+function removeSuspectCard(btn) {
+  const card = btn.closest('.suspect-card');
+  const cards = Array.from(document.querySelectorAll('.suspect-card'));
+  const idx = cards.indexOf(card);
+  if (idx < 0 || cards.length <= 1) return;
+  const next = cards[idx + 1] || null;
+  const prev = cards[idx - 1] || null;
+  const name = card.querySelector('.name-input').value.trim();
+
+  const ghost = makeGhost(card, 'card-ghost', 'suspect-card');
+  ghostNode(card.getAttribute('data-card-id'));
+  card.replaceWith(ghost);
+  card.classList.remove('entering', 'flash');
+  animateRemoveCard(ghost);
+  reindexSuspectCards();
+  recalculateAll();
+  observeCards();
+  (next || prev).querySelector('.suspect-title').focus({ preventScroll: true });
+
+  showUndo(`已刪除【編號 ${idx + 1}】${name}`, () => {
+    if (document.querySelectorAll('.suspect-card').length >= MAX_SUSPECTS) {
+      showError(`目前已有 ${MAX_SUSPECTS} 位人犯，已達上限，無法復原。`);
+      return;
+    }
+    ghost.remove();
+    putBack(card, document.getElementById('suspectCardsContainer'), next, prev);
+    card.classList.add('entering');
+    setTimeout(() => card.classList.remove('entering'), 1000);
     reindexSuspectCards();
-    recalculateAll(); // 內含 flushGlobalUpdate，已同步存檔
+    recalculateAll();
     observeCards();
-    toast('已刪除該筆人犯資料', 'trash');
+    card.querySelector('.suspect-title').focus({ preventScroll: true });
+    showRestored(card);
+    toast('已復原人犯資料', 'undo');
   });
 }
 
-/** 5. 複製「上一個人犯」的案件資料（不含人別資料） */
+function showRestored(el) {
+  const rect = el.getBoundingClientRect();
+  const headerH = document.querySelector('.app-header').offsetHeight;
+  if (rect.top >= headerH && rect.top < window.innerHeight * .7) return;
+  window.scrollTo({ top: rect.top + window.pageYOffset - headerH - 14, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+}
+
 async function copyFromPrevious(btn) {
   const card = btn.closest('.suspect-card');
   const cards = Array.from(document.querySelectorAll('.suspect-card'));
@@ -1585,7 +2273,7 @@ async function copyFromPrevious(btn) {
   if (idx <= 0) return;
 
   const prev = collectCardData(cards[idx - 1]);
-  PERSONAL_FIELDS.forEach(f => { delete prev[f]; });   // 人別資料不複製
+  PERSONAL_FIELDS.forEach(f => { delete prev[f]; });
 
   const cur = collectCardData(card);
   const hasCaseData =
@@ -1606,7 +2294,6 @@ async function copyFromPrevious(btn) {
   toast(`已複製【編號 ${idx}】的案件資料`, 'copy');
 }
 
-/** 清掉卡片的案件欄位（保留人別資料） */
 function resetCardCaseFields(card) {
   card.querySelector('.arrest-time-input').value = '';
   card.querySelector('.arrest-location-input').value = '';
@@ -1614,12 +2301,12 @@ function resetCardCaseFields(card) {
   card.querySelector('.barrier-row[data-type="lawyerWait"] .time-input').value = '';
   card.querySelector('.barrier-row[data-type="lawyerInterview"] .time-input').value = '';
   card.querySelector('.barrier-row[data-type="nightStop"] .time-input').value = '';
-  // 交通障礙與其他障礙都是完全動態的列，一律整批移除
   card.querySelectorAll('.barrier-row[data-type="other"]').forEach(r => r.remove());
   card.querySelectorAll('.barrier-row[data-type="traffic"]').forEach(r => r.remove());
 }
 
 function applyCaseDataToCard(card, d) {
+  if (undoState && undoState.card === card) dismissUndo();
   const id = parseInt(card.getAttribute('data-card-id'), 10);
   resetCardCaseFields(card);
 
@@ -1630,8 +2317,10 @@ function applyCaseDataToCard(card, d) {
   card.querySelector('.barrier-row[data-type="lawyerInterview"] .time-input').value = d.lawyerInterview || '';
   card.querySelector('.barrier-row[data-type="nightStop"] .time-input').value = d.nightStop || '';
 
-  (d.traffic || []).forEach(t => addTrafficRow(id, t));
-  (d.other || []).forEach(o => addOtherRow(id, o));
+  batchUpdate(() => {
+    (d.traffic || []).forEach(t => addTrafficRow(id, t));
+    (d.other || []).forEach(o => addOtherRow(id, o));
+  });
 
   renumberTrafficRows(card);
   calculateSuspectTotal(id);
@@ -1642,11 +2331,13 @@ function applyCaseDataToCard(card, d) {
 }
 
 function reindexSuspectCards() {
+  if (batching) return;
   const cards = document.querySelectorAll('.suspect-card');
   cards.forEach((card, idx) => {
     const titleSpan = card.querySelector('.suspect-title');
     if (titleSpan) titleSpan.innerText = `【編號 ${idx + 1}】人犯時間與地點資料`;
-    // 編號 1 沒有「上一個」，不顯示複製鈕
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', `編號 ${idx + 1} 人犯`);
     const copyBtn = card.querySelector('.btn-copy');
     if (copyBtn) copyBtn.hidden = (idx === 0);
     const delBtn = card.querySelector('.delete-suspect-btn');
@@ -1662,12 +2353,18 @@ function reindexSuspectCards() {
   scheduleGlobalUpdate();
 }
 
+function rowsFull(card, type) {
+  if (card.querySelectorAll(`.barrier-row[data-type="${type}"]`).length < MAX_ROWS) return false;
+  showError(`每位人犯的${type === 'traffic' ? '交通' : '其他'}障礙最多 ${MAX_ROWS} 筆，無法再新增。`);
+  return true;
+}
+
 function addTrafficRow(cardId, data) {
   const card = document.querySelector(`.suspect-card[data-card-id="${cardId}"]`);
   if (!card) return;
+  if (!data && rowsFull(card, 'traffic')) return;
   subItemCounters[cardId].traffic++;
   const tbody = card.querySelector('.barrier-tbody');
-  // 交通障礙的列插在「交通障礙時間」群組標題之後、「其他障礙時間」群組標題之前
   const otherGroup = tbody.querySelector('.group-row[data-group="other"]');
 
   const tr = document.createElement('tr');
@@ -1692,17 +2389,19 @@ function addTrafficRow(cardId, data) {
   `;
   tbody.insertBefore(tr, otherGroup);
   renderIcons(tr);
+  quietInputs(tr);
 
   if (data) {
     tr.querySelector('.loc-input').value = data.loc || '';
     tr.querySelector('.time-input').value = data.time || '';
   } else {
+    openRow(tr);
     tr.querySelector('.loc-input').focus();
   }
 
   renumberTrafficRows(card);
   calculateSuspectTotal(cardId);
-  flushGlobalUpdate(); // 離散的按鈕動作，立即同步存檔／重畫，不等下一影格
+  flushGlobalUpdate();
 }
 
 function renumberTrafficRows(card) {
@@ -1710,12 +2409,24 @@ function renumberTrafficRows(card) {
     const label = tr.querySelector('.traffic-label');
     if (label) label.innerText = `第 ${idx + 1} 段`;
     tr.setAttribute('data-label', `交通障礙時間 (第 ${idx + 1} 段)`);
+    tr.querySelector('.loc-input').setAttribute('aria-label', `交通障礙第 ${idx + 1} 段，起訖地點`);
+    tr.querySelector('.time-input').setAttribute('aria-label', `交通障礙第 ${idx + 1} 段，起訖時間`);
+    tr.querySelector('.btn-del').setAttribute('aria-label', `刪除交通障礙第 ${idx + 1} 段`);
+  });
+}
+
+function labelOtherRows(card) {
+  card.querySelectorAll('.barrier-row[data-type="other"]').forEach((tr, idx) => {
+    tr.querySelector('.reason-input').setAttribute('aria-label', `其他障礙第 ${idx + 1} 項，事由`);
+    tr.querySelector('.time-input').setAttribute('aria-label', `其他障礙第 ${idx + 1} 項，起訖時間`);
+    tr.querySelector('.btn-del').setAttribute('aria-label', `刪除其他障礙第 ${idx + 1} 項`);
   });
 }
 
 function addOtherRow(cardId, data) {
   const card = document.querySelector(`.suspect-card[data-card-id="${cardId}"]`);
   if (!card) return;
+  if (!data && rowsFull(card, 'other')) return;
   subItemCounters[cardId].other++;
   const tbody = card.querySelector('.barrier-tbody');
 
@@ -1740,11 +2451,14 @@ function addOtherRow(cardId, data) {
   `;
   tbody.appendChild(tr);
   renderIcons(tr);
+  quietInputs(tr);
+  labelOtherRows(card);
 
   if (data) {
     tr.querySelector('.reason-input').value = data.reason || '';
     tr.querySelector('.time-input').value = data.time || '';
   } else {
+    openRow(tr);
     tr.querySelector('.reason-input').focus();
   }
 
@@ -1752,24 +2466,45 @@ function addOtherRow(cardId, data) {
   flushGlobalUpdate();
 }
 
-/** 子項目刪除也帶淡出效果 */
 function removeSubRow(btn, cardId) {
   const card = btn.closest('.suspect-card');
-  const tr = btn.closest('tr');
-  tr.style.transition = 'opacity .22s ease, transform .22s ease';
-  tr.style.opacity = '0';
-  tr.style.transform = 'translateX(-18px)';
-  setTimeout(() => {
-    tr.remove();
+  const tr = btn.closest('.barrier-row');
+  if (!card || !tr) return;
+  const type = tr.getAttribute('data-type');
+  const rows = Array.from(card.querySelectorAll(`.barrier-row[data-type="${type}"]`));
+  const idx = rows.indexOf(tr);
+  const next = rows[idx + 1] || null;
+  const prev = rows[idx - 1] || null;
+  const tbody = tr.parentNode;
+  const refresh = () => {
     renumberTrafficRows(card);
+    labelOtherRows(card);
     calculateSuspectTotal(cardId);
     flushGlobalUpdate();
-  }, 220);
-}
+  };
 
-/* =========================================================================
-   計算與驗證顯示
-   ========================================================================= */
+  const ghost = makeGhost(tr, 'row-ghost', 'barrier-row');
+  tr.classList.remove('row-enter');
+  tr.replaceWith(ghost);
+  measureRow(ghost);
+  ghost.classList.add('row-leave');
+  setTimeout(() => ghost.remove(), 280);
+  refresh();
+  card.querySelector(`.group-row[data-group="${type}"] .btn-add`).focus({ preventScroll: true });
+
+  const label = type === 'traffic' ? `交通障礙第 ${idx + 1} 段` : `其他障礙第 ${idx + 1} 項`;
+  showUndo(`已刪除${label}`, () => {
+    if (rowsFull(card, type)) return;
+    ghost.remove();
+    putBack(tr, tbody, next, prev, type === 'traffic' ? tbody.querySelector('.group-row[data-group="other"]') : null);
+    refresh();
+    openRow(tr);
+    tr.tabIndex = -1;
+    tr.focus({ preventScroll: true });
+    showRestored(tr);
+    toast(`已復原${label}`, 'undo');
+  }, card);
+}
 
 function setFieldState(input, state, message) {
   const msgEl = input.parentElement.querySelector('.field-msg');
@@ -1777,32 +2512,40 @@ function setFieldState(input, state, message) {
   if (state === 'err') input.classList.add('is-invalid');
   else if (state === 'ok') input.classList.add('is-valid');
   else if (state === 'pending') input.classList.add('is-pending');
+  if (state === 'err') input.setAttribute('aria-invalid', 'true');
+  else input.removeAttribute('aria-invalid');
 
   if (!msgEl) return;
   msgEl.className = 'field-msg';
+  if (!msgEl.id) msgEl.id = `fieldMsg${++fieldMsgSeq}`;
   if (message) {
+    input.setAttribute('aria-describedby', msgEl.id);
     msgEl.classList.add('show', state === 'err' ? 'err' : (state === 'pending' ? 'pending' : 'ok'));
     msgEl.innerHTML = (state === 'err' ? iconSvg('alert') : '') + '<span></span>';
     msgEl.querySelector('span').innerText = message;
   } else {
+    input.removeAttribute('aria-describedby');
     msgEl.innerHTML = '';
   }
 }
 
 function calculateSuspectTotal(cardId) {
+  if (batching) return;
   const card = document.querySelector(`.suspect-card[data-card-id="${cardId}"]`);
   if (!card) return;
 
   const year = getBaseYear();
-  let totalMinutes = 0, hasError = false, maxMinutes = 0;
+  let totalMinutes = 0, hasError = false, hasPending = false, maxMinutes = 0;
   const bars = [];
+  const arrestInput = card.querySelector('.arrest-time-input');
+  const arrestRes = validateSingleTime(arrestInput.value, year);
 
   card.querySelectorAll('.barrier-row').forEach(row => {
     const input = row.querySelector('.time-input');
     const subtotalTd = row.querySelector('.row-subtotal');
     if (!input || !subtotalTd) return;
 
-    const res = validateTimeRange(input.value, year);
+    const res = validateTimeRange(input.value, year, arrestRes);
     const valEl = subtotalTd.querySelector('.sub-val') || subtotalTd;
     const barEl = subtotalTd.querySelector('.sub-bar > i');
     subtotalTd.classList.remove('bad');
@@ -1814,12 +2557,13 @@ function calculateSuspectTotal(cardId) {
       valEl.innerText = formatMinutes(0);
       subtotalTd.classList.add('zero');
     } else if (!res.ok) {
-      hasError = true;
-      if (input === document.activeElement && isPartialRange(input.value)) {
+      if (isTypingPartial(input)) {
+        hasPending = true;
         setFieldState(input, 'pending', '尚未輸入完成，請繼續輸入結束時間');
         valEl.innerText = '輸入中…';
         subtotalTd.classList.add('zero');
       } else {
+        hasError = true;
         setFieldState(input, 'err', res.msg);
         valEl.innerText = '格式錯誤';
         subtotalTd.classList.remove('zero');
@@ -1828,7 +2572,12 @@ function calculateSuspectTotal(cardId) {
     } else {
       totalMinutes += res.minutes;
       if (res.minutes > maxMinutes) maxMinutes = res.minutes;
-      setFieldState(input, 'ok', rangeText(res) + (res.crossYear ? '（跨年）' : ''));
+      const note = rangeText(res) + (res.crossYear ? '（跨年）' : '');
+      if (res.minutes > LONG_BARRIER_MINUTES) {
+        setFieldState(input, 'pending', `${note}　共 ${formatMinutes(res.minutes)}，超過 24 小時，請確認日期`);
+      } else {
+        setFieldState(input, 'ok', note);
+      }
       valEl.innerText = formatMinutes(res.minutes);
       subtotalTd.classList.toggle('zero', res.minutes === 0);
       if (barEl) bars.push({ el: barEl, mins: res.minutes });
@@ -1836,15 +2585,12 @@ function calculateSuspectTotal(cardId) {
     if (barEl && (res.empty || !res.ok)) barEl.style.width = '0%';
   });
 
-  // 佔比橫條以「最長的一項」為 100%，凸顯影響最大的事由
   bars.forEach(b => {
     b.el.style.width = maxMinutes > 0 ? (b.mins / maxMinutes * 100).toFixed(1) + '%' : '0%';
   });
 
-  card.querySelector('.total-hours').innerText = formatMinutes(totalMinutes);
+  setResultText(card.querySelector('.total-hours'), formatMinutes(totalMinutes));
 
-  const arrestInput = card.querySelector('.arrest-time-input');
-  const arrestRes = validateSingleTime(arrestInput.value, year);
   const deadlineTd = card.querySelector('.deadline-result');
 
   if (arrestRes.empty) {
@@ -1852,22 +2598,25 @@ function calculateSuspectTotal(cardId) {
     deadlineTd.innerText = '請先填逮捕時間';
     deadlineTd.classList.remove('highlight-text', 'highlight-ready');
   } else if (!arrestRes.ok) {
-    hasError = true;
-    if (arrestInput === document.activeElement && /^\d{1,7}$/.test(arrestInput.value)) {
+    const typing = isTypingPartial(arrestInput);
+    if (typing) {
+      hasPending = true;
       setFieldState(arrestInput, 'pending', '尚未輸入完成 (需 8 碼)');
     } else {
+      hasError = true;
       setFieldState(arrestInput, 'err', arrestRes.msg);
     }
-    deadlineTd.innerText = '逮捕時間格式錯誤';
+    deadlineTd.innerText = typing ? '輸入中…' : '逮捕時間格式錯誤';
     deadlineTd.classList.remove('highlight-text', 'highlight-ready');
   } else {
     setFieldState(arrestInput, 'ok', rocDateTimeText(arrestRes.date));
     const p = rocParts(new Date(arrestRes.date.getTime() + (16 * 60 + totalMinutes) * 60000));
-    deadlineTd.innerText = `${p.date} ${p.time}`;
+    setResultText(deadlineTd, `${p.date} ${p.time}`);
     deadlineTd.classList.add('highlight-text', 'highlight-ready');
   }
 
   card.classList.toggle('has-error', hasError);
+  card.classList.toggle('has-pending', hasPending);
   scheduleGlobalUpdate();
 }
 
@@ -1875,78 +2624,223 @@ function recalculateAll() {
   document.querySelectorAll('.suspect-card').forEach(card => {
     calculateSuspectTotal(parseInt(card.getAttribute('data-card-id'), 10));
   });
-  // 明確 flush：呼叫端（頁面載入／匯入還原／匯出前檢查）都需要「回傳當下」
-  // 節點圖與匯出可用性就已經是最新的，不能等下一影格
   flushGlobalUpdate();
 }
 
-/** 取得單一卡片的狀態，供總覽與節點圖共用 */
 function cardStatus(card) {
   const name = card.querySelector('.name-input').value.trim();
   const total = card.querySelector('.total-hours').innerText;
   const deadline = card.querySelector('.deadline-result').innerText.replace(/\n/g, ' ').trim();
   const hasError = card.classList.contains('has-error');
-  const done = /^\d/.test(deadline);
+  const typing = !hasError && card.classList.contains('has-pending');
+  const done = !typing && /^\d/.test(deadline);
   return {
+    typing: typing,
     name: name, total: total, deadline: deadline,
     state: hasError ? 'err' : (done ? 'ok' : 'warn'),
     done: done
   };
 }
 
-/* =========================================================================
-   右側節點圖（已併入原「總覽」的障礙總計與滿 16 小時）
-   ========================================================================= */
+const nodeEls = new Map();
+let nodeAddEl = null;
+
+function nodeEffect(li, cls, ms, delay) {
+  li._fx = li._fx || {};
+  clearTimeout(li._fx[cls]);
+  li.classList.remove(cls);
+  void li.offsetWidth;
+  if (delay) li.style.setProperty('--fx-delay', delay + 'ms'); else li.style.removeProperty('--fx-delay');
+  li.classList.add(cls);
+  li._fx[cls] = setTimeout(() => li.classList.remove(cls), ms + (delay || 0));
+}
+
+function setAttr(el, name, value) {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
+function setText(el, text) {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function createNode(id) {
+  const li = document.createElement('li');
+  li.className = 'node-item';
+  li.setAttribute('data-card-id', id);
+  li.setAttribute('role', 'button');
+  li.setAttribute('onclick', `jumpToCard('${id}')`);
+  li.innerHTML = `<span class="node-dot"><span class="node-num"></span></span>
+    <span class="node-info">
+      <span class="node-name"></span>
+      <span class="node-meta"></span>
+      <span class="node-deadline"></span>
+    </span>
+    <span class="node-grip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24">${ICONS.grip}</svg></span>`;
+  return li;
+}
+
+function createAddNode() {
+  const li = document.createElement('li');
+  li.className = 'node-item node-add';
+  li.setAttribute('role', 'button');
+  li.setAttribute('title', '新增人犯');
+  li.tabIndex = 0;
+  li.innerHTML = `<span class="node-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.plus}</svg></span>
+    <span class="node-info"><span class="node-name"></span></span>`;
+  return li;
+}
+
+function updateNode(li, card, idx, isNew) {
+  const s = cardStatus(card);
+  const meta = s.state === 'err' ? '有格式錯誤' : `障礙總計 ${s.total}`;
+  const deadline = s.done ? `滿 16 小時 ${s.deadline}` : (s.typing ? '輸入中…' : '尚未填寫逮捕時間');
+  const num = String(idx + 1);
+  const numEl = li.querySelector('.node-num');
+  const prevState = ['ok', 'warn', 'err'].find(c => li.classList.contains(c));
+
+  if (prevState !== s.state) {
+    if (prevState) li.classList.remove(prevState);
+    li.classList.add(s.state);
+    if (!isNew) nodeEffect(li, 'fx-state', 800);
+  }
+  if (!isNew && numEl.textContent !== num) nodeEffect(li, 'fx-num', 400);
+  setText(numEl, num);
+  setText(li.querySelector('.node-name'), s.name || '（未填姓名）');
+  setText(li.querySelector('.node-meta'), meta);
+  setText(li.querySelector('.node-deadline'), deadline);
+  setAttr(li, 'title', `編號 ${num}${s.name ? '：' + s.name : ''}（點擊或按 Enter 跳至該人犯；拖曳或按 Alt+↑↓ 調整順序）`);
+  setAttr(li, 'aria-label', `編號 ${num}，${s.name || '未填姓名'}，${meta}，${deadline}`);
+}
+
+function syncNodeCursor() {
+  const list = document.getElementById('nodeList');
+  const li = nodeEls.get(String(activeCardId));
+  if (nodeAddEl) {
+    const lineH = Math.max(0, nodeAddEl.offsetTop - 26);
+    list.style.setProperty('--line-h', lineH + 'px');
+    list.style.setProperty('--comet-dur', Math.min(9, Math.max(2.4, lineH / 170)).toFixed(1) + 's');
+  }
+  if (!li || !li.isConnected) { list.style.setProperty('--cur-on', '0'); return; }
+  list.style.setProperty('--cur-y', li.offsetTop + 'px');
+  list.style.setProperty('--cur-h', li.offsetHeight + 'px');
+  list.style.setProperty('--cur-on', '1');
+}
+
+function flipNodes(list, change) {
+  const items = Array.from(list.querySelectorAll('.node-item'));
+  const before = new Map(items.map(el => [el, el.offsetTop]));
+  change();
+  if (prefersReducedMotion()) return;
+  items.forEach(el => {
+    if (!el.isConnected) return;
+    const delta = before.get(el) - el.offsetTop;
+    if (delta) el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }],
+      { duration: 420, easing: 'cubic-bezier(.2, 1.3, .4, 1)' });
+  });
+}
 
 function buildNodeMap() {
   const list = document.getElementById('nodeList');
   if (!list) return;
-  // 拖曳進行中不得重建：innerHTML 會把正在拖的元素銷毀，導致拖曳中斷。
-  // 拖曳結束時 commitNodeOrder() 一定會再 flush 一次，不會漏掉更新。
   if (isDraggingNode) return;
   const cards = Array.from(document.querySelectorAll('.suspect-card'));
+  const ids = cards.map(c => c.getAttribute('data-card-id'));
+  const focused = list.contains(document.activeElement) ? document.activeElement.closest('.node-item') : null;
+  const focusedKey = focused ? (focused.getAttribute('data-card-id') || 'add') : null;
+  const tabId = [focusedKey, String(activeCardId), ids[0]].find(k => ids.includes(k));
 
-  let html = cards.map((card, idx) => {
-    const s = cardStatus(card);
-    const id = card.getAttribute('data-card-id');
-    const meta = s.state === 'err' ? '有格式錯誤' : `障礙總計 ${s.total}`;
-    const deadline = s.done ? `滿 16 小時 ${s.deadline}` : '尚未填寫逮捕時間';
-    return `<li class="node-item ${s.state}${String(id) === String(activeCardId) ? ' active' : ''}"
-                data-card-id="${id}" onclick="jumpToCard('${id}')"
-                title="編號 ${idx + 1}${s.name ? '：' + escapeHtml(s.name) : ''}（點擊跳至該人犯，拖曳可調整順序）">
-      <span class="node-dot">${idx + 1}</span>
-      <span class="node-info">
-        <span class="node-name">${s.name ? escapeHtml(s.name) : '（未填姓名）'}</span>
-        <span class="node-meta">${escapeHtml(meta)}</span>
-        <span class="node-deadline">${escapeHtml(deadline)}</span>
-      </span>
-      <span class="node-grip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24">${ICONS.grip}</svg></span>
-    </li>`;
-  }).join('');
+  if (!nodeAddEl) { nodeAddEl = createAddNode(); list.appendChild(nodeAddEl); }
+  const hadNodes = ids.some(id => nodeEls.has(id));
+  const fresh = [];
+  ids.forEach(id => {
+    if (nodeEls.has(id)) return;
+    nodeEls.set(id, createNode(id));
+    fresh.push(id);
+  });
+
+  const current = Array.from(list.querySelectorAll('.node-item[data-card-id]')).map(n => n.getAttribute('data-card-id'));
+  const structureChanged = current.join() !== ids.join();
+  if (structureChanged) {
+    flipNodes(list, () => {
+      nodeEls.forEach((li, id) => { if (!ids.includes(id)) { li.remove(); nodeEls.delete(id); } });
+      ids.forEach((id, i) => {
+        const li = nodeEls.get(id);
+        const at = Array.from(list.children).filter(n => !n.classList.contains('node-ghost'))[i];
+        if (at !== li) list.insertBefore(li, at || nodeAddEl);
+      });
+    });
+  }
+
+  cards.forEach((card, idx) => {
+    const li = nodeEls.get(ids[idx]);
+    const isNew = fresh.includes(ids[idx]);
+    updateNode(li, card, idx, isNew);
+    const on = ids[idx] === String(activeCardId);
+    li.classList.toggle('active', on);
+    if (on) setAttr(li, 'aria-current', 'true'); else li.removeAttribute('aria-current');
+    li.tabIndex = ids[idx] === tabId ? 0 : -1;
+    if (isNew) nodeEffect(li, 'fx-new', 900, hadNodes ? 0 : Math.min(idx, 9) * 60);
+  });
 
   const full = cards.length >= MAX_SUSPECTS;
-  html += `<li class="node-item node-add${full ? ' disabled' : ''}"
-               onclick="${full ? '' : 'addNewSuspectCard(null, true)'}" title="新增人犯">
-    <span class="node-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.plus}</svg></span>
-    <span class="node-info"><span class="node-name">${full ? `已達 ${MAX_SUSPECTS} 人上限` : '新增人犯'}</span></span>
-  </li>`;
+  nodeAddEl.classList.toggle('disabled', full);
+  setAttr(nodeAddEl, 'onclick', full ? '' : 'addNewSuspectCard(null, true)');
+  if (full) setAttr(nodeAddEl, 'aria-disabled', 'true'); else nodeAddEl.removeAttribute('aria-disabled');
+  setText(nodeAddEl.querySelector('.node-name'), full ? `已達 ${MAX_SUSPECTS} 人上限` : '新增人犯');
 
-  list.innerHTML = html;
+  if (focusedKey && !list.contains(document.activeElement)) {
+    const target = focusedKey === 'add' ? nodeAddEl : nodeEls.get(focusedKey);
+    if (target) target.focus({ preventScroll: true });
+  }
+  if (structureChanged) {
+    syncNodeCursor();
+    if (hadNodes && fresh.length === 1 && getComputedStyle(list).overflowY !== 'visible') {
+      list.scrollTo({ top: list.scrollHeight, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }
+  }
 }
 
-/* =========================================================================
-   1. 節點拖曳排序
-   ---------------------------------------------------------------------
-   以 Pointer Events 實作（滑鼠與觸控通用）。拖曳時「即時重排」DOM，
-   被讓開的節點用 FLIP 技巧補上位移動畫，正在拖的節點則跟著指標移動。
-   放開後才把主畫面的人犯卡片依節點順序實際重排並重新編號。
-   ========================================================================= */
+function onNodeKeyDown(e) {
+  const item = e.target.closest('.node-item');
+  if (!item) return;
+  const list = document.getElementById('nodeList');
+  const id = item.getAttribute('data-card-id');
+
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    item.click();
+    if (id) {
+      const card = document.querySelector(`.suspect-card[data-card-id="${id}"]`);
+      if (card) card.querySelector('.suspect-title').focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  if (isDraggingNode) return;
+  const sib = e.key === 'ArrowUp' ? item.previousElementSibling : item.nextElementSibling;
+  if (!sib) return;
+
+  if (!e.altKey) {
+    list.querySelectorAll('.node-item[data-card-id]').forEach(n => { n.tabIndex = n === sib ? 0 : -1; });
+    if (!sib.hasAttribute('data-card-id')) item.tabIndex = 0;
+    sib.focus();
+    return;
+  }
+  if (!id || !sib.hasAttribute('data-card-id')) return;
+  flipNodes(list, () => { if (e.key === 'ArrowUp') item.after(sib); else item.before(sib); });
+  nodeEffect(item, 'fx-hit', 600);
+  commitNodeOrder();
+  const moved = list.querySelector(`.node-item[data-card-id="${id}"]`);
+  if (moved) moved.scrollIntoView({ block: 'nearest' });
+}
+
 let isDraggingNode = false;
 let nodeDrag = null;
 let lastNodeDragEnd = 0;
 let nodeAutoScrollRAF = null;
 
-const DRAG_THRESHOLD = 5;   // 位移超過此值才視為拖曳，否則當作點擊（跳至該人犯）
+const DRAG_THRESHOLD = 5;
 
 function initNodeDrag() {
   const list = document.getElementById('nodeList');
@@ -1954,20 +2848,19 @@ function initNodeDrag() {
   list.dataset.dragReady = '1';
 
   list.addEventListener('pointerdown', onNodePointerDown);
-  list.addEventListener('pointermove', onNodePointerMove);
-  list.addEventListener('pointerup', onNodePointerUp);
-  list.addEventListener('pointercancel', onNodePointerUp);
-  // 註：拖曳結束後隨之而來的 click 不在這裡攔截。因為 commitNodeOrder()
-  // 會重建節點圖，原本的節點已脫離 DOM，掛在清單上的 capture 監聽器收不到
-  // 那個 click。改為在 jumpToCard() 內部以時間戳守衛，不受事件路由影響。
+  document.addEventListener('pointermove', onNodePointerMove);
+  document.addEventListener('pointerup', onNodePointerUp);
+  document.addEventListener('pointercancel', onNodePointerUp);
+  list.addEventListener('keydown', onNodeKeyDown);
 }
 
 function onNodePointerDown(e) {
   if (e.button !== undefined && e.button !== 0) return;
   const item = e.target.closest('.node-item[data-card-id]');
   if (!item) return;
+  if (e.pointerType !== 'mouse' && !e.target.closest('.node-grip')) return;
   const list = document.getElementById('nodeList');
-  if (list.querySelectorAll('.node-item[data-card-id]').length < 2) return; // 只有一位不需排序
+  if (list.querySelectorAll('.node-item[data-card-id]').length < 2) return;
 
   nodeDrag = { item, list, pointerId: e.pointerId, startY: e.clientY, offset: 0, started: false, lastY: e.clientY };
   try { item.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1979,9 +2872,10 @@ function onNodePointerMove(e) {
   const dy = e.clientY - nodeDrag.startY;
 
   if (!nodeDrag.started) {
-    if (Math.abs(dy) < DRAG_THRESHOLD) return;   // 還在容許的手震範圍，維持點擊語意
+    if (Math.abs(dy) < DRAG_THRESHOLD) return;
     nodeDrag.started = true;
     isDraggingNode = true;
+    nodeDrag.list.querySelectorAll('.fx-new, .fx-state').forEach(n => n.classList.remove('fx-new', 'fx-state'));
     nodeDrag.item.classList.add('dragging');
     nodeDrag.list.classList.add('is-dragging');
     document.body.style.userSelect = 'none';
@@ -1994,10 +2888,9 @@ function onNodePointerMove(e) {
   maybeSwapNode();
 }
 
-/** 依目前拖曳位置，判斷是否越過相鄰節點的中線，是則即時重排 */
 function maybeSwapNode() {
   const { item, list } = nodeDrag;
-  const rect = item.getBoundingClientRect();          // 已含 transform
+  const rect = item.getBoundingClientRect();
   const centerY = rect.top + rect.height / 2;
   const siblings = Array.from(list.querySelectorAll('.node-item[data-card-id]')).filter(n => n !== item);
 
@@ -2010,16 +2903,15 @@ function maybeSwapNode() {
   }
 }
 
-/** 搬移節點並用 FLIP 讓被擠開的節點平順滑到新位置 */
 function moveNodeWithFlip(item, ref, pos) {
   const list = item.parentElement;
   const others = Array.from(list.children).filter(el => el !== item);
   const before = new Map(others.map(el => [el, el.getBoundingClientRect().top]));
-  const visualTop = item.getBoundingClientRect().top;   // 搬移前的視覺位置
+  const visualTop = item.getBoundingClientRect().top;
 
   if (pos === 'before') ref.before(item); else ref.after(item);
+  try { item.setPointerCapture(nodeDrag.pointerId); } catch (err) {}
 
-  // 重新校準拖曳中節點的位移基準，讓它在版面改變後不會突然跳動
   const layoutTop = item.getBoundingClientRect().top - nodeDrag.offset;
   nodeDrag.offset = visualTop - layoutTop;
   nodeDrag.startY = nodeDrag.lastY - nodeDrag.offset;
@@ -2039,19 +2931,44 @@ function moveNodeWithFlip(item, ref, pos) {
   });
 }
 
-/** 拖到清單上下緣時自動捲動（節點清單有 max-height，30 人時必然要捲） */
 function startNodeAutoScroll() {
-  const EDGE = 30, SPEED = 9;
-  const step = () => {
+  let lastTs = null;
+  const step = ts => {
     if (!nodeDrag || !nodeDrag.started) { nodeAutoScrollRAF = null; return; }
-    const { list, lastY } = nodeDrag;
+    const frames = lastTs === null ? 1 : Math.min(3, (ts - lastTs) / 16.7);
+    lastTs = ts;
+    const { item, list, lastY } = nodeDrag;
     const r = list.getBoundingClientRect();
-    if (lastY < r.top + EDGE && list.scrollTop > 0) {
-      list.scrollTop -= SPEED;
-      maybeSwapNode();
-    } else if (lastY > r.bottom - EDGE && list.scrollTop < list.scrollHeight - list.clientHeight) {
-      list.scrollTop += SPEED;
-      maybeSwapNode();
+    const innerScroll = getComputedStyle(list).overflowY !== 'visible' && list.scrollHeight > list.clientHeight;
+    const headerH = document.querySelector('.app-header').offsetHeight;
+    const viewH = document.documentElement.clientHeight;
+    const edge = innerScroll ? 30 : 60;
+    const top = innerScroll ? r.top : headerH;
+    const bottom = innerScroll ? r.bottom : viewH;
+
+    const intoTop = top + edge - lastY;
+    const intoBottom = lastY - (bottom - edge);
+    const speed = depth => (4 + 10 * Math.min(1, depth / edge)) * frames;
+    let delta = 0;
+    if (intoTop > 0) {
+      const room = innerScroll ? list.scrollTop : Math.max(0, headerH + 8 - r.top);
+      delta = -Math.min(room, speed(intoTop));
+    } else if (intoBottom > 0) {
+      const room = innerScroll ? list.scrollHeight - list.clientHeight - list.scrollTop : Math.max(0, r.bottom + 8 - viewH);
+      delta = Math.min(room, speed(intoBottom));
+    }
+
+    if (delta) {
+      const from = innerScroll ? list.scrollTop : window.pageYOffset;
+      if (innerScroll) list.scrollTop += delta;
+      else window.scrollBy({ top: delta, behavior: 'instant' });
+      const moved = (innerScroll ? list.scrollTop : window.pageYOffset) - from;
+      if (moved) {
+        nodeDrag.startY -= moved;
+        nodeDrag.offset = lastY - nodeDrag.startY;
+        item.style.transform = `translateY(${nodeDrag.offset}px)`;
+        maybeSwapNode();
+      }
     }
     nodeAutoScrollRAF = requestAnimationFrame(step);
   };
@@ -2063,9 +2980,8 @@ function onNodePointerUp(e) {
   const { item, list, started } = nodeDrag;
   try { item.releasePointerCapture(nodeDrag.pointerId); } catch (err) {}
 
-  if (!started) { nodeDrag = null; return; }   // 沒真的拖動 → 保留點擊跳轉行為
+  if (!started) { nodeDrag = null; return; }
 
-  // 讓節點平順落回定位
   item.style.transition = 'transform .18s cubic-bezier(.4,0,.2,1)';
   item.style.transform = '';
   setTimeout(() => { item.style.transition = ''; }, 200);
@@ -2076,12 +2992,12 @@ function onNodePointerUp(e) {
   isDraggingNode = false;
   lastNodeDragEnd = Date.now();
   nodeDrag = null;
+  nodeEffect(item, 'fx-hit', 600);
   if (nodeAutoScrollRAF !== null) { cancelAnimationFrame(nodeAutoScrollRAF); nodeAutoScrollRAF = null; }
 
   commitNodeOrder();
 }
 
-/** 把主畫面的人犯卡片依節點目前順序實際重排，並重新編號 */
 function commitNodeOrder() {
   const list = document.getElementById('nodeList');
   const container = document.getElementById('suspectCardsContainer');
@@ -2096,7 +3012,7 @@ function commitNodeOrder() {
     const frag = document.createDocumentFragment();
     order.forEach(id => {
       const card = container.querySelector(`.suspect-card[data-card-id="${id}"]`);
-      if (card) frag.appendChild(card);   // appendChild 會把既有節點搬過來
+      if (card) frag.appendChild(card);
     });
     container.appendChild(frag);
     reindexSuspectCards();
@@ -2104,12 +3020,11 @@ function commitNodeOrder() {
     toast('已調整人犯順序', 'nodes');
   }
 
-  // 無論順序有無改變，都要重建節點圖以還原乾淨狀態（清掉殘留的 inline transform）
   flushGlobalUpdate();
+  syncNodeCursor();
 }
 
 function jumpToCard(id) {
-  // 剛完成拖曳排序時，忽略瀏覽器隨後補送的那次 click，避免主畫面無故跳動
   if (Date.now() - lastNodeDragEnd < 300) return;
   const card = document.querySelector(`.suspect-card[data-card-id="${id}"]`);
   if (!card) return;
@@ -2117,6 +3032,7 @@ function jumpToCard(id) {
   const y = card.getBoundingClientRect().top + window.pageYOffset - headerH - 14;
   window.scrollTo({ top: y, behavior: 'smooth' });
   setActiveNode(id);
+  if (nodeEls.has(String(id))) nodeEffect(nodeEls.get(String(id)), 'fx-hit', 600);
   card.classList.add('flash');
   setTimeout(() => card.classList.remove('flash'), 1000);
 }
@@ -2124,11 +3040,15 @@ function jumpToCard(id) {
 function setActiveNode(id) {
   activeCardId = id;
   document.querySelectorAll('.node-item[data-card-id]').forEach(li => {
-    li.classList.toggle('active', li.getAttribute('data-card-id') === String(id));
+    const on = li.getAttribute('data-card-id') === String(id);
+    li.classList.toggle('active', on);
+    if (on) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
   });
+  if (!isDraggingNode) syncNodeCursor();
 }
 
 function observeCards() {
+  if (batching) return;
   if (cardObserver) cardObserver.disconnect();
   if (typeof IntersectionObserver === 'undefined') return;
   cardObserver = new IntersectionObserver(entries => {
@@ -2138,10 +3058,6 @@ function observeCards() {
   }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
   document.querySelectorAll('.suspect-card').forEach(c => cardObserver.observe(c));
 }
-
-/* =========================================================================
-   匯出前檢查
-   ========================================================================= */
 
 function collectErrors() {
   const year = getBaseYear();
@@ -2155,7 +3071,7 @@ function collectErrors() {
     card.querySelectorAll('.barrier-row').forEach(row => {
       const input = row.querySelector('.time-input');
       if (!input) return;
-      const res = validateTimeRange(input.value, year);
+      const res = validateTimeRange(input.value, year, ar);
       if (res.ok) return;
 
       let label = row.getAttribute('data-label') || '';
@@ -2173,59 +3089,77 @@ function collectErrors() {
 }
 
 function updateExportAvailability() {
-  const errors = collectErrors();
+  const errors = collectErrors().filter(e => !isTypingPartial(e.input));
   const banner = document.getElementById('errorBanner');
   const btn = document.getElementById('exportBtn');
 
   if (errors.length === 0) {
     banner.classList.remove('show');
     banner.innerHTML = '';
+    delete banner.dataset.html;
     btn.disabled = false;
     return;
   }
 
   btn.disabled = true;
   banner.classList.add('show');
-  banner.innerHTML = `<b>有 ${errors.length} 個欄位格式錯誤，請修正後才能匯出：</b><ul>` +
+  const bannerHtml = `<b>有 ${errors.length} 個欄位格式錯誤，請修正後才能匯出：</b><ul>` +
     errors.map(e => `<li>${escapeHtml(e.text)}</li>`).join('') + '</ul>';
+  if (banner.dataset.html !== bannerHtml) { banner.dataset.html = bannerHtml; banner.innerHTML = bannerHtml; }
 }
 
-/* =========================================================================
-   範例 / 清除 / 暫存 / JSON
-   ========================================================================= */
+const SAMPLE_DATA = {
+  name: '王OO', birth: '85/03/12', idno: 'A123456789', addr: '臺北市信義區OO路O段OO號',
+  arrestTime: '09251601', arrestLoc: '臺北市信義區忠孝東路五段123號', lawyer: 'OOO律師',
+  lawyerWait: '09251800-09251900', lawyerInterview: '09251900-09251945', nightStop: '09252131-09260549',
+  traffic: [{ loc: '逮捕地點 至 臺北地檢', time: '09252000-09252100' }], other: []
+};
 
-function fillSampleData() {
+function setCardData(card, d) {
+  card.querySelector('.name-input').value = d.name;
+  card.querySelector('.birth-input').value = d.birth;
+  card.querySelector('.idno-input').value = d.idno;
+  card.querySelector('.addr-input').value = d.addr;
+  applyCaseDataToCard(card, d);
+}
+
+function cardHasData(d) {
+  return SUSPECT_KEYS.some(k => Array.isArray(d[k]) ? d[k].length > 0 : d[k].trim() !== '');
+}
+
+async function fillSampleData() {
   const card = document.querySelector('.suspect-card');
   if (!card) return;
-  const id = parseInt(card.getAttribute('data-card-id'), 10);
-  card.querySelector('.name-input').value = '王OO';
-  card.querySelector('.birth-input').value = '85/03/12';
-  card.querySelector('.idno-input').value = 'A123456789';
-  card.querySelector('.addr-input').value = '臺北市信義區OO路O段OO號';
-  card.querySelector('.arrest-time-input').value = '09251601';
-  card.querySelector('.arrest-location-input').value = '臺北市信義區忠孝東路五段123號';
-  card.querySelector('.lawyer-input').value = 'OOO律師';
-  card.querySelector('.barrier-row[data-type="lawyerWait"] .time-input').value = '09251800-09251900';
-  card.querySelector('.barrier-row[data-type="lawyerInterview"] .time-input').value = '09251900-09251945';
-  card.querySelector('.barrier-row[data-type="nightStop"] .time-input').value = '09252131-09260549';
-  card.querySelectorAll('.barrier-row[data-type="traffic"]').forEach(r => r.remove());
-  addTrafficRow(id, { loc: '逮捕地點 至 臺北地檢', time: '09252000-09252100' });
-  calculateSuspectTotal(id);
-  flushGlobalUpdate();
-  toast('已填入範例資料', 'file-text');
+  const previous = collectCardData(card);
+  if (cardHasData(previous)) {
+    const ok = await showConfirm(
+      `【編號 1】已有資料，填入範例會取代這位人犯的所有內容。\n填入後 ${UNDO_MS / 1000} 秒內可以按「復原」。\n\n是否繼續？`, '填入範例', '取代');
+    if (!ok) return;
+  }
+  setCardData(card, SAMPLE_DATA);
+  showUndo('已填入範例資料', () => {
+    setCardData(card, previous);
+    toast('已復原原本的資料', 'undo');
+  }, card);
 }
 
 async function clearAll() {
-  const ok = await showConfirm('確定要清除所有已輸入的資料嗎？\n包含本機暫存，此動作無法復原。', '清除全部', '清除');
+  const ok = await showConfirm(`確定要清除所有已輸入的資料嗎？\n包含這個分頁的暫存。清除後 ${UNDO_MS / 1000} 秒內可以按「復原」。`, '清除全部', '清除');
   if (!ok) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  const previous = collectState();
+  try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  askOtherTabs();
   document.getElementById('suspectCardsContainer').innerHTML = '';
   subItemCounters = {};
   activeCardId = null;
   document.getElementById('baseYear').value = new Date().getFullYear();
   addNewSuspectCard();
   recalculateAll();
-  toast('已清除所有資料', 'trash');
+  staggerCards();
+  showUndo(`已清除全部資料（${previous.suspects.length} 人）`, () => {
+    applyState(previous);
+    toast('已復原全部資料', 'undo');
+  });
 }
 
 function collectCardData(card) {
@@ -2266,7 +3200,46 @@ function collectState() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (e) {}
+  let saved = true;
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (e) { saved = false; }
+  const warn = document.getElementById('storeWarn');
+  if (warn.classList.contains('show') === !saved) return;
+  warn.classList.toggle('show', !saved);
+  warn.textContent = saved ? '' : '瀏覽器無法暫存資料，重新整理後內容會遺失，請用「匯出 JSON」保存。';
+}
+
+function readSavedState() {
+  let text = null;
+  try { text = sessionStorage.getItem(STORAGE_KEY); } catch (e) {}
+  try {
+    if (text === null) text = localStorage.getItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  return text;
+}
+
+let tabChannel = null;
+let tabReplies = null;
+
+function listenForOtherTabs() {
+  try { tabChannel = new BroadcastChannel(APP_TAG); } catch (e) { return; }
+  tabChannel.onmessage = e => {
+    if (e.data === 'ask') {
+      if (collectState().suspects.some(cardHasData)) tabChannel.postMessage('has-data');
+    } else if (e.data === 'has-data' && tabReplies !== null) {
+      tabReplies++;
+    }
+  };
+}
+
+function askOtherTabs() {
+  if (!tabChannel) return;
+  tabReplies = 0;
+  tabChannel.postMessage('ask');
+  setTimeout(() => {
+    if (tabReplies) toast(`另有 ${tabReplies} 個分頁仍有資料，請到該分頁分別清除`, 'alert');
+    tabReplies = null;
+  }, 300);
 }
 
 function fillCardData(card, id, d) {
@@ -2287,24 +3260,30 @@ function fillCardData(card, id, d) {
 }
 
 function applyState(data) {
+  dismissUndo();
   document.getElementById('suspectCardsContainer').innerHTML = '';
   subItemCounters = {};
   activeCardId = null;
   if (data.year) document.getElementById('baseYear').value = String(data.year).replace(/\D/g, '').slice(0, 4);
-  (data.suspects || []).slice(0, MAX_SUSPECTS).forEach(d => addNewSuspectCard(d));
-  if (document.querySelectorAll('.suspect-card').length === 0) addNewSuspectCard();
-  recalculateAll(); // 內含 flushGlobalUpdate，已同步存檔
+  batchUpdate(() => {
+    (data.suspects || []).slice(0, MAX_SUSPECTS).forEach(d => addNewSuspectCard(d));
+    if (document.querySelectorAll('.suspect-card').length === 0) addNewSuspectCard();
+  });
+  reindexSuspectCards();
+  recalculateAll();
+  staggerCards();
   observeCards();
 }
 
 function restoreState() {
   let saved;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return false; }
-  // 本機暫存也可能損壞，一律走同一套檢查與正規化
+  try { saved = JSON.parse(readSavedState()); } catch (e) { return false; }
   const result = inspectImportData(saved);
   if (result.fatal) return false;
   if (result.data.year) document.getElementById('baseYear').value = result.data.year;
-  result.data.suspects.slice(0, MAX_SUSPECTS).forEach(d => addNewSuspectCard(d));
+  batchUpdate(() => result.data.suspects.slice(0, MAX_SUSPECTS).forEach(d => addNewSuspectCard(d)));
+  reindexSuspectCards();
+  observeCards();
   return document.querySelectorAll('.suspect-card').length > 0;
 }
 
@@ -2312,17 +3291,14 @@ function exportJson() {
   const state = collectState();
   state.savedAt = new Date().toISOString();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  downloadBlob(blob, `解送人犯資料(共${state.suspects.length}人)_${new Date().toISOString().slice(0, 10)}.json`);
+  downloadBlob(blob, `解送人犯資料(共${state.suspects.length}人)_${localDateStamp()}.json`);
   showAlert(`已匯出 ${state.suspects.length} 位人犯的資料檔。\n\n此檔案含個人資料，請妥善保管，日後可用「匯入 JSON」還原繼續編輯。`,
             '匯出完成', 'export');
 }
 
-/* ---- 1. 匯入檔案的格式檢查與正規化 ---- */
-
 const SUSPECT_KEYS = ['name', 'birth', 'idno', 'addr', 'arrestTime', 'arrestLoc', 'lawyer',
                       'lawyerWait', 'lawyerInterview', 'nightStop', 'traffic', 'other'];
 
-/** 只接受字串/數字/布林，其餘（物件、陣列、null）一律視為空值，避免出現 [object Object] */
 function str(v) {
   const t = typeof v;
   if (t === 'string') return v;
@@ -2343,10 +3319,6 @@ function normalizeSuspect(s) {
   };
 }
 
-/**
- * 檢查匯入內容是否為本系統的 JSON 檔
- * 回傳 { fatal } 代表無法匯入；{ data, tagged, futureVersion } 代表可匯入
- */
 function inspectImportData(data) {
   if (data === null || typeof data !== 'object' || Array.isArray(data))
     return { fatal: '檔案的最外層不是一個 JSON 物件，這不是本系統匯出的檔案。' };
@@ -2363,6 +3335,10 @@ function inspectImportData(data) {
       return { fatal: `第 ${i + 1} 筆人犯資料不是物件格式，檔案內容已損壞或不是本系統的檔案。` };
     if (!SUSPECT_KEYS.some(k => Object.prototype.hasOwnProperty.call(s, k)))
       return { fatal: `第 ${i + 1} 筆人犯資料找不到任何本系統的欄位（如 arrestTime、nightStop），這不是本系統匯出的檔案。` };
+    for (const [key, label] of [['traffic', '交通障礙'], ['other', '其他障礙']]) {
+      if (Array.isArray(s[key]) && s[key].length > MAX_ROWS)
+        return { fatal: `第 ${i + 1} 筆人犯的${label}有 ${s[key].length} 筆，超過上限 ${MAX_ROWS} 筆，為避免漏算時間，已停止匯入。` };
+    }
   }
 
   const version = Number(data.version);
@@ -2379,6 +3355,7 @@ async function handleImportFile() {
   if (!file) return;
 
   try {
+    if (file.size > MAX_IMPORT_BYTES) throw new Error('檔案超過 2 MB，不是正常的人犯資料檔。');
     const text = await file.text();
     let raw;
     try { raw = JSON.parse(text); }
@@ -2387,7 +3364,6 @@ async function handleImportFile() {
     const result = inspectImportData(raw);
     if (result.fatal) throw new Error(result.fatal);
 
-    // 缺少本系統識別標記 → 先跳警告讓使用者決定
     if (!result.tagged) {
       const go = await showModal({
         title: '這可能不是本系統的檔案', icon: 'alert',
@@ -2422,26 +3398,22 @@ async function handleImportFile() {
   fileInput.value = '';
 }
 
-/* =========================================================================
-   匯出：欄位定義與資料模型
-   ========================================================================= */
-
 const COLS = [
   { h: '編號',                      w: 3,  align: 'center' },
   { h: '姓名',                      w: 6,  align: 'center' },
   { h: '出生日期',                  w: 6,  align: 'center' },
-  { h: '身分證號',                  w: 7,  align: 'center' },
+  { h: '身分證號',                  w: 7.5,  align: 'center' },
   { h: '戶籍地址',                  w: 9,  align: 'left'   },
   { h: '逮捕時間',                  w: 7,  align: 'center' },
   { h: '逮捕地點',                  w: 9,  align: 'left'   },
   { h: '辯護人',                    w: 6,  align: 'center' },
-  { h: '等候辯護人到場時間',        w: 9,  align: 'center' },
-  { h: '辯護人接見時間',            w: 9,  align: 'center' },
-  { h: '交通障礙時間 (含起訖地點)', w: 11, align: 'left'   },
+  { h: '等候辯護人到場時間',        w: 8.5,  align: 'center' },
+  { h: '辯護人接見時間',            w: 8.5,  align: 'center' },
+  { h: '交通障礙時間 (含起訖地點)', w: 10.5, align: 'left'   },
   { h: '夜障開始時間',              w: 7,  align: 'center' },
   { h: '其他障礙時間',              w: 8,  align: 'left'   },
   { h: '法定障礙總計時間',          w: 5,  align: 'center' },
-  { h: '滿 16 小時時間',            w: 6,  align: 'center' }
+  { h: '滿 16 小時時間',            w: 7,  align: 'center' }
 ];
 const COL_WEIGHT_TOTAL = COLS.reduce((s, c) => s + c.w, 0);
 
@@ -2456,19 +3428,18 @@ function rangeCellLines(res) {
   return lines;
 }
 
-/** 建立單一人犯的一列匯出資料（供一般匯出與匯出進度條的漸進式處理共用） */
 function buildExportRowForCard(card, idx, year) {
     const d = collectCardData(card);
     const arrestRes = validateSingleTime(d.arrestTime, year);
-    const waitRes = validateTimeRange(d.lawyerWait, year);
-    const interviewRes = validateTimeRange(d.lawyerInterview, year);
-    const nightRes = validateTimeRange(d.nightStop, year);
+    const waitRes = validateTimeRange(d.lawyerWait, year, arrestRes);
+    const interviewRes = validateTimeRange(d.lawyerInterview, year, arrestRes);
+    const nightRes = validateTimeRange(d.nightStop, year, arrestRes);
 
     const trafficLines = [];
     let trafficTotal = 0;
     d.traffic.forEach((t, tIdx) => {
       const loc = (t.loc || '').trim();
-      const res = validateTimeRange(t.time, year);
+      const res = validateTimeRange(t.time, year, arrestRes);
       trafficTotal += res.ok ? res.minutes : 0;
       if (!loc && (res.empty || !res.ok)) return;
       if (trafficLines.length > 0) trafficLines.push(line(''));
@@ -2482,7 +3453,7 @@ function buildExportRowForCard(card, idx, year) {
     let otherTotal = 0;
     d.other.forEach(o => {
       const reason = (o.reason || '').trim();
-      const res = validateTimeRange(o.time, year);
+      const res = validateTimeRange(o.time, year, arrestRes);
       otherTotal += res.ok ? res.minutes : 0;
       if (!reason && (res.empty || !res.ok)) return;
       if (otherLines.length > 0) otherLines.push(line(''));
@@ -2530,7 +3501,6 @@ function buildExportRowForCard(card, idx, year) {
     ];
 }
 
-/** 一次建立所有人犯的匯出資料列（非漸進式，供內部工具/測試使用） */
 function buildExportRows() {
   const year = getBaseYear();
   const rows = [];
@@ -2540,12 +3510,8 @@ function buildExportRows() {
   return rows;
 }
 
-/* =========================================================================
-   共用工具
-   ========================================================================= */
-
 function escapeHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  return String(s).replace(/\u000B/g, ' ').replace(/[\u0000-\u0008\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
                   .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 const escapeXml = escapeHtml;
@@ -2647,10 +3613,6 @@ function buildZip(entries) {
   return new Blob([...chunks, ...central, eocd], { type: 'application/octet-stream' });
 }
 
-/* =========================================================================
-   匯出 1：.doc (Word 相容 HTML)
-   ========================================================================= */
-
 function buildDocHtml(rows) {
   const cellHtml = cell => {
     if (cell.lines.length === 0) return '&nbsp;';
@@ -2678,7 +3640,8 @@ div.WordSection1 { page: WordSection1; }
 body { font-family: "標楷體", "Microsoft JhengHei", Arial, sans-serif; font-size: 10pt; }
 h2 { text-align: center; font-size: 18pt; font-weight: bold; margin-bottom: 15px; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-th, td { border: 1px solid #000; padding: 5px 4px; font-size: 9pt; vertical-align: middle; word-wrap: break-word; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #000; padding: 5px 2px; font-size: 9pt; vertical-align: middle; word-wrap: break-word; }
 th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
 </style>
 </head>
@@ -2690,10 +3653,6 @@ th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
 </body>
 </html>`;
 }
-
-/* =========================================================================
-   匯出 2：.docx (Office Open XML)
-   ========================================================================= */
 
 const DOCX_PAGE_W = 16838, DOCX_PAGE_H = 11906, DOCX_MARGIN = 567;
 const DOCX_TABLE_W = DOCX_PAGE_W - DOCX_MARGIN * 2;
@@ -2739,9 +3698,9 @@ function buildDocxDocumentXml(rows) {
     COLS.map((c, i) => docxCell({ lines: [line(c.h, true)], align: 'center' }, widths[i], true)).join('') + '</w:tr>';
 
   const bodyRows = rows.map(row =>
-    '<w:tr>' + row.map((cell, i) => docxCell(cell, widths[i], false)).join('') + '</w:tr>').join('');
+    '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + row.map((cell, i) => docxCell(cell, widths[i], false)).join('') + '</w:tr>').join('');
 
-  const title = `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="120"/></w:pPr>` +
+  const title = `<w:p><w:pPr><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr>` +
                 docxRun('解送人犯一覽表', true, 36) + '</w:p>';
 
   const sectPr = `<w:sectPr>
@@ -2754,7 +3713,7 @@ function buildDocxDocumentXml(rows) {
 <w:body>
 ${title}
 <w:tbl>
-  <w:tblPr><w:tblW w:w="${DOCX_TABLE_W}" w:type="dxa"/>${borders}<w:tblLayout w:type="fixed"/></w:tblPr>
+  <w:tblPr><w:tblW w:w="${DOCX_TABLE_W}" w:type="dxa"/>${borders}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr>
   ${grid}
   ${headerRow}
   ${bodyRows}
@@ -2764,7 +3723,6 @@ ${sectPr}
 </w:document>`;
 }
 
-/** 第二階段：把已組好的 document.xml 封裝成 .docx (ZIP) 容器 */
 function buildDocxZipFromXml(documentXml) {
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -2788,10 +3746,6 @@ function buildDocxZipFromXml(documentXml) {
 function buildDocxBlob(rows) {
   return buildDocxZipFromXml(buildDocxDocumentXml(rows));
 }
-
-/* =========================================================================
-   匯出 3：.odt (OpenDocument Text)
-   ========================================================================= */
 
 const ODT_TABLE_W_CM = 27.7;
 
@@ -2824,7 +3778,7 @@ function buildOdtContentXml(rows) {
     '</table:table-row></table:table-header-rows>';
 
   const bodyRows = rows.map(row =>
-    '<table:table-row>' + row.map(cell => odtCell(cell, 'ce1')).join('') + '</table:table-row>').join('');
+    '<table:table-row table:style-name="ro1">' + row.map(cell => odtCell(cell, 'ce1')).join('') + '</table:table-row>').join('');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content
@@ -2833,25 +3787,30 @@ function buildOdtContentXml(rows) {
   xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
   xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
   xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
   office:version="1.2">
+<office:font-face-decls><style:font-face style:name="標楷體" svg:font-family="標楷體"/></office:font-face-decls>
 <office:automatic-styles>
   <style:style style:name="Ttl" style:family="paragraph">
     <style:paragraph-properties fo:text-align="center" fo:margin-bottom="0.3cm"/>
-    <style:text-properties fo:font-size="18pt" fo:font-weight="bold" style:font-name-asian="標楷體"/>
+    <style:text-properties style:font-name="標楷體" fo:font-size="18pt" fo:font-weight="bold" style:font-name-asian="標楷體" style:font-size-asian="18pt" style:font-weight-asian="bold"/>
   </style:style>
   <style:style style:name="Pc" style:family="paragraph">
     <style:paragraph-properties fo:text-align="center"/>
-    <style:text-properties fo:font-size="9pt" style:font-name-asian="標楷體"/>
+    <style:text-properties style:font-name="標楷體" fo:font-size="9pt" style:font-name-asian="標楷體" style:font-size-asian="9pt"/>
   </style:style>
   <style:style style:name="Pl" style:family="paragraph">
     <style:paragraph-properties fo:text-align="start"/>
-    <style:text-properties fo:font-size="9pt" style:font-name-asian="標楷體"/>
+    <style:text-properties style:font-name="標楷體" fo:font-size="9pt" style:font-name-asian="標楷體" style:font-size-asian="9pt"/>
   </style:style>
   <style:style style:name="Tb" style:family="text">
     <style:text-properties fo:font-weight="bold" style:font-weight-asian="bold"/>
   </style:style>
   <style:style style:name="Tbl" style:family="table">
     <style:table-properties style:width="${ODT_TABLE_W_CM}cm" table:align="margins"/>
+  </style:style>
+  <style:style style:name="ro1" style:family="table-row">
+    <style:table-row-properties fo:keep-together="always"/>
   </style:style>
   ${colStyles}
   <style:style style:name="ce1" style:family="table-cell">
@@ -2895,7 +3854,6 @@ function buildOdtStylesXml() {
 </office:document-styles>`;
 }
 
-/** 第二階段：把已組好的 content.xml 封裝成 .odt (ZIP) 容器 */
 function buildOdtZipFromContent(contentXml) {
   const manifest = `<?xml version="1.0" encoding="UTF-8"?>
 <manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">
@@ -2916,23 +3874,12 @@ function buildOdtBlob(rows) {
   return buildOdtZipFromContent(buildOdtContentXml(rows));
 }
 
-/* =========================================================================
-   匯出進入點
-   ========================================================================= */
-
 const FORMAT_LABELS = { docx: 'Word 文件 (.docx)', doc: 'Word 97-2003 相容 (.doc)', odt: 'OpenDocument 文件 (.odt)' };
 
-/**
- * 2. 匯出解送人犯一覽表 —— 逐步顯示實際執行情形的進度條。
- * 各階段的百分比與提示文字對應真實正在做的工作（驗證 → 逐人整理資料 →
- * 產生文件內容 → 準備下載），而非單純的假動畫；階段之間輔以極短暫停，
- * 讓文字有機會被使用者看清楚，而非一閃而過。
- */
 async function exportDocument() {
   const cards = document.querySelectorAll('.suspect-card');
   if (cards.length === 0) { await showError('請至少新增一位人犯！'); return; }
 
-  // 匯出前的格式檢查維持同步、立即回饋，有錯誤就不進入進度視窗
   recalculateAll();
   const errors = collectErrors();
   if (errors.length > 0) {
@@ -2946,7 +3893,7 @@ async function exportDocument() {
   const format = document.getElementById('exportFormat').value;
   const year = getBaseYear();
   const n = cards.length;
-  const baseName = `解送人犯一覽表(共${n}人)_${new Date().toISOString().slice(0, 10)}`;
+  const baseName = `解送人犯一覽表(共${n}人)_${localDateStamp()}`;
 
   showProgress(`匯出 ${FORMAT_LABELS[format] || format}`);
 
@@ -2954,10 +3901,6 @@ async function exportDocument() {
     updateProgress(4, '驗證資料格式中…');
     await wait(140);
 
-    // 逐人整理匯出資料：真實的逐筆工作量，每處理完一人就更新一次進度文字。
-    // 讓出畫面（等待重繪）採「分批」而非每一筆都做 —— 實際運算量很小，
-    // 若每筆都等一個影格，30 人會平白多花約 1 秒純等待。這裡固定切成
-    // 最多 12 批，無論 1 人或 30 人，進度條都平順推進且總耗時可控。
     const rows = [];
     const yieldEvery = Math.max(1, Math.ceil(n / 12));
     for (let i = 0; i < n; i++) {
@@ -2975,18 +3918,18 @@ async function exportDocument() {
     } else if (format === 'docx') {
       updateProgress(78, '組合文件結構 (XML)…');
       await nextFrame();
-      const xml = buildDocxDocumentXml(rows); // 真正的階段一：組出 word/document.xml
+      const xml = buildDocxDocumentXml(rows);
       updateProgress(88, '封裝為 .docx (ZIP)…');
       await nextFrame();
-      blob = new Blob([buildDocxZipFromXml(xml)], // 真正的階段二：封裝成 ZIP 容器
+      blob = new Blob([buildDocxZipFromXml(xml)],
         { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     } else {
       updateProgress(78, '組合文件結構 (XML)…');
       await nextFrame();
-      const xml = buildOdtContentXml(rows); // 真正的階段一：組出 content.xml
+      const xml = buildOdtContentXml(rows);
       updateProgress(88, '封裝為 .odt (ZIP)…');
       await nextFrame();
-      blob = new Blob([buildOdtZipFromContent(xml)], // 真正的階段二：封裝成 ZIP 容器
+      blob = new Blob([buildOdtZipFromContent(xml)],
         { type: 'application/vnd.oasis.opendocument.text' });
     }
 

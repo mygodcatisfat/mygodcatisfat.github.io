@@ -5,33 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="keywords" content="嘎豬窩, 阿狼, 狼狼, 旅遊, 美食, 部落格, 台灣, 日本, 歐洲, 食記" />
     <title data-i18n="page_title">嘎豬窩</title>
-    <!-- 頁面描述，讓搜尋引擎容易抓取主題 -->
     <meta name="description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記，以及成員介紹，讓你更了解嘎豬窩的多元世界。" />
-    <!-- 網頁正規網址，避免重複收錄 -->
     <link rel="canonical" href="https://mygodcatisfat.github.io/" />
 
-    <!-- Open Graph & Twitter Card 社群分享預覽 -->
     <meta property="og:title" content="嘎豬窩｜阿狼的個人天地、成員介紹、旅遊與美食分享" />
     <meta property="og:description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mygodcatisfat.github.io/" />
-    <!--meta property="og:image" content="https://yourdomain.com/path-to-image.jpg" /-->
     <meta property="og:locale" content="zh_TW" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="嘎豬窩｜阿狼的個人天地、成員介紹、旅遊與美食分享" />
     <meta name="twitter:description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記。" />
-    <!--meta name="twitter:image" content="https://yourdomain.com/path-to-image.jpg" /-->
-
-    <!-- 如有英文頁可加多語 hreflang -->
-    <!--
-    <link rel="alternate" hreflang="zh-Hant" href="https://mygodcatisfat.github.io/" />
-    <link rel="alternate" hreflang="en" href="https://mygodcatisfat.github.io/en/" />
-    -->
-
-    <!-- Favicon -->
-    <!--
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
-    -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +23,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 
     <style>
-/* ===== 變數與基本樣式 ===== */
 :root {
   --bg-color: #fdf6e3;
   --text-color: #333;
@@ -89,7 +72,6 @@ footer {
     touch-action: manipulation;
 }
 
-/* ===== 夜間模式 ===== */
 body.dark-mode {
   --bg-color: #1c1c1c;
   --text-color: #f0f0f0;
@@ -128,7 +110,6 @@ body.dark-mode .instagram-section {
 }
 body.dark-mode #stats { color: #aaa; }
 
-/* ===== 主體布局 ===== */
 header {
   background: var(--header-bg);
   padding: 1rem 0;
@@ -152,8 +133,6 @@ footer {
   color: var(--text-color);
 }
 
-/* ===== 側邊欄 ===== */
-/* Sidebar */
 .sidebar {
   position: fixed;
   top: 0;
@@ -171,7 +150,6 @@ footer {
 }
 .sidebar.open { left: 0; }
 
-/* Sidebar Header */
 .sidebar-header {
   padding: 1.5rem;
   background: var(--header-bg);
@@ -184,13 +162,11 @@ footer {
   font-family: inherit;
 }
 
-/* Sidebar Menu */
 .sidebar-menu {
   padding: 1rem 0;
   flex-grow: 1;
 }
 
-/* Menu Section */
 .menu-section {
   margin-bottom: 0.5rem;
 }
@@ -201,7 +177,6 @@ footer {
   transform: rotate(90deg);
 }
 
-/* Menu Title */
 .menu-title {
   width: 100%;
   padding: 1rem 1.5rem;
@@ -221,13 +196,11 @@ footer {
   background: linear-gradient(135deg, var(--menu-title-hover-bg-start), var(--menu-title-hover-bg-end));
 }
 
-/* Menu Arrow */
 .menu-arrow {
   font-size: 0.8em;
   transition: transform 0.3s;
 }
 
-/* Submenu */
 .submenu {
   max-height: 0;
   overflow: hidden;
@@ -248,7 +221,6 @@ footer {
   border-bottom: none;
 }
 
-/* Menu Toggle Button */
 .menu-toggle {
   position: fixed;
   top: 1rem;
@@ -268,7 +240,6 @@ footer {
   background: #f2c94c;
 }
 
-/* Sidebar Overlay */
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -286,7 +257,6 @@ footer {
   visibility: visible;
 }
 
-/* Toggle Button Inside Sidebar */
 .toggle-button-sidebar {
   width: calc(100% - 3em);
   margin: 0.75em 1.5em;
@@ -301,7 +271,6 @@ footer {
   transition: background 0.3s, color 0.3s;
 }
 
-/* ===== 導覽列 ===== */
 nav {
   background: #ffe680;
   padding: 0;
@@ -339,7 +308,6 @@ nav a:active {
   outline: none;
 }
 
-/* ===== 相簿輪播 ===== */
 .gallery-wrapper { overflow: hidden; position: relative; }
 .gallery-marquee {
   display: flex;
@@ -366,7 +334,6 @@ nav a:active {
   background-color: #000;
 }
 
-/* ===== 按鈕 ===== */
 .view-more, #back-to-top {
   display: inline-block;
   background: #ffeb3b;
@@ -386,7 +353,6 @@ nav a:active {
   z-index: 1000;
 }
 
-/* ===== 語言選單 ===== */
 .language-selection-container {
   margin: 0.75em 1.5em;
   position: relative;
@@ -439,12 +405,10 @@ nav a:active {
 .language-option-item:first-child { border-top-left-radius: 5px; border-top-right-radius: 5px; }
 .language-option-item:last-child { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
 
-/* ===== 粒子背景 ===== */
 #particles-js {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
 }
 
-/* ===== Instagram ===== */
 .instagram-section {
   background: linear-gradient(135deg, #f6e27a, #f2c94c);
   padding: 2rem;
@@ -468,18 +432,12 @@ nav a:active {
   width: 100%;
 }
 
-/* ===== 成員卡片與遮罩 ===== */
-/* 新版成員卡片區塊 (2025/8整合) */
-/* ============================ */
-
-/* 成員區塊本體 */
 #members {
-  min-height: 420px;      /* 固定或最小高度，依你的需求調整 */
-  overflow: hidden;       /* 防止內容溢出外擠 */
+  min-height: 420px;
+  overflow: hidden;
   position: relative;
 }
 
-/* 成員卡片主體 */
 .member-card {
   max-width: 18rem;
   background: var(--member-card-bg);
@@ -491,7 +449,7 @@ nav a:active {
   transform: translateY(30px);
   animation: fadeSlideIn 1s forwards;
   color: var(--text-color);
-  position: relative; /* 為 tooltip 定位參考 */
+  position: relative;
   overflow: visible;
 }
 .member-card:hover {
@@ -499,7 +457,6 @@ nav a:active {
   box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
 
-/* 動畫延遲 */
 .member-card:nth-child(1) { animation-delay: 0.2s; }
 .member-card:nth-child(2) { animation-delay: 0.4s; }
 .member-card:nth-child(3) { animation-delay: 0.6s; }
@@ -508,15 +465,11 @@ nav a:active {
   to { opacity: 1; transform: translateY(0);}
 }
 
-/* 成員卡片名稱/簡介 */
 .member-card h3 {
   text-align: center;
   margin: 0.5em 0;
 }
 
-/* ============================== */
-/* 詳細資料 tooltip（新版重點）   */
-/* ============================== */
 .member-tooltip {
   position: absolute;
   left: 105%;
@@ -536,14 +489,12 @@ nav a:active {
   visibility: hidden;
   transition: opacity 0.18s, visibility 0.18s;
 }
-/* 滑鼠或鍵盤聚焦時顯示 tooltip */
 .member-card:hover .member-tooltip,
 .member-card:focus-within .member-tooltip {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
 }
-/* 響應式調整，防止超出螢幕 */
 @media (max-width: 640px) {
   .member-tooltip {
     left: 0;
@@ -551,14 +502,10 @@ nav a:active {
   }
 }
 
-/* ============================== */
-/* 原本的 p 介紹隱藏 (如有)       */
-/* ============================== */
 .member-card p {
   display: none !important;
 }
 
-/* member-grid 彈性排列 */
 .member-grid {
   display: flex;
   flex-wrap: wrap;
@@ -568,9 +515,6 @@ nav a:active {
   margin: 0 auto;
 }
 
-/* ============================== */
-/* 遮罩 overlay 樣式 (如有用到)   */
-/* ============================== */
 #memberOverlay {
   position: fixed;
   left: 0; top: 0; width: 100vw; height: 100vh;
@@ -611,11 +555,11 @@ nav a:active {
   font-weight: bold;
   margin: 0 0 0.5em 0;
   text-align: left;
-  overflow-wrap: anywhere; /* 英文長名字自動換行，避免超出畫面 */
+  overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
   #memberOverlay {
-    overflow-y: auto; /* 介紹較長時可以捲動 */
+    overflow-y: auto;
   }
   #overlayContent {
     flex-direction: column;
@@ -635,8 +579,6 @@ nav a:active {
   }
 }
 
-/* ===== 響應式 ===== */
-/* Extra small devices */
 @media (max-width: 575.98px) {
   .sidebar { display: none; }
   .sidebar.open {
@@ -657,7 +599,6 @@ nav a:active {
   }
 }
 
-/* Small devices */
 @media (min-width: 576px) and (max-width: 767.98px) {
   .sidebar { width: 180px; left: -180px; }
   .gallery-marquee { animation-duration: 6s; }
@@ -674,7 +615,6 @@ nav a:active {
   }
 }
 
-/* Medium devices */
 @media (min-width: 768px) and (max-width: 991.98px) {
   .sidebar { width: 200px; left: -200px; }
   .main-content { margin-left: 0; }
@@ -692,7 +632,6 @@ nav a:active {
   }
 }
 
-/* Large devices */
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .main-content {
     margin-left: 0 !important;
@@ -703,17 +642,14 @@ nav a:active {
   }
 }
 
-/* Extra large devices */
 @media (min-width: 1200px) {
   .sidebar.open ~ .main-content {
     margin-left: 280px !important;
   }
 }
 
-/* ===== 頁面切換 ===== */
 [hidden] { display: none !important; }
 
-/* ===== 旅遊與食記頁 ===== */
 body.dark-mode #dynamic-post-title { color: var(--text-color); }
 .blog-section { padding: 2em; }
 .blog-section h2 {
@@ -749,8 +685,8 @@ body.dark-mode #dynamic-post-title { color: var(--text-color); }
 
 .post-card .post-content {
     display: flex;
-    flex-direction: column; /* 這一行很重要！確保內容是由上到下 */
-    justify-content: center; /* 讓內容垂直置中（可選） */
+    flex-direction: column;
+    justify-content: center;
     flex: 1;
 }
 
@@ -900,8 +836,6 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
 body.dark-mode .message-box button {
     background: #555;
     color: #f0f0f0;
-    /*background-color: var(--dark-mode-toggle-bg);
-    color: var(--dark-mode-toggle-color);*/
 }
 
 .message-box button:hover { opacity: 0.9; }
@@ -931,7 +865,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
     color: #666;
 }
 
-/* 響應式設計 */
 @media (max-width: 768px) {
     #view-travel nav {
         overflow-x: auto;
@@ -958,22 +891,19 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
     .post-card img {
         width: 320px;
         aspect-ratio: 1 / 1;
-        /*height: 220px;*/
         object-fit: cover;
-        /*margin-bottom: 0;*/
         margin-bottom: 1em;
         border-radius: 8px;
         flex-shrink: 0;
     }
     .post-card .post-content {
         display: flex;
-        flex-direction: column;      /* 讓文字區塊內是上下排列 */
-        justify-content: center;     /* 讓文字群整體垂直置中（可選） */
+        flex-direction: column;
+        justify-content: center;
         flex: 1;
     }
 }
 
-/* ===== 旅遊頁的基礎重設（原 Tailwind preflight，只作用於 #view-travel） ===== */
 :where(#view-travel) { line-height: 1.5; }
 :where(#view-travel) *, :where(#view-travel) ::before, :where(#view-travel) ::after {
   box-sizing: border-box;
@@ -995,7 +925,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 :where(#view-travel) :is(img, svg) { display: block; vertical-align: middle; }
 :where(#view-travel) img { max-width: 100%; height: auto; }
 
-/* ===== 旅遊頁用到的 Tailwind 工具類別（v3.4.17 產生的靜態結果） ===== */
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -1580,7 +1509,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 }
     </style>
 
-    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-J3C47KJL86"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -1602,13 +1530,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                     <span data-i18n="menu_daily_life">狼的日常 | 生活</span>
                     <span class="menu-arrow">▶</span>
                 </button>
-                <!--div class="submenu"-->
-                    <!--div class="submenu-item" onclick="showContent('daily-morning')">🌤️ <span data-i18n="daily_morning">晨間時光</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('daily-meal')">🍽️ <span data-i18n="daily_meal">用餐時間</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('daily-nap')">😴 <span data-i18n="daily_nap">午休小憩</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('daily-play')">🎮 <span data-i18n="daily_play">遊戲時光</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('daily-evening')">🌙 <span data-i18n="daily_evening">夜晚活動</span></div-->
-                <!--/div-->
             </div>
             <div class="menu-section" id="menu-travel">
                 <button class="menu-title">
@@ -1622,33 +1543,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                     <div class="submenu-item" onclick="showContent('travel-germany')"><span data-i18n="travel_germany">德國</span></div>
                     <div class="submenu-item" onclick="showContent('travel-austria')"><span data-i18n="travel_austria">奧地利</span></div>
                     <div class="submenu-item" onclick="showContent('travel-czech')"><span data-i18n="travel_czech">捷克</span></div>
-                    <!--div class="language-selection-container mt-4 p-2 bg-yellow-100 rounded-md">
-                        <h4 class="text-lg font-semibold mb-2 text-gray-800" data-i18n="itinerary_generator_title">✨ 旅行計劃生成器 ✨</h4>
-                        <div class="space-y-3 text-left">
-                            <div>
-                                <label for="destination-input" class="block text-gray-700 text-sm font-bold mb-1" data-i18n="itinerary_generator_destination_label">目的地:</label>
-                                <input type="text" id="destination-input" placeholder="例如：日本東京" class="w-full border border-gray-300 rounded-lg py-1.5 px-3 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-gray-800">
-                            </div>
-                            <div>
-                                <label for="preferences-input" class="block text-gray-700 text-sm font-bold mb-1" data-i18n="itinerary_generator_preferences_label">旅行偏好/天數:</label>
-                                <textarea id="preferences-input" rows="2" placeholder="例如：3天，想體驗文化、美食和購物" class="w-full border border-gray-300 rounded-lg py-1.5 px-3 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-gray-800"></textarea>
-                            </div>
-                            <button id="generate-plan-button" class="bg-yellow-500 hover:bg-yellow-600 text-gray-800 font-bold py-2 px-4 rounded-full shadow transition duration-300 ease-in-out transform hover:scale-105 w-full text-sm" data-i18n="itinerary_generator_button">
-                                生成旅行計劃
-                            </button>
-                            <div id="loading-indicator" class="text-center text-gray-600 mt-2 hidden">
-                                <svg class="animate-spin h-4 w-4 mr-2 inline-block text-yellow-600" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                <span data-i18n="itinerary_generator_loading">正在生成中...</span>
-                            </div>
-                            <div id="plan-output" class="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200 hidden">
-                                <h4 class="text-md font-semibold mb-1 text-gray-800" data-i18n="itinerary_generator_output_title">您的旅行計劃：</h4>
-                                <div id="plan-content" class="text-gray-700 text-xs leading-normal"></div>
-                            </div>
-                        </div>
-                    </div-->
                 </div>
             </div>
             
@@ -1658,24 +1552,15 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                     <span class="menu-arrow">▶</span>
                 </button>
                 <div class="submenu">
-                    <!--div class="submenu-item" onclick="showContent('food-favorites')">⭐ <span data-i18n="food_favorites">最愛美食</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('food-recipes')">👨‍🍳 <span data-i18n="food_recipes">食譜分享</span></div-->
                     <div class="submenu-item" onclick="showContent('food-reviews')"><span data-i18n="food_reviews">食記</span></div>
-                    <!--div class="submenu-item" onclick="showContent('food-hunting')">🔍 <span data-i18n="food_hunting">覓食地圖</span></div-->
-                    <!--div class="submenu-item" onclick="showContent('food-tips')">💡 <span data-i18n="food_tips">美食小貼士</span></div-->
                 </div>
             </div>
 
             <div class="menu-section">
                 <button class="menu-title">
-                    <!--div data-i18n="menu_tool"><a href="mygodcatisfat.github.io/portfolio/portfolio.html" >工程師狼 | 工具</a></div-->
                     <span><a href="portfolio/portfolio.html" data-i18n="menu_tool">工程師狼 | 工具</a></span>
-                    <!--span class="menu-arrow">▶</span-->
                 </button>
                 <div class="submenu">
-                    <!--div class="submenu-item"><a href="00_PDF處理.html" data-i18n="pdf_tool">PDF處理</a></div-->
-                    <!--div class="submenu-item"><a href="Bulk_Rapid_Cut/快速裁切大量圖片.html" data-i18n="bulk_rapid_cut_pic_tool">快速裁切大量圖片</a></div-->
-                    <!--div class="submenu-item"><a href="LatLon2Address/GEO.html" data-i18n="LatLon_to_address_tool">經緯度轉地址</a></div-->
                 </div>
             </div>
         </div>
@@ -1701,14 +1586,12 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
             <h1 id="animated-title" data-i18n="header_title" class="animate__animated">偶素一豬狼 嘎</h1>
         </header>
 
-        <!-- 首頁 -->
         <div id="view-home">
             <nav>
                 <a href="#members" data-i18n="nav_members">嘎豬窩成員介紹</a>
                 <a href="#gallery" data-i18n="nav_gallery">相簿</a>
                 <a href="#instagram" data-i18n="nav_instagram">Instagram</a>
                 <a href="#contact" data-i18n="nav_contact">聯絡偶</a>
-                <!--a href="gallery-only.html" target="_blank" data-i18n="nav_more_images">更多圖片</a-->
             </nav>
 
             <section id="members">
@@ -1768,13 +1651,10 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                         <img src="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w255-h191-s-no-gm?authuser=0" alt="圖片4" loading="lazy">
                     </div>
                 </div>
-                <!--a href="gallery-only.html" class="view-more" target="_blank" data-i18n="view_more_images">✨ 查看更多圖片</a-->
             </section>
 
             <section id="instagram" class="instagram-section">
                 <h2 data-i18n="instagram_title">📸 Instagram</h2>
-                <!--blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DKhigvLzoia/?igsh=MW83NTR4OWVvYWUxcw==" data-instgrm-version="14" style="margin: auto;"></blockquote-->
-                <!--script async src="//www.instagram.com/embed.js"></script-->
                 <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14" style=" background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);"><div style="padding:16px;"> <a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank"> <div style=" display: flex; flex-direction: row; align-items: center;"> <div style="background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 40px; margin-right: 14px; width: 40px;"></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 100px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 60px;"></div></div></div><div style="padding: 19% 0;"></div> <div style="display:block; height:50px; margin:0 auto 12px; width:50px;"><svg width="50px" height="50px" viewBox="0 0 60 60" version="1.1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"></path></g></g></g></svg></div><div style="padding-top: 8px;"> <div style=" color:#3897f0; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:550; line-height:18px;">在 Instagram 查看這則貼文</div></div><div style="padding: 12.5% 0;"></div> <div style="display: flex; flex-direction: row; margin-bottom: 14px; align-items: center;"><div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(0px) translateY(7px);"></div> <div style="background-color: #F4F4F4; height: 12.5px; transform: rotate(-45deg) translateX(3px) translateY(1px); width: 12.5px; flex-grow: 0; margin-right: 14px; margin-left: 2px;"></div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(9px) translateY(-18px);"></div></div><div style="margin-left: 8px;"> <div style=" background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 20px; width: 20px;"></div> <div style=" width: 0; height: 0; border-top: 2px solid transparent; border-left: 6px solid #f4f4f4; border-bottom: 2px solid transparent; transform: translateX(16px) translateY(-4px) rotate(30deg)"></div></div><div style="margin-left: auto;"> <div style=" width: 0px; border-top: 8px solid #F4F4F4; border-right: 8px solid transparent; transform: translateY(16px);"></div> <div style=" background-color: #F4F4F4; flex-grow: 0; height: 12px; width: 16px; transform: translateY(-4px);"></div> <div style=" width: 0; height: 0; border-top: 8px solid #F4F4F4; border-left: 8px solid transparent; transform: translateY(-4px) translateX(8px);"></div></div></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center; margin-bottom: 24px;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 224px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 144px;"></div></div></a><p style=" color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; line-height:17px; margin-bottom:0; margin-top:8px; overflow:hidden; padding:8px 0 7px; text-align:center; text-overflow:ellipsis; white-space:nowrap;"><a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:normal; line-height:17px; text-decoration:none;" target="_blank">TheCrabCrabWolf（@the_crab_wolf）分享的貼文</a></p></div></blockquote>
             </section>
 
@@ -1791,7 +1671,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
             </section>
         </div>
 
-        <!-- 旅遊與食記 -->
         <div id="view-travel" hidden>
             <nav>
                 <a href="./" data-route data-i18n="back_to_home">回到首頁</a>
@@ -1803,7 +1682,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                 <div class="md:col-span-2">
                     <h2 class="text-4xl font-bold mb-8 text-center md:text-left text-gray-800" id="dynamic-post-title" data-i18n="search_result_title_without_keyword">最新網誌文章</h2>
 
-                    <!-- Blog Post -->
                     <div id="blog-posts-container"></div>
 
                     <div class="text-center mt-8">
@@ -1849,8 +1727,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
     <button id="back-to-top" title="回到最上方" data-i18n="back_to_top_button">▲</button>
 
     <script>
-// ==================== 翻譯：依 data-i18n 屬性套用語言 ====================
-// 優先讀取同一網站的翻譯檔，失敗時才改用 GitHub 上的版本
 const TRANSLATION_URLS = [
     'translations.json',
     'https://raw.githubusercontent.com/mygodcatisfat/mygodcatisfat.github.io/refs/heads/main/translations.json'
@@ -1871,7 +1747,6 @@ async function loadTranslations() {
     }
 }
 
-// 直接更新原元素的文字，不替換節點，元素上綁定的事件監聽才會保留
 function applyTranslations(lang) {
     const langData = translations[lang];
     if (!langData) return;
@@ -1879,7 +1754,6 @@ function applyTranslations(lang) {
     document.querySelectorAll('[data-i18n]').forEach(element => {
         const text = langData[element.getAttribute('data-i18n')];
         if (!text) return;
-        // 輸入框沒有文字內容，翻譯的是提示文字
         if (element.matches('input, textarea')) {
             element.placeholder = text;
         } else {
@@ -1887,7 +1761,6 @@ function applyTranslations(lang) {
         }
     });
 
-    // 語言切換按鈕單獨處理（因為它可能沒有 data-i18n）
     const btn = document.getElementById('languageButtonText');
     if (btn) btn.innerText = lang === 'zh-Hant' ? '語言設定' : 'LANGUAGE';
 }
@@ -1897,7 +1770,7 @@ function selectLanguage(lang) {
     currentLanguage = lang;
     localStorage.setItem('selectedLanguage', lang);
     applyTranslations(lang);
-    window.dispatchEvent(new Event('languageChanged')); // 新增這行
+    window.dispatchEvent(new Event('languageChanged'));
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1906,7 +1779,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     selectLanguage(storedLang);
 });
 
-// ==================== 夜間模式 ====================
 (function () {
     const DARK_MODE_KEY = 'dark-mode';
 
@@ -1920,7 +1792,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (stored !== null) {
             return stored === 'true';
         }
-        // 若無記錄，依照系統偏好
         return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
 
@@ -1929,13 +1800,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         setDarkMode(enabled);
     };
 
-    // 初始化
     window.addEventListener('DOMContentLoaded', function () {
         setDarkMode(getDarkModePreference());
     });
 })();
 
-// ==================== 側邊欄：開關、選單展開收合 ====================
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.querySelector('.sidebar-overlay');
@@ -1965,7 +1834,6 @@ function closeSidebar() {
     if (hamburgerButton) hamburgerButton.style.display = '';
 }
 
-// 綁定事件（安全檢查）
 const overlayElem = document.querySelector('.sidebar-overlay');
 if (overlayElem) {
     overlayElem.addEventListener('click', closeSidebar);
@@ -1992,7 +1860,6 @@ if (sidebarMenu) {
     });
 }
 
-// 顯示內容或導頁
 function showContent(contentType) {
     closeSidebar();
     if (categoryToKeyword[contentType]) {
@@ -2013,19 +1880,14 @@ function showContent(contentType) {
     }
 }
 
-// ==================== 相簿：複製圖片讓輪播無縫循環 ====================
-// 當 DOM 內容載入完成時執行
 document.addEventListener('DOMContentLoaded', () => {
     const marquee = document.querySelector('.gallery-marquee');
-    // 確保元素存在且有內容才進行無縫複製
     if (marquee && marquee.innerHTML.trim() !== '') {
         marquee.innerHTML += marquee.innerHTML;
     }
 });
 
-// ==================== 導覽列：平滑捲動到指定區塊 ====================
 document.addEventListener('DOMContentLoaded', () => {
-    // 動畫參數
     const SCROLL_DURATION = 1000;
     const easeOutQuad = t => t * (2 - t);
 
@@ -2056,49 +1918,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ==================== 回到最上方 ====================
-// 快取 DOM 元素
 const backToTopBtn = document.getElementById('back-to-top');
 
-// 設定動畫時長（毫秒）
 const duration = 800;
 
-// Easing 函式：easeOutQuad
 const easeOutQuad = t => t * (2 - t);
 
-// 點擊按鈕時觸發平滑滾動
 backToTopBtn.addEventListener('click', () => {
   const startY = window.pageYOffset;
   const startTime = performance.now();
 
-  // 動畫迴圈
   function animate(currentTime) {
     const elapsed = currentTime - startTime;
     const progress = Math.min(elapsed / duration, 1);
 
-    // 計算滾動位置
     window.scrollTo(0, startY * (1 - easeOutQuad(progress)));
 
-    // 若未完成，持續下一幀
     if (progress < 1) requestAnimationFrame(animate);
   }
 
-  // 啟動動畫
   requestAnimationFrame(animate);
 });
 
-// ==================== 全域點擊、語言選單、標題動畫、成員遮罩 ====================
-// 關閉側邊欄和語言選單的全域點擊事件
 document.addEventListener('click', function(e) {
     const sidebar = document.getElementById('sidebar');
     const menuToggle = document.querySelector('.menu-toggle');
     const languageOptions = document.getElementById('languageOptions');
     const languageButton = document.getElementById('languageButton');
-    // 關閉側邊欄
     if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
         if (sidebar.classList.contains('open')) closeSidebar();
     }
-    // 關閉語言選單
     if (!languageOptions.contains(e.target) && !languageButton.contains(e.target) && !languageButton.contains(e.target.parentNode)) {
         if (languageOptions.classList.contains('open')) {
             languageOptions.classList.remove('open');
@@ -2107,7 +1956,6 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// 語言選單展開與收合
 function toggleLanguageOptions() {
     const options = document.getElementById('languageOptions');
     const buttonArrow = document.getElementById('languageButton').querySelector('.menu-arrow');
@@ -2120,30 +1968,21 @@ function toggleLanguageOptions() {
     document.querySelectorAll('.menu-section.expanded').forEach(s => s.classList.remove('expanded'));
 }
 
-// 每次頁面載入時會自動播放動畫。
-// 每次使用者點擊 h1 也會播放動畫（即使動畫還沒播完也能重新觸發）。
 document.addEventListener("DOMContentLoaded", function() {
     const title = document.getElementById("animated-title");
     const baseClass = "animate__animated";
     const animationClass = "animate__rubberBand";
     if (title) {
-
         function triggerAnimation() {
-            // 先移除動畫 class
             title.classList.remove(baseClass, animationClass);
-            // 強制 reflow，確保動畫能重新觸發
             void title.offsetWidth;
-            // 再加回動畫 class
             title.classList.add(baseClass, animationClass);
         }
 
-        // 載入時播放動畫
         triggerAnimation();
 
-        // 桌面點擊與手機觸控都會觸發 click（防止點兩下放大由 CSS 的 touch-action 處理）
         title.addEventListener("click", triggerAnimation);
 
-        // 動畫結束後移除 class
         title.addEventListener("animationend", function() {
             title.classList.remove(baseClass, animationClass);
         });
@@ -2164,16 +2003,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
     document.querySelectorAll('.member-card').forEach(card => {
         card.addEventListener('click', function(e) {
-            // 取得圖片、名字、介紹
             const img = card.querySelector('img').src;
             const name = card.querySelector('h3').textContent;
             let desc = "";
             card.querySelectorAll('p').forEach(p => desc += p.textContent + '\n');
-            // 顯示遮罩
             const overlay = document.getElementById('memberOverlay');
             document.getElementById('overlayImg').src = img;
             const overlayText = document.getElementById('overlayText');
-            // 名字與介紹分開放，逐字顯示介紹時才不會清掉名字
             const nameEl = document.createElement('h2');
             nameEl.textContent = name;
             const descEl = document.createElement('div');
@@ -2183,26 +2019,22 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    // 點擊遮罩關閉（只有首頁有遮罩）
     document.getElementById('memberOverlay')?.addEventListener('click', function() {
         this.style.display = 'none';
     });
 });
 
-// ==================== 旅遊與食記：文章載入、篩選、分頁 ====================
-// 全部狀態集中管理，避免多份全域變數
 window.appState = {
   allPosts: [],
   filtered: [],
   currentIndex: 0,
   pageSize: 5,
-  mode: "all",      // "all" | "category" | "search" | "hashtag"
+  mode: "all",
   keyword: "",
   tag: "",
   category: ""
 };
 
-// 分類對應關鍵字
 const categoryToKeyword = {
   "travel-tokyo": "東京",
   "travel-taiwan": "臺灣",
@@ -2213,16 +2045,13 @@ const categoryToKeyword = {
   "food-reviews": "食記"
 };
 
-// 新增：根據語言取得分類名稱
 function categoryToLocalizedKeyword(category) {
   if (!category) return "";
-  // key: travel-tokyo -> travel_tokyo
   let key = category.replace(/-/g, "_");
   let langData = translations[currentLanguage] || translations["zh-Hant"];
   return langData[key] || categoryToKeyword[category] || "";
 }
 
-// 工具：取得翻譯後欄位
 function getTranslatedBlogField(serial, field) {
   if (typeof translations === 'object' && translations[currentLanguage]) {
     const key = `blog_${serial}_${field}`;
@@ -2233,7 +2062,6 @@ function getTranslatedBlogField(serial, field) {
   return null;
 }
 
-// 工具：文章渲染
 function renderPosts(posts, start, count, containerId = 'blog-posts-container') {
   if (!translations || !translations[currentLanguage]) return;
   const container = document.getElementById(containerId);
@@ -2284,13 +2112,11 @@ function getAllLocalizedKeywords(keyword) {
   return Array.from(new Set(keywords.filter(Boolean)));
 }
 
-// 工具：文章篩選
 function filterPosts(posts, options) {
   var keyword = options.keyword || '';
   var tag = options.tag || '';
   var region = options.region || '';
 
-  // 支援地區/分類多語搜尋（保留原本 getAllLocalizedKeywords 以支援 Tokyo/東京 類）
   let keywordList = getAllLocalizedKeywords(keyword);
 
   return posts.filter(function(post){
@@ -2299,20 +2125,17 @@ function filterPosts(posts, options) {
 
     function textContainsKeyword(text) {
       if (!text) return false;
-      // 不區分大小寫
       const lowerText = text.toLowerCase();
       return keywordList.some(k => lowerText.indexOf(k.toLowerCase()) !== -1);
     }
 
     if (keyword) {
-      // 原始欄位
       let foundInOriginal =
         textContainsKeyword(post['地區']) ||
         textContainsKeyword(post['tag']) ||
         textContainsKeyword(post['文章標題']) ||
         textContainsKeyword(post['文章摘要']);
 
-      // 翻譯欄位（只檢查英文和目前語言）
       let foundInTranslation = false;
       ["en", currentLanguage].forEach(lang => {
         const translationsForLang = translations[lang];
@@ -2335,37 +2158,30 @@ function filterPosts(posts, options) {
   });
 }
 
-// 工具：更新標題
 function updateTitle(filteredLength, keyword, containerSelector) {
   containerSelector = containerSelector || 'h2[data-i18n="search_result_title_without_keyword"], h2[data-i18n="search_result_title_with_keyword"]';
   var titleElement = document.querySelector(containerSelector);
   if (!titleElement) return;
 
-  // 判斷用哪個 key
   var i18nKey = keyword ? "search_result_title_with_keyword" : "search_result_title_without_keyword";
 
-  // 動態設置 data-i18n 屬性
   titleElement.setAttribute("data-i18n", i18nKey);
 
-  // 從翻譯檔抓模板
   var langData = translations[currentLanguage] || translations["zh-Hant"];
   var template = langData[i18nKey] || "";
 
-  // 套入動態參數
   var text = template.replace("{n}", filteredLength);
   if (keyword) text = text.replace("{keyword}", keyword);
 
   titleElement.textContent = text;
 }
 
-// 工具：控制「載入更多」按鈕
 function updateLoadMoreButton(currentIndex, totalLength, btnId) {
   btnId = btnId || 'load-more-posts';
   var btn = document.getElementById(btnId);
   if (btn) btn.style.display = currentIndex >= totalLength ? 'none' : 'block';
 }
 
-// 統一渲染入口：分類、搜尋、hashtag 都走這裡，避免資料混亂
 function reloadAndRender({mode, keyword, tag, category}) {
   const state = window.appState;
   state.mode = mode || "all";
@@ -2376,10 +2192,8 @@ function reloadAndRender({mode, keyword, tag, category}) {
 
   let displayKeyword = keyword || tag || "";
   if (mode === 'category' && category) {
-    // 特殊處理「食記」分類，其餘分類正常用 region
     const regionKeyword = categoryToKeyword[category] || "";
     if (category === "food-reviews") {
-      // 用 keyword 直接搜尋「食記」文章
       filtered = filterPosts(state.allPosts, {keyword: regionKeyword});
       displayKeyword = categoryToLocalizedKeyword(category);
     } else {
@@ -2401,7 +2215,6 @@ function reloadAndRender({mode, keyword, tag, category}) {
   updateLoadMoreButton(state.currentIndex, filtered.length);
 }
 
-// ====== 文章載入、搜尋、分頁、分類、hashtag整合 ======
 function waitForTranslations(callback) {
   if (typeof translations === 'object' && typeof currentLanguage === 'string'
       && translations[currentLanguage]) {
@@ -2409,11 +2222,10 @@ function waitForTranslations(callback) {
   } else {
     setTimeout(function() {
       waitForTranslations(callback);
-    }, 50); // 每 50ms 檢查一次
+    }, 50);
   }
 }
 
-// 第一次進入旅遊頁時才載入文章並綁定事件，之後重複使用
 let blogReady = null;
 function initBlog() {
   if (!blogReady) {
@@ -2444,7 +2256,6 @@ function bindBlogEvents() {
     if (e.key === 'Enter') search();
   });
 
-  // 語言切換後，以目前的篩選條件重新渲染
   window.addEventListener('languageChanged', function() {
     const state = window.appState;
     document.getElementById('blog-posts-container').innerHTML = "";
@@ -2458,9 +2269,7 @@ function bindBlogEvents() {
   });
 }
 
-// ====== Hashtag 側邊欄 ======
 function loadAllTags(allPosts) {
-  // 收集所有 tag，去重
   var tagSet = {};
   allPosts.forEach(function(post){
     if (post.tag) {
@@ -2472,7 +2281,6 @@ function loadAllTags(allPosts) {
   });
   var tags = Object.keys(tagSet).sort();
 
-  // 輸出到側邊欄（button 形式）
   var listEl = document.getElementById('hashtag-list');
   listEl.innerHTML = '';
   tags.forEach(function(tag){
@@ -2485,8 +2293,6 @@ function loadAllTags(allPosts) {
   });
 }
 
-// ==================== 頁面切換：網址決定顯示首頁或旅遊頁 ====================
-// 首頁：./　旅遊頁：?view=travel　分類：?category=travel-tokyo
 function getRoute() {
     const params = new URLSearchParams(window.location.search);
     const category = params.get('category') || '';
@@ -2504,7 +2310,6 @@ function loadScript(src) {
     });
 }
 
-// 只在需要時載入一次的外部元件
 let instagramLoaded = false;
 function loadInstagram() {
     if (instagramLoaded) return;
@@ -2564,12 +2369,10 @@ function applyRoute() {
     }
 
     loadParticles();
-    // 進入旅遊頁時，側邊欄預設展開旅遊選單
     if (!document.querySelector('.menu-section.expanded')) {
         document.getElementById('menu-travel').classList.add('expanded');
     }
     initBlog().then(() => {
-        // 等待載入期間可能已切換到其他頁或分類，以最新網址為準
         const route = getRoute();
         if (route.view !== 'travel' || route.category !== category) return;
         reloadAndRender(category ? { mode: 'category', category } : { mode: 'all' });
@@ -2582,7 +2385,6 @@ function navigate(url) {
     window.scrollTo(0, 0);
 }
 
-// 站內連結（data-route）不重新載入整頁；用新分頁開啟時維持瀏覽器預設行為
 document.addEventListener('click', e => {
     const link = e.target.closest('a[data-route]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -2592,7 +2394,6 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', applyRoute);
 applyRoute();
 
-// ==================== 瀏覽次數 ====================
 fetch('https://script.google.com/macros/s/AKfycbx_jf5ob0dHuH6af-wRM3zfP6HC6q5FnlYqORypGG3iH-Eill6RMtak8O-_TEdUBVTv/exec')
     .then(res => res.json())
     .then(data => {

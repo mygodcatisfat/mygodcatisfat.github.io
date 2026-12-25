@@ -2,11 +2,13 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net https://*.instagram.com https://*.cdninstagram.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.cdninstagram.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.instagram.com; frame-src https://*.instagram.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="keywords" content="嘎豬窩, 阿狼, 狼狼, 旅遊, 美食, 部落格, 台灣, 日本, 歐洲, 食記" />
     <title data-i18n="page_title">嘎豬窩</title>
     <meta name="description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記，以及成員介紹，讓你更了解嘎豬窩的多元世界。" />
     <link rel="canonical" href="https://mygodcatisfat.github.io/" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐺%3C/text%3E%3C/svg%3E" />
 
     <meta property="og:title" content="嘎豬窩｜阿狼的個人天地、成員介紹、旅遊與美食分享" />
     <meta property="og:description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記。" />
@@ -20,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Inter:wght@600&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="preconnect" href="https://lh3.googleusercontent.com">
 
     <style>
 :root {
@@ -71,6 +73,23 @@ footer {
     cursor: pointer;
     touch-action: manipulation;
 }
+.rubber-band { animation: rubber-band 1s; }
+@keyframes rubber-band {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.25, 0.75); }
+  40% { transform: scale(0.75, 1.25); }
+  50% { transform: scale(1.15, 0.85); }
+  65% { transform: scale(0.95, 1.05); }
+  75% { transform: scale(1.05, 0.95); }
+}
+.privacy-note { margin: 0.5em 0 0; font-size: 0.85em; }
+.member-card { cursor: pointer; }
+.member-card img { width: 255px; max-width: 100%; height: auto; border-radius: 10px; }
+[data-view="travel"] #view-home, [data-view="home"] #view-travel { display: none; }
+#blog-posts-container[aria-busy="true"] { min-height: 100vh; }
+:focus-visible { outline: 3px solid #0b6bcb; outline-offset: 2px; }
+.dark-mode :focus-visible { outline-color: #ffeb3b; }
+#memberOverlay:focus-visible { outline: none; }
 
 body.dark-mode {
   --bg-color: #1c1c1c;
@@ -101,7 +120,7 @@ body.dark-mode {
 body.dark-mode a { color: #99ccff; }
 body.dark-mode nav { background: #444; }
 body.dark-mode nav a { color: #f0f0f0; }
-body.dark-mode .view-more, body.dark-mode #back-to-top {
+body.dark-mode #back-to-top {
   background: #555;
   color: #f0f0f0;
 }
@@ -146,9 +165,11 @@ footer {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  transition: left 0.3s;
+  visibility: hidden;
+  transition: left 0.3s, visibility 0.3s;
 }
-.sidebar.open { left: 0; }
+.sidebar.open { left: 0; visibility: visible; transition: left 0.3s, visibility 0s; }
+.sidebar:focus { outline: none; }
 
 .sidebar-header {
   padding: 1.5rem;
@@ -171,6 +192,7 @@ footer {
   margin-bottom: 0.5rem;
 }
 .menu-section.expanded .submenu {
+  visibility: visible;
   max-height: 18.75rem;
 }
 .menu-section.expanded .menu-arrow {
@@ -192,6 +214,9 @@ footer {
   align-items: center;
   transition: background 0.3s;
 }
+.sidebar a.menu-title { box-sizing: border-box; }
+.sidebar a.menu-title, .sidebar a.submenu-item { color: var(--text-color); }
+.language-button[aria-expanded="true"] .menu-arrow { transform: rotate(-90deg); }
 .menu-title:hover {
   background: linear-gradient(135deg, var(--menu-title-hover-bg-start), var(--menu-title-hover-bg-end));
 }
@@ -205,9 +230,11 @@ footer {
   max-height: 0;
   overflow: hidden;
   background: var(--submenu-bg);
-  transition: max-height 0.3s;
+  visibility: hidden;
+  transition: max-height 0.3s, visibility 0.3s;
 }
 .submenu-item {
+  display: block;
   padding: 0.8rem 2rem;
   border-bottom: 1px solid var(--submenu-item-border);
   color: var(--text-color);
@@ -300,25 +327,24 @@ nav a {
 nav a:hover, nav a:focus {
   color: var(--nav-link-hover-color);
   background-color: var(--nav-link-bg-hover);
-  outline: none;
 }
 nav a:active {
   background-color: #e0e0e0;
   color: #222;
-  outline: none;
 }
 
 .gallery-wrapper { overflow: hidden; position: relative; }
 .gallery-marquee {
   display: flex;
   gap: 1em;
-  animation: scroll-marquee 10s linear infinite;
+  width: max-content;
+  animation: scroll-marquee 45s linear infinite;
   will-change: transform;
 }
 @keyframes scroll-marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
+  to { transform: translateX(calc(-50% - 0.5em)); }
 }
+.gallery-marquee:hover { animation-play-state: paused; }
 .gallery-marquee img {
   width: 28.125rem;
   height: 18.75rem;
@@ -334,7 +360,7 @@ nav a:active {
   background-color: #000;
 }
 
-.view-more, #back-to-top {
+#back-to-top {
   display: inline-block;
   background: #ffeb3b;
   color: #333;
@@ -382,7 +408,8 @@ nav a:active {
 .language-options {
    max-height: 0;
    overflow: hidden;
-   transition: max-height 0.3s ease-out;
+   visibility: hidden;
+   transition: max-height 0.3s ease-out, visibility 0.3s;
    background: var(--language-options-bg);
    border-radius: 5px;
    margin-top: 0.5em;
@@ -390,10 +417,16 @@ nav a:active {
 }
 
 .language-options.open {
+   visibility: visible;
    max-height: 100px;
 }
 
 .language-option-item {
+   display: block;
+   width: 100%;
+   border: none;
+   background: transparent;
+   font: inherit;
    padding: 0.8em 1em;
    cursor: pointer;
    color: var(--text-color);
@@ -428,6 +461,7 @@ nav a:active {
   100% { opacity: 1; transform: translateY(0);}
 }
 .instagram-media {
+  min-width: 0 !important;
   max-width: 100%;
   width: 100%;
 }
@@ -468,38 +502,6 @@ nav a:active {
 .member-card h3 {
   text-align: center;
   margin: 0.5em 0;
-}
-
-.member-tooltip {
-  position: absolute;
-  left: 105%;
-  top: 0;
-  min-width: 220px;
-  max-width: 300px;
-  background: #fffbe6;
-  border: 1px solid #ffe082;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-  z-index: 20;
-  padding: 1.2em 1.5em;
-  font-size: 1em;
-  color: #333;
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transition: opacity 0.18s, visibility 0.18s;
-}
-.member-card:hover .member-tooltip,
-.member-card:focus-within .member-tooltip {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-}
-@media (max-width: 640px) {
-  .member-tooltip {
-    left: 0;
-    top: 110%;
-  }
 }
 
 .member-card p {
@@ -601,7 +603,6 @@ nav a:active {
 
 @media (min-width: 576px) and (max-width: 767.98px) {
   .sidebar { width: 180px; left: -180px; }
-  .gallery-marquee { animation-duration: 6s; }
   nav {
     display: flex;
     justify-content: flex-start !important;
@@ -618,7 +619,6 @@ nav a:active {
 @media (min-width: 768px) and (max-width: 991.98px) {
   .sidebar { width: 200px; left: -200px; }
   .main-content { margin-left: 0; }
-  .gallery-marquee { animation-duration: 8s; }
   nav {
     display: flex;
     justify-content: flex-start !important;
@@ -650,14 +650,16 @@ nav a:active {
 
 [hidden] { display: none !important; }
 
-body.dark-mode #dynamic-post-title { color: var(--text-color); }
-.blog-section { padding: 2em; }
-.blog-section h2 {
-    font-family: 'Comic Neue', cursive;
+.blog-error { padding: 2em; text-align: center; }
+.retry-button {
+    margin-top: 1em;
+    padding: 0.6em 1.5em;
+    border-radius: 9999px;
+    background: var(--language-button-bg);
+    color: var(--language-button-color);
     font-weight: bold;
-    color: var(--text-color);
-    margin-bottom: 1.5em;
 }
+body.dark-mode #dynamic-post-title { color: var(--text-color); }
 
 .post-card {
     background: var(--member-card-bg);
@@ -701,7 +703,7 @@ body.dark-mode .post-card span.text-sm { color: #aaa; }
 }
 
 .post-card p { font-size: 1em; line-height: 1.6; margin-bottom: 1em; color: var(--text-color); }
-.post-card a { color: var(--header-bg); font-weight: bold; }
+.post-card a { color: #8a5a00; font-weight: bold; }
 body.dark-mode .post-card a { color: var(--dark-mode-toggle-bg); }
 .tag {
     background-color: var(--tag-bg);
@@ -789,75 +791,6 @@ body.dark-mode .sidebar-widget button {
 }
 
 body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg); }
-.sidebar-widget .flex.items-start img {
-    border-radius: 8px;
-    object-fit: cover;
-    width: 60px;
-    height: 60px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.message-box {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    padding: 2em;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    z-index: 10000;
-    max-width: 90%;
-    text-align: center;
-    border: 1px solid var(--sidebar-border);
-}
-
-.message-box-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 9999;
-}
-
-.message-box button {
-    background-color: var(--header-bg);
-    color: #333;
-    padding: 0.8em 1.5em;
-    border-radius: 8px;
-    font-weight: bold;
-    margin-top: 1em;
-    transition: background-color 0.3s;
-}
-
-body.dark-mode .message-box button {
-    background: #555;
-    color: #f0f0f0;
-}
-
-.message-box button:hover { opacity: 0.9; }
-#plan-output {
-    background: var(--submenu-bg);
-    border: 1px solid var(--submenu-item-border);
-    padding: 1em;
-    border-radius: 8px;
-    color: var(--text-color);
-    text-align: left;
-}
-
-#plan-output h4 {
-    color: var(--header-bg);
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    margin-bottom: 0.5em;
-}
-
-body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
-#plan-content ul { list-style-type: disc; padding-left: 1.5em; }
-#plan-content li { margin-bottom: 0.3em; }
 
 #stats {
     margin-top: 0.5em;
@@ -1093,10 +1026,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   margin-bottom: 3rem
 }
 
-.mb-1 {
-  margin-bottom: 0.25rem
-}
-
 .mb-2 {
   margin-bottom: 0.5rem
 }
@@ -1113,18 +1042,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   margin-bottom: 2rem
 }
 
-.mr-2 {
-  margin-right: 0.5rem
-}
-
-.mt-2 {
-  margin-top: 0.5rem
-}
-
-.mt-3 {
-  margin-top: 0.75rem
-}
-
 .mt-4 {
   margin-top: 1rem
 }
@@ -1135,10 +1052,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 
 .block {
   display: block
-}
-
-.inline-block {
-  display: inline-block
 }
 
 .flex {
@@ -1157,16 +1070,8 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   aspect-ratio: 1 / 1
 }
 
-.h-4 {
-  height: 1rem
-}
-
 .h-5 {
   height: 1.25rem
-}
-
-.w-4 {
-  width: 1rem
 }
 
 .w-5 {
@@ -1180,16 +1085,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 .-translate-y-1\/2 {
   --tw-translate-y: -50%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg)
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite
 }
 
 .grid-cols-1 {
@@ -1208,36 +1103,12 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   gap: 0.5rem
 }
 
-.space-y-3 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(0.75rem * var(--tw-space-y-reverse))
-}
-
 .rounded-full {
   border-radius: 9999px
 }
 
 .rounded-lg {
   border-radius: 0.5rem
-}
-
-.rounded-md {
-  border-radius: 0.375rem
-}
-
-.border {
-  border-width: 1px
-}
-
-.border-gray-300 {
-  --tw-border-opacity: 1;
-  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1))
-}
-
-.border-yellow-200 {
-  --tw-border-opacity: 1;
-  border-color: rgb(254 240 138 / var(--tw-border-opacity, 1))
 }
 
 .bg-gray-200 {
@@ -1250,42 +1121,18 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1))
 }
 
-.bg-yellow-100 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 249 195 / var(--tw-bg-opacity, 1))
-}
-
 .bg-yellow-200 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 240 138 / var(--tw-bg-opacity, 1))
-}
-
-.bg-yellow-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1))
-}
-
-.bg-yellow-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(234 179 8 / var(--tw-bg-opacity, 1))
 }
 
 .p-2 {
   padding: 0.5rem
 }
 
-.p-3 {
-  padding: 0.75rem
-}
-
 .px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem
-}
-
-.px-4 {
-  padding-left: 1rem;
-  padding-right: 1rem
 }
 
 .px-6 {
@@ -1296,16 +1143,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 .py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem
-}
-
-.py-1\.5 {
-  padding-top: 0.375rem;
-  padding-bottom: 0.375rem
-}
-
-.py-2 {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem
 }
 
 .py-3 {
@@ -1335,19 +1172,9 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   line-height: 2.5rem
 }
 
-.text-lg {
-  font-size: 1.125rem;
-  line-height: 1.75rem
-}
-
 .text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem
-}
-
-.text-xs {
-  font-size: 0.75rem;
-  line-height: 1rem
 }
 
 .font-bold {
@@ -1358,10 +1185,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   font-weight: 600
 }
 
-.leading-normal {
-  line-height: 1.5
-}
-
 .leading-relaxed {
   line-height: 1.625
 }
@@ -1369,11 +1192,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 .text-gray-500 {
   --tw-text-opacity: 1;
   color: rgb(107 114 128 / var(--tw-text-opacity, 1))
-}
-
-.text-gray-600 {
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1))
 }
 
 .text-gray-700 {
@@ -1394,25 +1212,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 .text-indigo-600 {
   --tw-text-opacity: 1;
   color: rgb(79 70 229 / var(--tw-text-opacity, 1))
-}
-
-.text-yellow-600 {
-  --tw-text-opacity: 1;
-  color: rgb(202 138 4 / var(--tw-text-opacity, 1))
-}
-
-.opacity-25 {
-  opacity: 0.25
-}
-
-.opacity-75 {
-  opacity: 0.75
-}
-
-.shadow {
-  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 
 .shadow-md {
@@ -1437,12 +1236,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)
 }
 
-.hover\:scale-105:hover {
-  --tw-scale-x: 1.05;
-  --tw-scale-y: 1.05;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
-}
-
 .hover\:bg-gray-300:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(209 213 219 / var(--tw-bg-opacity, 1))
@@ -1451,11 +1244,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 .hover\:bg-yellow-300:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(253 224 71 / var(--tw-bg-opacity, 1))
-}
-
-.hover\:bg-yellow-600:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(202 138 4 / var(--tw-bg-opacity, 1))
 }
 
 .hover\:text-indigo-600:hover {
@@ -1472,22 +1260,6 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
   --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
-}
-
-.focus\:outline-none:focus {
-  outline: 2px solid transparent;
-  outline-offset: 2px
-}
-
-.focus\:ring-2:focus {
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
-}
-
-.focus\:ring-yellow-500:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(234 179 8 / var(--tw-ring-opacity, 1))
 }
 
 @media (min-width: 768px) {
@@ -1507,6 +1279,16 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
     text-align: left
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .gallery-wrapper { overflow-x: auto; }
+  .gallery-marquee { animation: none; }
+}
     </style>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-J3C47KJL86"></script>
@@ -1518,75 +1300,85 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
     </script>
 </head>
 <body>
-    <div id="particles-js" hidden></div>
+    <script>
+        (() => {
+            const params = new URLSearchParams(location.search);
+            const isTravel = params.get('category') || params.get('view') === 'travel';
+            document.documentElement.dataset.view = isTravel ? 'travel' : 'home';
+
+            let stored = null;
+            try {
+                stored = localStorage.getItem('dark-mode');
+            } catch {}
+            const system = matchMedia('(prefers-color-scheme: dark)').matches;
+            document.body.classList.toggle('dark-mode', stored === null ? system : stored === 'true');
+        })();
+    </script>
+    <div id="particles-js" aria-hidden="true" hidden></div>
     <div class="sidebar-overlay"></div>
-    <div class="sidebar" id="sidebar">
+    <div class="sidebar" id="sidebar" role="navigation" aria-label="選單" data-i18n-label="menu_label" tabindex="-1">
         <div class="sidebar-header">
             <h3 data-i18n="sidebar_title">🐺 狼狼的世界</h3>
         </div>
         <div class="sidebar-menu">
             <div class="menu-section">
-                <button class="menu-title">
+                <button class="menu-title" aria-expanded="false">
                     <span data-i18n="menu_daily_life">狼的日常 | 生活</span>
-                    <span class="menu-arrow">▶</span>
+                    <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
             </div>
             <div class="menu-section" id="menu-travel">
-                <button class="menu-title">
+                <button class="menu-title" aria-expanded="false">
                     <span data-i18n="menu_travel">狼狼來了 | 旅遊</span>
-                    <span class="menu-arrow">▶</span>
+                    <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
                 <div class="submenu">
-                    <div class="submenu-item" onclick="showContent('travel-taiwan')"><span data-i18n="travel_taiwan">臺灣</span></div>
-                    <div class="submenu-item" onclick="showContent('travel-osaka')"><span data-i18n="travel_osaka">大阪</span></div>
-                    <div class="submenu-item" onclick="showContent('travel-tokyo')"><span data-i18n="travel_tokyo">東京</span></div>
-                    <div class="submenu-item" onclick="showContent('travel-germany')"><span data-i18n="travel_germany">德國</span></div>
-                    <div class="submenu-item" onclick="showContent('travel-austria')"><span data-i18n="travel_austria">奧地利</span></div>
-                    <div class="submenu-item" onclick="showContent('travel-czech')"><span data-i18n="travel_czech">捷克</span></div>
+                    <a class="submenu-item" href="?category=travel-taiwan" data-route data-i18n="travel_taiwan">臺灣</a>
+                    <a class="submenu-item" href="?category=travel-osaka" data-route data-i18n="travel_osaka">大阪</a>
+                    <a class="submenu-item" href="?category=travel-tokyo" data-route data-i18n="travel_tokyo">東京</a>
+                    <a class="submenu-item" href="?category=travel-germany" data-route data-i18n="travel_germany">德國</a>
+                    <a class="submenu-item" href="?category=travel-austria" data-route data-i18n="travel_austria">奧地利</a>
+                    <a class="submenu-item" href="?category=travel-czech" data-route data-i18n="travel_czech">捷克</a>
                 </div>
             </div>
             
             <div class="menu-section">
-                <button class="menu-title">
+                <button class="menu-title" aria-expanded="false">
                     <span data-i18n="menu_food">狼吞虎嚥 | 食記</span>
-                    <span class="menu-arrow">▶</span>
+                    <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
                 <div class="submenu">
-                    <div class="submenu-item" onclick="showContent('food-reviews')"><span data-i18n="food_reviews">食記</span></div>
+                    <a class="submenu-item" href="?category=food-reviews" data-route data-i18n="food_reviews">食記</a>
                 </div>
             </div>
 
             <div class="menu-section">
-                <button class="menu-title">
-                    <span><a href="portfolio/portfolio.html" data-i18n="menu_tool">工程師狼 | 工具</a></span>
-                </button>
-                <div class="submenu">
-                </div>
+                <a class="menu-title" href="portfolio/portfolio.html" data-i18n="menu_tool">工程師狼 | 工具</a>
             </div>
         </div>
         
         <div class="language-selection-container">
-            <button class="language-button" id="languageButton" onclick="toggleLanguageOptions()">
-                <span id="languageButtonText">LANGUAGE</span>
-                <span class="menu-arrow">▶</span>
+            <button class="language-button" id="languageButton" aria-expanded="false" aria-controls="languageOptions">
+                <span id="languageButtonText" data-i18n="language_button">語言設定</span>
+                <span class="menu-arrow" aria-hidden="true">▶</span>
             </button>
             <div class="language-options" id="languageOptions">
-                <div class="language-option-item" onclick="selectLanguage('zh-Hant'); closeSidebar()"><span data-i18n="lang_zh">繁體中文</span></div>
-                <div class="language-option-item" onclick="selectLanguage('en'); closeSidebar()"><span data-i18n="lang_en">English</span></div>
+                <button class="language-option-item" data-lang="zh-Hant" lang="zh-Hant">繁體中文</button>
+                <button class="language-option-item" data-lang="en" lang="en">English</button>
             </div>
         </div>
 
-        <button class="toggle-button-sidebar" onclick="toggleDarkMode()" data-i18n="toggle_dark_mode">切換夜間模式</button>
+        <button class="toggle-button-sidebar" id="darkModeButton" data-i18n="toggle_dark_mode">切換夜間模式</button>
     </div>
 
-    <button id="hamburgerButton" class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <button id="hamburgerButton" class="menu-toggle" aria-label="開啟選單" data-i18n-label="open_menu">☰</button>
     
     <div class="main-content">
         <header>
-            <h1 id="animated-title" data-i18n="header_title" class="animate__animated">偶素一豬狼 嘎</h1>
+            <h1 id="animated-title" data-i18n="header_title" class="rubber-band">偶素一豬狼 嘎</h1>
         </header>
 
-        <div id="view-home">
+        <main id="view-home">
             <nav>
                 <a href="#members" data-i18n="nav_members">嘎豬窩成員介紹</a>
                 <a href="#gallery" data-i18n="nav_gallery">相簿</a>
@@ -1597,8 +1389,8 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
             <section id="members">
                 <h2 data-i18n="members_title">嘎豬窩成員介紹</h2>
                 <div class="member-grid">
-                    <div class="member-card">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczM8nEqbgIRk_H7t-yU7CmrokMDe2jmRJ15f2gaZknyGH8f-KEc_AbhYnL2UMJTsQ97emEZBuSysv7FPUHnqfDgh5PDrRTHoDH9WOxN0xxxqG93AKyqHhZxxewmkeOj0KCWDtd1J0TnOH6ixkC9uSfHA=w255-h255-s-no-gm?authuser=0" alt="阿狼本狼" style="width: 100%; border-radius: 10px;">
+                    <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczM8nEqbgIRk_H7t-yU7CmrokMDe2jmRJ15f2gaZknyGH8f-KEc_AbhYnL2UMJTsQ97emEZBuSysv7FPUHnqfDgh5PDrRTHoDH9WOxN0xxxqG93AKyqHhZxxewmkeOj0KCWDtd1J0TnOH6ixkC9uSfHA=w255-h255-s-no-gm?authuser=0" alt="阿狼本狼" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_wolf_name">阿狼</h3>
                         <p data-i18n="member_wolf_real_name_Ｔ">本名</p>
                         <p data-i18n="member_wolf_real_name">解昆蟲</p>
@@ -1606,8 +1398,8 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                         <p data-i18n="member_wolf_nickname">猴子、歐練</p>
                         <p data-i18n="member_wolf_desc">來自地獄的狼，愛開地獄梗玩笑，熱愛吃美食及旅遊，是嘎豬窩的大當家？易怒體質且自己覺得自己很可愛，語助詞是「嘎！」</p>
                     </div>
-                    <div class="member-card">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczP7t7tSWyXoFcHMuXfekIjjdT-AUsePJCjUPegSS_6KknrHi7YNRMCXSXZ34odMFxX0TGqLAlPntT9iPcYGI7w6ioLQE2FMAOcXzHijDNeWm_nvfp3vSa45r7F8fPUuoE6SIGS6D_UYCsgQU9TZgiRC=w255-h255-s-no-gm?authuser=0" alt="小豬" style="width: 100%; border-radius: 10px;">
+                    <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczP7t7tSWyXoFcHMuXfekIjjdT-AUsePJCjUPegSS_6KknrHi7YNRMCXSXZ34odMFxX0TGqLAlPntT9iPcYGI7w6ioLQE2FMAOcXzHijDNeWm_nvfp3vSa45r7F8fPUuoE6SIGS6D_UYCsgQU9TZgiRC=w255-h255-s-no-gm?authuser=0" alt="小豬" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_pig_name">豬排</h3>
                         <p data-i18n="member_pig_real_name_Ｔ">本名</p>
                         <p data-i18n="member_pig_real_name">解豬排</p>
@@ -1615,8 +1407,8 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                         <p data-i18n="member_pig_nickname">好像沒有綽號</p>
                         <p data-i18n="member_pig_desc">阿狼的妹妹，不會講話，但是可以用念力跟阿狼溝通，是一隻善良的豬豬。</p>
                     </div>
-                    <div class="member-card">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPPcCE8xpVd2KTR3ES6vLm9sZAD2CsfWeBg-qXNcjd5UxtwEHqBUZH8YsrBL9lkoC_RyX7XgK2b_K9laOQ7GBRMHYg1WzQDsob6GR-8P4Yv2MNGAbDm_16Gj-ZShWGC5n_FS7PyT4Ho1wmK5FLR69Qt=w255-h255-s-no-gm?authuser=0" alt="英國短毛貓" style="width: 100%; border-radius: 10px;">
+                    <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPPcCE8xpVd2KTR3ES6vLm9sZAD2CsfWeBg-qXNcjd5UxtwEHqBUZH8YsrBL9lkoC_RyX7XgK2b_K9laOQ7GBRMHYg1WzQDsob6GR-8P4Yv2MNGAbDm_16Gj-ZShWGC5n_FS7PyT4Ho1wmK5FLR69Qt=w255-h255-s-no-gm?authuser=0" alt="英國短毛貓" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_bo_name">藍波</h3>
                         <p data-i18n="member_bo_real_name_Ｔ">本名</p>
                         <p data-i18n="member_bo_real_name">王藍波</p>
@@ -1624,12 +1416,12 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                         <p data-i18n="member_bo_nickname">昂藍波、灰塵、大老鼠、阿波、波波、波公公</p>
                         <p data-i18n="member_bo_desc">很愛瞪人而且沒蛋蛋的英短公公？很有個性，是阿狼的好朋友（兼坐騎？），有越來越胖的趨勢！</p>
                     </div>
-                    <div class="member-card">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMcb3ojNB_hQVIMtSnrdqKFIsy3HYqtJJ3jg8HfJ50TTkuPBC6mRdOLsld7gcZon7FOMSDHTxDbPbEYnUN3SyZ0CcEcliPCyWcG7iJ26k9UbBHGOcVMMykm-N_j_eTuRdYpFm7ALN_vGrAlUq0wBZFZ=w255-h255-s-no-gm?authuser=0" alt="白毛雞" style="width: 100%; border-radius: 10px;">
+                    <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMcb3ojNB_hQVIMtSnrdqKFIsy3HYqtJJ3jg8HfJ50TTkuPBC6mRdOLsld7gcZon7FOMSDHTxDbPbEYnUN3SyZ0CcEcliPCyWcG7iJ26k9UbBHGOcVMMykm-N_j_eTuRdYpFm7ALN_vGrAlUq0wBZFZ=w255-h255-s-no-gm?authuser=0" alt="白毛雞" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_chicken_name">雞白</h3>
-                        <p style="font-size:20px; color:red;" data-i18n="member_chicken_real_name_Ｔ">本名</p>
+                        <p data-i18n="member_chicken_real_name_Ｔ">本名</p>
                         <p data-i18n="member_chicken_real_name">雞白</p>
-                        <p style="font-size:20px; color:red;" data-i18n="member_chicken_nickname_Ｔ">綽號</p>
+                        <p data-i18n="member_chicken_nickname_Ｔ">綽號</p>
                         <p data-i18n="member_chicken_nickname">無</p>
                         <p data-i18n="member_chicken_desc">原本住在阿狼老媽的學姊家，後來可能欣賞阿狼的英姿？？？才住進嘎豬窩的。肚子有一組木魚，阿狼覺得他是吃素的</p>
                     </div>
@@ -1655,23 +1447,23 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 
             <section id="instagram" class="instagram-section">
                 <h2 data-i18n="instagram_title">📸 Instagram</h2>
-                <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14" style=" background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);"><div style="padding:16px;"> <a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank"> <div style=" display: flex; flex-direction: row; align-items: center;"> <div style="background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 40px; margin-right: 14px; width: 40px;"></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 100px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 60px;"></div></div></div><div style="padding: 19% 0;"></div> <div style="display:block; height:50px; margin:0 auto 12px; width:50px;"><svg width="50px" height="50px" viewBox="0 0 60 60" version="1.1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"></path></g></g></g></svg></div><div style="padding-top: 8px;"> <div style=" color:#3897f0; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:550; line-height:18px;">在 Instagram 查看這則貼文</div></div><div style="padding: 12.5% 0;"></div> <div style="display: flex; flex-direction: row; margin-bottom: 14px; align-items: center;"><div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(0px) translateY(7px);"></div> <div style="background-color: #F4F4F4; height: 12.5px; transform: rotate(-45deg) translateX(3px) translateY(1px); width: 12.5px; flex-grow: 0; margin-right: 14px; margin-left: 2px;"></div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(9px) translateY(-18px);"></div></div><div style="margin-left: 8px;"> <div style=" background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 20px; width: 20px;"></div> <div style=" width: 0; height: 0; border-top: 2px solid transparent; border-left: 6px solid #f4f4f4; border-bottom: 2px solid transparent; transform: translateX(16px) translateY(-4px) rotate(30deg)"></div></div><div style="margin-left: auto;"> <div style=" width: 0px; border-top: 8px solid #F4F4F4; border-right: 8px solid transparent; transform: translateY(16px);"></div> <div style=" background-color: #F4F4F4; flex-grow: 0; height: 12px; width: 16px; transform: translateY(-4px);"></div> <div style=" width: 0; height: 0; border-top: 8px solid #F4F4F4; border-left: 8px solid transparent; transform: translateY(-4px) translateX(8px);"></div></div></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center; margin-bottom: 24px;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 224px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 144px;"></div></div></a><p style=" color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; line-height:17px; margin-bottom:0; margin-top:8px; overflow:hidden; padding:8px 0 7px; text-align:center; text-overflow:ellipsis; white-space:nowrap;"><a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:normal; line-height:17px; text-decoration:none;" target="_blank">TheCrabCrabWolf（@the_crab_wolf）分享的貼文</a></p></div></blockquote>
+                <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14" style=" background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);"><div style="padding:16px;"> <a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank" rel="noopener"> <div style=" display: flex; flex-direction: row; align-items: center;"> <div style="background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 40px; margin-right: 14px; width: 40px;"></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 100px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 60px;"></div></div></div><div style="padding: 19% 0;"></div> <div style="display:block; height:50px; margin:0 auto 12px; width:50px;"><svg width="50px" height="50px" viewBox="0 0 60 60" version="1.1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"></path></g></g></g></svg></div><div style="padding-top: 8px;"> <div style=" color:#0b6bcb; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:550; line-height:18px;">在 Instagram 查看這則貼文</div></div><div style="padding: 12.5% 0;"></div> <div style="display: flex; flex-direction: row; margin-bottom: 14px; align-items: center;"><div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(0px) translateY(7px);"></div> <div style="background-color: #F4F4F4; height: 12.5px; transform: rotate(-45deg) translateX(3px) translateY(1px); width: 12.5px; flex-grow: 0; margin-right: 14px; margin-left: 2px;"></div> <div style="background-color: #F4F4F4; border-radius: 50%; height: 12.5px; width: 12.5px; transform: translateX(9px) translateY(-18px);"></div></div><div style="margin-left: 8px;"> <div style=" background-color: #F4F4F4; border-radius: 50%; flex-grow: 0; height: 20px; width: 20px;"></div> <div style=" width: 0; height: 0; border-top: 2px solid transparent; border-left: 6px solid #f4f4f4; border-bottom: 2px solid transparent; transform: translateX(16px) translateY(-4px) rotate(30deg)"></div></div><div style="margin-left: auto;"> <div style=" width: 0px; border-top: 8px solid #F4F4F4; border-right: 8px solid transparent; transform: translateY(16px);"></div> <div style=" background-color: #F4F4F4; flex-grow: 0; height: 12px; width: 16px; transform: translateY(-4px);"></div> <div style=" width: 0; height: 0; border-top: 8px solid #F4F4F4; border-left: 8px solid transparent; transform: translateY(-4px) translateX(8px);"></div></div></div> <div style="display: flex; flex-direction: column; flex-grow: 1; justify-content: center; margin-bottom: 24px;"> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; margin-bottom: 6px; width: 224px;"></div> <div style=" background-color: #F4F4F4; border-radius: 4px; flex-grow: 0; height: 14px; width: 144px;"></div></div></a><p style=" color:#6b6b70; font-family:Arial,sans-serif; font-size:14px; line-height:17px; margin-bottom:0; margin-top:8px; overflow:hidden; padding:8px 0 7px; text-align:center; text-overflow:ellipsis; white-space:nowrap;"><a href="https://www.instagram.com/p/DM2wCZ7T5CS/?utm_source=ig_embed&amp;utm_campaign=loading" style=" color:#6b6b70; font-family:Arial,sans-serif; font-size:14px; font-style:normal; font-weight:normal; line-height:17px; text-decoration:none;" target="_blank" rel="noopener">TheCrabCrabWolf（@the_crab_wolf）分享的貼文</a></p></div></blockquote>
             </section>
 
             <section id="contact">
                 <h2 data-i18n="contact_us_title">聯絡偶</h2>
                 <p>
-                    <a href="https://github.com/mygodcatisfat" target="_blank">
+                    <a href="https://github.com/mygodcatisfat" target="_blank" rel="noopener">
                         <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" loading="lazy" width="30" style="vertical-align: middle; margin-right: 8px;">
                     </a>
-                    <a href="https://www.instagram.com/the_crab_wolf?igsh=Z29mYTlhcjFxdmp1&utm_source=qr" target="_blank">
+                    <a href="https://www.instagram.com/the_crab_wolf?igsh=Z29mYTlhcjFxdmp1&utm_source=qr" target="_blank" rel="noopener">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram" loading="lazy" width="30" style="vertical-align: middle;">
                     </a>
                 </p>
             </section>
-        </div>
+        </main>
 
-        <div id="view-travel" hidden>
+        <main id="view-travel" hidden>
             <nav>
                 <a href="./" data-route data-i18n="back_to_home">回到首頁</a>
                 <a href="?view=travel" data-route data-i18n="blog_home">網誌首頁</a>
@@ -1680,9 +1472,21 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
 
             <section id="latest-posts-section" class="container mx-auto my-12 px-6 grid grid-cols-1 md:grid-cols-3 gap-12">
                 <div class="md:col-span-2">
-                    <h2 class="text-4xl font-bold mb-8 text-center md:text-left text-gray-800" id="dynamic-post-title" data-i18n="search_result_title_without_keyword">最新網誌文章</h2>
+                    <h2 class="text-4xl font-bold mb-8 text-center md:text-left text-gray-800" id="dynamic-post-title" data-i18n="latest_posts">最新文章</h2>
 
-                    <div id="blog-posts-container"></div>
+                    <div id="blog-posts-container" aria-live="polite" aria-busy="true"></div>
+                    <template id="post-template">
+                        <article class="post-card">
+                            <img class="w-full aspect-square rounded-lg mb-6 shadow-md bg-white hover:shadow-lg transition duration-300" alt="" loading="lazy" decoding="async">
+                            <div class="post-content">
+                                <span class="post-date text-sm text-gray-500 mb-2 block"></span>
+                                <h3 class="text-3xl font-semibold text-gray-900 mb-4"></h3>
+                                <p class="text-gray-700 leading-relaxed mb-4"></p>
+                                <a class="text-indigo-600 hover:text-indigo-800 font-bold transition duration-300" target="_blank" rel="noopener"></a>
+                                <div class="post-tags mt-4 flex flex-wrap gap-2"></div>
+                            </div>
+                        </article>
+                    </template>
 
                     <div class="text-center mt-8">
                         <button id="load-more-posts" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-full shadow-md transition duration-300 ease-in-out" data-i18n="load_more_posts">
@@ -1694,8 +1498,8 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                     <div class="sidebar-widget">
                         <h3 data-i18n="search_blog_title">搜尋網誌</h3>
                         <div class="relative">
-                            <input type="text" id="search-input" data-i18n="type_keywords" placeholder="輸入關鍵字..." class="w-full pr-10">
-                            <button id="search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-indigo-600">
+                            <input type="text" id="search-input" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字..." class="w-full pr-10">
+                            <button id="search-btn" aria-label="搜尋" data-i18n-label="search_button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-indigo-600">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
                         </div>
@@ -1706,10 +1510,11 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
                     </div>
                 </aside>
             </section>
-        </div>
+        </main>
 
         <footer>
             <span data-i18n="footer_copyright">© 2025 嘎豬窩. 保留所有權利。</span>
+            <p class="privacy-note" data-i18n="privacy_note">本站使用 Google Analytics 統計流量，並嵌入 Instagram 內容，這些服務可能會使用 Cookie。</p>
             <div id="stats">
                 <span data-i18n="view_count_prefix">👀 目前瀏覽次數：</span>
                 <span id="view-count">讀取中...</span>
@@ -1717,22 +1522,53 @@ body.dark-mode #plan-output h4 { color: var(--dark-mode-toggle-bg); }
         </footer>
     </div>
 
-    <div id="memberOverlay">
+    <div id="memberOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayName" tabindex="-1">
         <div id="overlayContent">
-            <img id="overlayImg" src="" alt="member image">
+            <img id="overlayImg" alt="">
             <div id="overlayText"></div>
         </div>
     </div>
 
-    <button id="back-to-top" title="回到最上方" data-i18n="back_to_top_button">▲</button>
+    <button id="back-to-top" aria-label="回到最上方" data-i18n-label="back_to_top">▲</button>
 
     <script>
 const TRANSLATION_URLS = [
     'translations.json',
     'https://raw.githubusercontent.com/mygodcatisfat/mygodcatisfat.github.io/refs/heads/main/translations.json'
 ];
+const FALLBACK_TEXT = {
+    search_result_title_without_keyword: '總共搜尋到{n}篇熱門文章',
+    search_result_title_with_keyword: '總共搜尋到{n}篇{keyword}相關熱門文章',
+    read_more: '閱讀更多',
+    blog_load_error: '文章載入失敗，請檢查網路連線後再試一次。',
+    retry: '重新載入',
+    view_count_error: '無法載入'
+};
 let translations = {};
 let currentLanguage = 'zh-Hant';
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function translate(key, values = {}) {
+    const text = translations[currentLanguage]?.[key] || FALLBACK_TEXT[key] || '';
+    return text.replace(/\{(\w+)\}/g, (match, name) => name in values ? values[name] : match);
+}
+
+function readStorage(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function writeStorage(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        return;
+    }
+}
 
 async function loadTranslations() {
     for (const url of TRANSLATION_URLS) {
@@ -1747,12 +1583,11 @@ async function loadTranslations() {
     }
 }
 
-function applyTranslations(lang) {
-    const langData = translations[lang];
-    if (!langData) return;
+function applyTranslations() {
+    const values = { year: new Date().getFullYear() };
 
     document.querySelectorAll('[data-i18n]').forEach(element => {
-        const text = langData[element.getAttribute('data-i18n')];
+        const text = translate(element.dataset.i18n, values);
         if (!text) return;
         if (element.matches('input, textarea')) {
             element.placeholder = text;
@@ -1761,537 +1596,421 @@ function applyTranslations(lang) {
         }
     });
 
-    const btn = document.getElementById('languageButtonText');
-    if (btn) btn.innerText = lang === 'zh-Hant' ? '語言設定' : 'LANGUAGE';
+    document.querySelectorAll('[data-i18n-label]').forEach(element => {
+        const text = translate(element.dataset.i18nLabel);
+        if (text) element.setAttribute('aria-label', text);
+    });
 }
 
 function selectLanguage(lang) {
-    if (!translations[lang]) return;
+    if (!Object.hasOwn(translations, lang)) return;
     currentLanguage = lang;
-    localStorage.setItem('selectedLanguage', lang);
-    applyTranslations(lang);
-    window.dispatchEvent(new Event('languageChanged'));
+    document.documentElement.lang = lang;
+    writeStorage('selectedLanguage', lang);
+    applyTranslations();
+    refreshBlog();
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-    await loadTranslations();
-    const storedLang = localStorage.getItem('selectedLanguage') || 'zh-Hant';
-    selectLanguage(storedLang);
+const translationsReady = loadTranslations().then(() => {
+    selectLanguage(readStorage('selectedLanguage') || 'zh-Hant');
 });
 
-(function () {
-    const DARK_MODE_KEY = 'dark-mode';
+const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function setDarkMode(on) {
-        document.body.classList.toggle('dark-mode', on);
-        localStorage.setItem(DARK_MODE_KEY, on);
+function toggleDarkMode() {
+    const enabled = document.body.classList.toggle('dark-mode');
+    writeStorage('dark-mode', enabled);
+}
+
+systemDarkMode.addEventListener('change', e => {
+    if (readStorage('dark-mode') === null) {
+        document.body.classList.toggle('dark-mode', e.matches);
     }
+});
 
-    function getDarkModePreference() {
-        const stored = localStorage.getItem(DARK_MODE_KEY);
-        if (stored !== null) {
-            return stored === 'true';
-        }
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.querySelector('.sidebar-overlay');
+const hamburgerButton = document.getElementById('hamburgerButton');
+const languageOptions = document.getElementById('languageOptions');
+const languageButton = document.getElementById('languageButton');
 
-    window.toggleDarkMode = function () {
-        const enabled = !document.body.classList.contains('dark-mode');
-        setDarkMode(enabled);
-    };
-
-    window.addEventListener('DOMContentLoaded', function () {
-        setDarkMode(getDarkModePreference());
-    });
-})();
-
-function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
-    const hamburgerButton = document.getElementById('hamburgerButton') || document.querySelector(".menu-toggle");
-    if (!sidebar || !overlay || !hamburgerButton) return;
-
-    const isOpen = sidebar.classList.toggle('open');
-    overlay.classList.toggle('active');
-
-    hamburgerButton.style.display = isOpen ? 'none' : '';
+function openSidebar() {
+    sidebar.classList.add('open');
+    sidebarOverlay.classList.add('active');
+    hamburgerButton.style.display = 'none';
+    sidebar.focus({ preventScroll: true });
 }
 
 function closeSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
-    const hamburgerButton = document.getElementById('hamburgerButton') || document.querySelector(".menu-toggle");
-    const langOptions = document.getElementById('languageOptions');
-    const langButton = document.getElementById('languageButton');
-
-    if (sidebar) sidebar.classList.remove('open');
-    if (overlay) overlay.classList.remove('active');
-    if (langOptions) langOptions.classList.remove('open');
-    if (langButton) {
-        const arrow = langButton.querySelector('.menu-arrow');
-        if (arrow) arrow.style.transform = 'rotate(0deg)';
-    }
-    if (hamburgerButton) hamburgerButton.style.display = '';
+    if (!sidebar.classList.contains('open')) return;
+    const hadFocus = sidebar.contains(document.activeElement);
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('active');
+    hamburgerButton.style.display = '';
+    setLanguageMenu(false);
+    if (hadFocus) setTimeout(() => hamburgerButton.focus({ preventScroll: true }));
 }
 
-const overlayElem = document.querySelector('.sidebar-overlay');
-if (overlayElem) {
-    overlayElem.addEventListener('click', closeSidebar);
+function setLanguageMenu(open) {
+    languageOptions.classList.toggle('open', open);
+    languageButton.setAttribute('aria-expanded', open);
 }
 
-const sidebarMenu = document.querySelector('.sidebar-menu');
-if (sidebarMenu) {
-    sidebarMenu.addEventListener('click', function(e) {
-        const menuTitle = e.target.closest('.menu-title');
-        if (menuTitle) {
-            const section = menuTitle.parentElement;
-            section.classList.toggle('expanded');
-            document.querySelectorAll('.menu-section.expanded').forEach(sec => {
-                if (sec !== section) sec.classList.remove('expanded');
-            });
-            const langOptions = document.getElementById('languageOptions');
-            const langButton = document.getElementById('languageButton');
-            if (langOptions) langOptions.classList.remove('open');
-            if (langButton) {
-                const arrow = langButton.querySelector('.menu-arrow');
-                if (arrow) arrow.style.transform = 'rotate(0deg)';
-            }
-        }
+function expandSection(section) {
+    document.querySelectorAll('.menu-section').forEach(item => {
+        const expanded = item === section;
+        item.classList.toggle('expanded', expanded);
+        item.querySelector('button.menu-title')?.setAttribute('aria-expanded', expanded);
     });
 }
 
-function showContent(contentType) {
+hamburgerButton.addEventListener('click', openSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
+document.getElementById('darkModeButton').addEventListener('click', toggleDarkMode);
+
+document.querySelectorAll('button.menu-title').forEach(button => {
+    button.addEventListener('click', () => {
+        const section = button.parentElement;
+        expandSection(section.classList.contains('expanded') ? null : section);
+        setLanguageMenu(false);
+    });
+});
+
+languageButton.addEventListener('click', () => {
+    setLanguageMenu(!languageOptions.classList.contains('open'));
+    expandSection(null);
+});
+
+languageOptions.addEventListener('click', e => {
+    const option = e.target.closest('[data-lang]');
+    if (!option) return;
+    selectLanguage(option.dataset.lang);
     closeSidebar();
-    if (categoryToKeyword[contentType]) {
-        navigate(`?category=${contentType}`);
-    } else {
-        const contentMap = (typeof translations !== 'undefined' && translations[currentLanguage]) ? {
-            'daily-morning': translations[currentLanguage]['daily_morning'],
-            'daily-meal': translations[currentLanguage]['daily_meal'],
-            'daily-nap': translations[currentLanguage]['daily_nap'],
-            'daily-play': translations[currentLanguage]['daily_play'],
-            'daily-evening': translations[currentLanguage]['daily_evening'],
-            'food-favorites': translations[currentLanguage]['food_favorites'],
-            'food-recipes': translations[currentLanguage]['food_recipes'],
-            'food-hunting': translations[currentLanguage]['food_hunting'],
-            'food-tips': translations[currentLanguage]['food_tips']
-        } : {};
-        alert((contentMap[contentType] || '內容載入中...') + ' (實際功能尚未實作)');
+});
+
+function animateScroll(targetY, duration) {
+    if (prefersReducedMotion.matches) {
+        window.scrollTo(0, targetY);
+        return;
     }
+    const startY = window.scrollY;
+    const startTime = performance.now();
+    const step = currentTime => {
+        const progress = Math.min(Math.max(currentTime - startTime, 0) / duration, 1);
+        window.scrollTo(0, startY + (targetY - startY) * progress * (2 - progress));
+        if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const marquee = document.querySelector('.gallery-marquee');
-    if (marquee && marquee.innerHTML.trim() !== '') {
-        marquee.innerHTML += marquee.innerHTML;
-    }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const SCROLL_DURATION = 1000;
-    const easeOutQuad = t => t * (2 - t);
-
-    document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', e => {
-            e.preventDefault();
-            const targetId = anchor.getAttribute('href').slice(1);
-            const targetElement = document.getElementById(targetId);
-            if (!targetElement) return;
-
-            const startY = window.pageYOffset;
-            const endY = targetElement.getBoundingClientRect().top + startY;
-            const distance = endY - startY;
-            let startTime = null;
-
-            const animateScroll = currentTime => {
-                if (!startTime) startTime = currentTime;
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / SCROLL_DURATION, 1);
-                window.scrollTo(0, startY + distance * easeOutQuad(progress));
-                if (elapsed < SCROLL_DURATION) {
-                    requestAnimationFrame(animateScroll);
-                }
-            };
-
-            requestAnimationFrame(animateScroll);
-        });
+document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+        const target = document.getElementById(anchor.hash.slice(1));
+        if (!target) return;
+        e.preventDefault();
+        animateScroll(target.getBoundingClientRect().top + window.scrollY, 1000);
     });
 });
 
-const backToTopBtn = document.getElementById('back-to-top');
+document.getElementById('back-to-top').addEventListener('click', () => animateScroll(0, 800));
 
-const duration = 800;
-
-const easeOutQuad = t => t * (2 - t);
-
-backToTopBtn.addEventListener('click', () => {
-  const startY = window.pageYOffset;
-  const startTime = performance.now();
-
-  function animate(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-
-    window.scrollTo(0, startY * (1 - easeOutQuad(progress)));
-
-    if (progress < 1) requestAnimationFrame(animate);
-  }
-
-  requestAnimationFrame(animate);
-});
-
-document.addEventListener('click', function(e) {
-    const sidebar = document.getElementById('sidebar');
-    const menuToggle = document.querySelector('.menu-toggle');
-    const languageOptions = document.getElementById('languageOptions');
-    const languageButton = document.getElementById('languageButton');
-    if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
-        if (sidebar.classList.contains('open')) closeSidebar();
-    }
-    if (!languageOptions.contains(e.target) && !languageButton.contains(e.target) && !languageButton.contains(e.target.parentNode)) {
-        if (languageOptions.classList.contains('open')) {
-            languageOptions.classList.remove('open');
-            languageButton.querySelector('.menu-arrow').style.transform = 'rotate(0deg)';
-        }
-    }
-});
-
-function toggleLanguageOptions() {
-    const options = document.getElementById('languageOptions');
-    const buttonArrow = document.getElementById('languageButton').querySelector('.menu-arrow');
-    options.classList.toggle('open');
-    if (options.classList.contains('open')) {
-        buttonArrow.style.transform = 'rotate(-90deg)';
-    } else {
-        buttonArrow.style.transform = 'rotate(0deg)';
-    }
-    document.querySelectorAll('.menu-section.expanded').forEach(s => s.classList.remove('expanded'));
+function whenNear(element, callback) {
+    const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        callback();
+    }, { rootMargin: '200px' });
+    observer.observe(element);
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-    const title = document.getElementById("animated-title");
-    const baseClass = "animate__animated";
-    const animationClass = "animate__rubberBand";
-    if (title) {
-        function triggerAnimation() {
-            title.classList.remove(baseClass, animationClass);
-            void title.offsetWidth;
-            title.classList.add(baseClass, animationClass);
-        }
-
-        triggerAnimation();
-
-        title.addEventListener("click", triggerAnimation);
-
-        title.addEventListener("animationend", function() {
-            title.classList.remove(baseClass, animationClass);
-        });
-    }
-
-    function typeWriter(text, el, speed=36) {
-        el.textContent = "";
-        let i = 0;
-        function type() {
-            if (i < text.length) {
-                el.textContent += text.charAt(i);
-                i++;
-                setTimeout(type, speed);
-            }
-        }
-        type();
-    }
-
-    document.querySelectorAll('.member-card').forEach(card => {
-        card.addEventListener('click', function(e) {
-            const img = card.querySelector('img').src;
-            const name = card.querySelector('h3').textContent;
-            let desc = "";
-            card.querySelectorAll('p').forEach(p => desc += p.textContent + '\n');
-            const overlay = document.getElementById('memberOverlay');
-            document.getElementById('overlayImg').src = img;
-            const overlayText = document.getElementById('overlayText');
-            const nameEl = document.createElement('h2');
-            nameEl.textContent = name;
-            const descEl = document.createElement('div');
-            overlayText.replaceChildren(nameEl, descEl);
-            typeWriter(desc, descEl, 36);
-            overlay.style.display = 'flex';
-        });
-    });
-
-    document.getElementById('memberOverlay')?.addEventListener('click', function() {
-        this.style.display = 'none';
-    });
+const marquee = document.querySelector('.gallery-marquee');
+marquee.append(...[...marquee.children].map(image => {
+    const copy = new Image();
+    copy.loading = 'lazy';
+    copy.alt = '';
+    copy.setAttribute('aria-hidden', 'true');
+    copy.src = image.src;
+    return copy;
+}));
+whenNear(marquee.parentElement, () => {
+    [...marquee.children].forEach(image => { image.loading = 'eager'; });
 });
 
-window.appState = {
-  allPosts: [],
-  filtered: [],
-  currentIndex: 0,
-  pageSize: 5,
-  mode: "all",
-  keyword: "",
-  tag: "",
-  category: ""
+const title = document.getElementById('animated-title');
+title.addEventListener('click', () => {
+    title.classList.remove('rubber-band');
+    void title.offsetWidth;
+    title.classList.add('rubber-band');
+});
+title.addEventListener('animationend', () => title.classList.remove('rubber-band'));
+
+const memberOverlay = document.getElementById('memberOverlay');
+const overlayImg = document.getElementById('overlayImg');
+const overlayText = document.getElementById('overlayText');
+let activeCard = null;
+
+function typeWriter(text, element, speed) {
+    if (prefersReducedMotion.matches) {
+        element.textContent = text;
+        return;
+    }
+    const characters = [...text];
+    const type = () => {
+        if (!characters.length || !element.isConnected) return;
+        element.textContent += characters.shift();
+        setTimeout(type, speed);
+    };
+    type();
+}
+
+function openMember(card) {
+    const image = card.querySelector('img');
+    const name = document.createElement('h2');
+    const description = document.createElement('div');
+    name.id = 'overlayName';
+    name.textContent = card.querySelector('h3').textContent;
+    overlayImg.src = image.src;
+    overlayImg.alt = image.alt;
+    overlayText.replaceChildren(name, description);
+    activeCard = card;
+    memberOverlay.style.display = 'flex';
+    memberOverlay.focus({ preventScroll: true });
+    typeWriter([...card.querySelectorAll('p')].map(p => p.textContent).join('\n'), description, 36);
+}
+
+function closeMember() {
+    if (!activeCard) return;
+    memberOverlay.style.display = 'none';
+    overlayText.replaceChildren();
+    activeCard.focus({ preventScroll: true });
+    activeCard = null;
+}
+
+document.querySelectorAll('.member-card').forEach(card => {
+    card.addEventListener('click', () => openMember(card));
+    card.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        openMember(card);
+    });
+});
+memberOverlay.addEventListener('click', closeMember);
+
+document.addEventListener('keydown', e => {
+    if (activeCard) {
+        if (e.key === 'Escape') closeMember();
+        if (e.key === 'Tab') e.preventDefault();
+        return;
+    }
+    if (e.key === 'Escape') closeSidebar();
+});
+
+const PAGE_SIZE = 5;
+const POST_IMAGE_SIZE = 640;
+const blog = {
+    posts: [],
+    filtered: [],
+    shown: 0,
+    keyword: '',
+    tag: '',
+    category: ''
 };
 
 const categoryToKeyword = {
-  "travel-tokyo": "東京",
-  "travel-taiwan": "臺灣",
-  "travel-osaka": "大阪",
-  "travel-germany": "德國",
-  "travel-austria": "奧地利",
-  "travel-czech": "捷克",
-  "food-reviews": "食記"
+    'travel-tokyo': '東京',
+    'travel-taiwan': '臺灣',
+    'travel-osaka': '大阪',
+    'travel-germany': '德國',
+    'travel-austria': '奧地利',
+    'travel-czech': '捷克',
+    'food-reviews': '食記'
 };
 
-function categoryToLocalizedKeyword(category) {
-  if (!category) return "";
-  let key = category.replace(/-/g, "_");
-  let langData = translations[currentLanguage] || translations["zh-Hant"];
-  return langData[key] || categoryToKeyword[category] || "";
+const postsContainer = document.getElementById('blog-posts-container');
+const postTemplate = document.getElementById('post-template');
+const loadMoreButton = document.getElementById('load-more-posts');
+const searchInput = document.getElementById('search-input');
+
+function categoryName(category) {
+    return translate(category.replaceAll('-', '_')) || categoryToKeyword[category];
 }
 
-function getTranslatedBlogField(serial, field) {
-  if (typeof translations === 'object' && translations[currentLanguage]) {
-    const key = `blog_${serial}_${field}`;
-    if (translations[currentLanguage][key]) {
-      return translations[currentLanguage][key];
+function postField(post, field, original) {
+    return translate(`blog_${post['序號']}_${field}`) || post[original] || '';
+}
+
+function safeUrl(value) {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' ? url.href : '';
+    } catch {
+        return '';
     }
-  }
-  return null;
 }
 
-function renderPosts(posts, start, count, containerId = 'blog-posts-container') {
-  if (!translations || !translations[currentLanguage]) return;
-  const container = document.getElementById(containerId);
-  const end = Math.min(start + count, posts.length);
-  for (let i = start; i < end; i++) {
-    const post = posts[i];
-    const serial = post['序號'];
-    const title = getTranslatedBlogField(serial, 'title') || post['文章標題'];
-    const summary = getTranslatedBlogField(serial, 'summary') || post['文章摘要'];
-    const place = getTranslatedBlogField(serial, 'place') || post['地區'];
-    const html = `
-      <article class="post-card">
-        <img src="${post['圖片連結']}" alt="${post['圖片註解'] || ''}" class="w-full aspect-square rounded-lg mb-6 shadow-md bg-white hover:shadow-lg transition duration-300">
-        <div class="post-content">
-          <span class="text-sm text-gray-500 mb-2 block">${post['日期'] || ''} · ${place}</span>
-          <h3 class="text-3xl font-semibold text-gray-900 mb-4">${title}</h3>
-          <p class="text-gray-700 leading-relaxed mb-4">${summary}</p>
-          <a href="${post['文章連結'] || '#'}" class="text-indigo-600 hover:text-indigo-800 font-bold transition duration-300" target="_blank">
-            ${(translations && translations[currentLanguage] && translations[currentLanguage]['read_more']) ? translations[currentLanguage]['read_more'] : '閱讀更多'} &rarr;
-          </a>
-          <div class="mt-4 flex flex-wrap gap-2">
-            ${(post['tag'] || '').split(',').map(function(tag){return `<span class="tag">${tag.trim()}</span>`;}).join('')}
-          </div>
-        </div>
-      </article>
-    `;
-    container.innerHTML += html;
-  }
+function resizedImage(url) {
+    return url.replace(/=w(\d+)-h(\d+)/, (match, width, height) => {
+        const scale = POST_IMAGE_SIZE / Math.min(width, height);
+        return scale < 1 ? `=w${Math.round(width * scale)}-h${Math.round(height * scale)}` : match;
+    });
 }
 
-function getAllLocalizedKeywords(keyword) {
-  let keywords = [keyword];
-  if (!translations || !translations["zh-Hant"] || !translations["en"]) return keywords;
-  let zhList = [], enList = [];
-  Object.keys(translations["zh-Hant"]).forEach(key => {
-    if (key.startsWith("travel_") || key.startsWith("food_")) zhList.push(translations["zh-Hant"][key]);
-  });
-  Object.keys(translations["en"]).forEach(key => {
-    if (key.startsWith("travel_") || key.startsWith("food_")) enList.push(translations["en"][key]);
-  });
-  let idxZh = zhList.indexOf(keyword);
-  if (idxZh !== -1) {
-    keywords.push(enList[idxZh]);
-  } else {
-    let idxEn = enList.indexOf(keyword);
-    if (idxEn !== -1) keywords.push(zhList[idxEn]);
-  }
-  return Array.from(new Set(keywords.filter(Boolean)));
+function splitTags(post) {
+    return (post.tag || '').split(',').map(tag => tag.trim().replace(/^#/, '')).filter(Boolean);
 }
 
-function filterPosts(posts, options) {
-  var keyword = options.keyword || '';
-  var tag = options.tag || '';
-  var region = options.region || '';
+function createPost(post) {
+    const card = postTemplate.content.cloneNode(true);
+    const image = card.querySelector('img');
+    const link = card.querySelector('a');
+    const original = safeUrl(post['圖片連結']);
+    const href = safeUrl(post['文章連結']);
 
-  let keywordList = getAllLocalizedKeywords(keyword);
-
-  return posts.filter(function(post){
-    var cond = true;
-    var serial = post['序號'];
-
-    function textContainsKeyword(text) {
-      if (!text) return false;
-      const lowerText = text.toLowerCase();
-      return keywordList.some(k => lowerText.indexOf(k.toLowerCase()) !== -1);
+    image.alt = post['圖片註解'] || postField(post, 'title', '文章標題');
+    if (original) {
+        image.addEventListener('error', () => { image.src = original; }, { once: true });
+        image.src = resizedImage(original);
     }
-
-    if (keyword) {
-      let foundInOriginal =
-        textContainsKeyword(post['地區']) ||
-        textContainsKeyword(post['tag']) ||
-        textContainsKeyword(post['文章標題']) ||
-        textContainsKeyword(post['文章摘要']);
-
-      let foundInTranslation = false;
-      ["en", currentLanguage].forEach(lang => {
-        const translationsForLang = translations[lang];
-        if (translationsForLang) {
-          if (textContainsKeyword(translationsForLang[`blog_${serial}_title`])) foundInTranslation = true;
-          if (textContainsKeyword(translationsForLang[`blog_${serial}_summary`])) foundInTranslation = true;
-          if (textContainsKeyword(translationsForLang[`blog_${serial}_place`])) foundInTranslation = true;
-        }
-      });
-
-      cond = cond && (foundInOriginal || foundInTranslation);
-    }
-    if (tag) {
-      cond = cond && (post['tag'] || '').split(',').map(function(t){return t.trim().replace(/^#/, '');}).indexOf(tag) !== -1;
-    }
-    if (region) {
-      cond = cond && (post['地區'] || '').indexOf(region) !== -1;
-    }
-    return cond;
-  });
-}
-
-function updateTitle(filteredLength, keyword, containerSelector) {
-  containerSelector = containerSelector || 'h2[data-i18n="search_result_title_without_keyword"], h2[data-i18n="search_result_title_with_keyword"]';
-  var titleElement = document.querySelector(containerSelector);
-  if (!titleElement) return;
-
-  var i18nKey = keyword ? "search_result_title_with_keyword" : "search_result_title_without_keyword";
-
-  titleElement.setAttribute("data-i18n", i18nKey);
-
-  var langData = translations[currentLanguage] || translations["zh-Hant"];
-  var template = langData[i18nKey] || "";
-
-  var text = template.replace("{n}", filteredLength);
-  if (keyword) text = text.replace("{keyword}", keyword);
-
-  titleElement.textContent = text;
-}
-
-function updateLoadMoreButton(currentIndex, totalLength, btnId) {
-  btnId = btnId || 'load-more-posts';
-  var btn = document.getElementById(btnId);
-  if (btn) btn.style.display = currentIndex >= totalLength ? 'none' : 'block';
-}
-
-function reloadAndRender({mode, keyword, tag, category}) {
-  const state = window.appState;
-  state.mode = mode || "all";
-  state.keyword = keyword || "";
-  state.tag = tag || "";
-  state.category = category || "";
-  let filtered = state.allPosts;
-
-  let displayKeyword = keyword || tag || "";
-  if (mode === 'category' && category) {
-    const regionKeyword = categoryToKeyword[category] || "";
-    if (category === "food-reviews") {
-      filtered = filterPosts(state.allPosts, {keyword: regionKeyword});
-      displayKeyword = categoryToLocalizedKeyword(category);
+    card.querySelector('.post-date').textContent = `${post['日期'] || ''} · ${postField(post, 'place', '地區')}`;
+    card.querySelector('h3').textContent = postField(post, 'title', '文章標題');
+    card.querySelector('p').textContent = postField(post, 'summary', '文章摘要');
+    if (href) {
+        link.href = href;
+        link.textContent = `${translate('read_more')} →`;
     } else {
-      filtered = regionKeyword ? filterPosts(state.allPosts, {region: regionKeyword}) : state.allPosts;
-      displayKeyword = categoryToLocalizedKeyword(category);
+        link.remove();
     }
-  } else if (mode === 'search' && keyword) {
-    filtered = filterPosts(state.allPosts, {keyword});
-  } else if (mode === 'hashtag' && tag) {
-    filtered = filterPosts(state.allPosts, {tag});
-  }
-
-  state.filtered = filtered;
-  state.currentIndex = 0;
-  document.getElementById('blog-posts-container').innerHTML = "";
-  renderPosts(filtered, 0, state.pageSize);
-  updateTitle(filtered.length, displayKeyword);
-  state.currentIndex = state.pageSize;
-  updateLoadMoreButton(state.currentIndex, filtered.length);
+    card.querySelector('.post-tags').append(...splitTags(post).map(tag => {
+        const label = document.createElement('span');
+        label.className = 'tag';
+        label.textContent = tag;
+        return label;
+    }));
+    return card;
 }
 
-function waitForTranslations(callback) {
-  if (typeof translations === 'object' && typeof currentLanguage === 'string'
-      && translations[currentLanguage]) {
-    callback();
-  } else {
-    setTimeout(function() {
-      waitForTranslations(callback);
-    }, 50);
-  }
+function showPosts(count) {
+    const next = blog.filtered.slice(blog.shown, blog.shown + count);
+    postsContainer.append(...next.map(createPost));
+    blog.shown += next.length;
+    loadMoreButton.style.display = blog.shown >= blog.filtered.length ? 'none' : '';
+}
+
+function updateBlogTitle() {
+    const keyword = blog.category ? categoryName(blog.category) : blog.keyword || blog.tag;
+    const key = keyword ? 'search_result_title_with_keyword' : 'search_result_title_without_keyword';
+    document.getElementById('dynamic-post-title').textContent = translate(key, { n: blog.filtered.length, keyword });
+}
+
+function relatedKeywords(keyword) {
+    const lower = keyword.toLowerCase();
+    const keys = Object.keys(translations['zh-Hant'] || {}).filter(key => /^(travel|food)_/.test(key));
+    const match = keys.find(key => Object.values(translations).some(lang => lang[key]?.toLowerCase() === lower));
+    const related = match ? Object.values(translations).map(lang => lang[match]?.toLowerCase()) : [];
+    return [...new Set([lower, ...related])].filter(Boolean);
+}
+
+function searchPosts(keyword) {
+    const keywords = relatedKeywords(keyword);
+    return blog.posts.filter(post => {
+        const texts = [post['地區'], post.tag, post['文章標題'], post['文章摘要']];
+        ['en', currentLanguage].forEach(lang => {
+            ['title', 'summary', 'place'].forEach(field => {
+                texts.push(translations[lang]?.[`blog_${post['序號']}_${field}`]);
+            });
+        });
+        return texts.some(text => text && keywords.some(word => text.toLowerCase().includes(word)));
+    });
+}
+
+function showBlog({ keyword = '', tag = '', category = '' }) {
+    keyword = keyword.trim();
+    if (!Object.hasOwn(categoryToKeyword, category)) category = '';
+    Object.assign(blog, { keyword, tag, category, shown: 0 });
+
+    if (category === 'food-reviews') {
+        blog.filtered = searchPosts(categoryToKeyword[category]);
+    } else if (category) {
+        blog.filtered = blog.posts.filter(post => (post['地區'] || '').includes(categoryToKeyword[category]));
+    } else if (keyword) {
+        blog.filtered = searchPosts(keyword);
+    } else if (tag) {
+        blog.filtered = blog.posts.filter(post => splitTags(post).includes(tag));
+    } else {
+        blog.filtered = blog.posts;
+    }
+
+    postsContainer.replaceChildren();
+    postsContainer.removeAttribute('aria-busy');
+    showPosts(PAGE_SIZE);
+    updateBlogTitle();
+}
+
+function refreshBlog() {
+    if (!blog.posts.length) return;
+    const count = Math.max(blog.shown, PAGE_SIZE);
+    blog.shown = 0;
+    postsContainer.replaceChildren();
+    showPosts(count);
+    updateBlogTitle();
+}
+
+function renderTags() {
+    const tags = [...new Set(blog.posts.flatMap(splitTags))].sort();
+    document.getElementById('hashtag-list').replaceChildren(...tags.map(tag => {
+        const button = document.createElement('button');
+        button.className = 'tag px-3 py-1 bg-yellow-200 hover:bg-yellow-300 rounded-full font-semibold transition';
+        button.textContent = tag;
+        button.addEventListener('click', () => showBlog({ tag }));
+        return button;
+    }));
+}
+
+function showBlogError() {
+    const message = document.createElement('p');
+    const retry = document.createElement('button');
+    message.dataset.i18n = 'blog_load_error';
+    message.textContent = translate('blog_load_error');
+    retry.dataset.i18n = 'retry';
+    retry.textContent = translate('retry');
+    retry.className = 'retry-button';
+    retry.addEventListener('click', applyRoute);
+    const box = document.createElement('div');
+    box.className = 'blog-error';
+    box.setAttribute('role', 'alert');
+    box.append(message, retry);
+    postsContainer.removeAttribute('aria-busy');
+    postsContainer.replaceChildren(box);
+    loadMoreButton.style.display = 'none';
 }
 
 let blogReady = null;
+
 function initBlog() {
-  if (!blogReady) {
-    blogReady = new Promise(resolve => waitForTranslations(resolve))
-      .then(() => fetch('blog_posts.json'))
-      .then(res => res.json())
-      .then(data => {
-        window.appState.allPosts = data;
-        loadAllTags(data);
-        bindBlogEvents();
-      });
-  }
-  return blogReady;
+    blogReady ??= Promise.all([
+        fetch('blog_posts.json').then(response => {
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return response.json();
+        }),
+        translationsReady
+    ]).then(([posts]) => {
+        blog.posts = posts;
+        renderTags();
+    }).catch(error => {
+        blogReady = null;
+        throw error;
+    });
+    return blogReady;
 }
 
-function bindBlogEvents() {
-  const searchInput = document.getElementById('search-input');
-  const search = () => reloadAndRender({mode: "search", keyword: searchInput.value});
-
-  document.getElementById('load-more-posts').addEventListener('click', function() {
-    const state = window.appState;
-    renderPosts(state.filtered, state.currentIndex, state.pageSize);
-    state.currentIndex += state.pageSize;
-    updateLoadMoreButton(state.currentIndex, state.filtered.length);
-  });
-  document.getElementById('search-btn').addEventListener('click', search);
-  searchInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') search();
-  });
-
-  window.addEventListener('languageChanged', function() {
-    const state = window.appState;
-    document.getElementById('blog-posts-container').innerHTML = "";
-    renderPosts(state.filtered, 0, state.pageSize);
-    state.currentIndex = state.pageSize;
-    updateLoadMoreButton(state.currentIndex, state.filtered.length);
-    const displayKeyword = state.mode === 'category' && state.category
-      ? categoryToLocalizedKeyword(state.category)
-      : state.keyword || state.tag || "";
-    updateTitle(state.filtered.length, displayKeyword);
-  });
-}
-
-function loadAllTags(allPosts) {
-  var tagSet = {};
-  allPosts.forEach(function(post){
-    if (post.tag) {
-      post.tag.split(',').forEach(function(tag){
-        var cleanTag = tag.trim();
-        if (cleanTag) tagSet[cleanTag] = true;
-      });
-    }
-  });
-  var tags = Object.keys(tagSet).sort();
-
-  var listEl = document.getElementById('hashtag-list');
-  listEl.innerHTML = '';
-  tags.forEach(function(tag){
-    var tagText = tag.startsWith('#') ? tag.slice(1) : tag;
-    var btn = document.createElement('button');
-    btn.className = 'tag px-3 py-1 bg-yellow-200 hover:bg-yellow-300 rounded-full font-semibold transition';
-    btn.textContent = tagText;
-    btn.onclick = function(){ reloadAndRender({mode: "hashtag", tag: tagText}); };
-    listEl.appendChild(btn);
-  });
-}
+const search = () => {
+    if (blog.posts.length) showBlog({ keyword: searchInput.value });
+};
+loadMoreButton.addEventListener('click', () => showPosts(PAGE_SIZE));
+document.getElementById('search-btn').addEventListener('click', search);
+searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) search();
+});
 
 function getRoute() {
     const params = new URLSearchParams(window.location.search);
@@ -2300,9 +2019,13 @@ function getRoute() {
     return { view, category };
 }
 
-function loadScript(src) {
+function loadScript(src, integrity) {
     return new Promise((resolve, reject) => {
         const script = document.createElement('script');
+        if (integrity) {
+            script.integrity = integrity;
+            script.crossOrigin = 'anonymous';
+        }
         script.src = src;
         script.onload = resolve;
         script.onerror = reject;
@@ -2310,20 +2033,41 @@ function loadScript(src) {
     });
 }
 
-let instagramLoaded = false;
-function loadInstagram() {
-    if (instagramLoaded) return;
-    instagramLoaded = true;
+whenNear(document.getElementById('instagram'), () => {
     loadScript('https://www.instagram.com/embed.js').catch(() => console.error('Instagram 載入失敗'));
-}
+});
 
 let particlesLoaded = false;
-function loadParticles() {
-    if (particlesLoaded) return;
-    particlesLoaded = true;
-    loadScript('https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js')
-        .then(startParticles)
-        .catch(() => console.error('粒子背景載入失敗'));
+
+function updateParticles() {
+    const active = getRoute().view === 'travel' && !prefersReducedMotion.matches;
+    document.getElementById('particles-js').hidden = !active;
+
+    if (!particlesLoaded) {
+        if (!active) return;
+        particlesLoaded = true;
+        loadScript(
+            'https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js',
+            'sha384-d+UOwmNNIC7V4izkTAKSXzWhjC2GxiS9PTykO1XdOPC3nc2z65UOS7SP6QdKPA70'
+        ).then(updateParticles).catch(() => console.error('粒子背景載入失敗'));
+        return;
+    }
+
+    if (typeof particlesJS === 'undefined') return;
+    if (!window.pJSDom?.length) {
+        if (active) startParticles();
+        return;
+    }
+
+    const { pJS } = window.pJSDom[0];
+    if (pJS.particles.move.enable === active) return;
+    pJS.particles.move.enable = active;
+    cancelAnimationFrame(pJS.fn.drawAnimFrame);
+    if (active) {
+        window.dispatchEvent(new Event('resize'));
+        cancelAnimationFrame(pJS.fn.drawAnimFrame);
+        pJS.fn.vendors.draw();
+    }
 }
 
 function startParticles() {
@@ -2356,26 +2100,29 @@ function startParticles() {
     });
 }
 
+prefersReducedMotion.addEventListener('change', updateParticles);
+
 function applyRoute() {
     const { view, category } = getRoute();
     const isTravel = view === 'travel';
+    document.documentElement.dataset.view = view;
     document.getElementById('view-home').hidden = isTravel;
     document.getElementById('view-travel').hidden = !isTravel;
-    document.getElementById('particles-js').hidden = !isTravel;
+    updateParticles();
+    if (!isTravel) return;
 
-    if (!isTravel) {
-        loadInstagram();
-        return;
-    }
-
-    loadParticles();
     if (!document.querySelector('.menu-section.expanded')) {
-        document.getElementById('menu-travel').classList.add('expanded');
+        expandSection(document.getElementById('menu-travel'));
     }
-    initBlog().then(() => {
+    const isCurrent = () => {
         const route = getRoute();
-        if (route.view !== 'travel' || route.category !== category) return;
-        reloadAndRender(category ? { mode: 'category', category } : { mode: 'all' });
+        return route.view === 'travel' && route.category === category;
+    };
+    initBlog().then(() => {
+        if (isCurrent()) showBlog(category ? { category } : {});
+    }).catch(error => {
+        console.error('載入文章失敗:', error);
+        if (isCurrent()) showBlogError();
     });
 }
 
@@ -2389,18 +2136,21 @@ document.addEventListener('click', e => {
     const link = e.target.closest('a[data-route]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    closeSidebar();
     navigate(link.getAttribute('href'));
 });
 window.addEventListener('popstate', applyRoute);
 applyRoute();
 
 fetch('https://script.google.com/macros/s/AKfycbx_jf5ob0dHuH6af-wRM3zfP6HC6q5FnlYqORypGG3iH-Eill6RMtak8O-_TEdUBVTv/exec')
-    .then(res => res.json())
+    .then(response => response.json())
     .then(data => {
-        document.getElementById('view-count').innerText = data.count;
+        document.getElementById('view-count').textContent = data.count;
     })
     .catch(() => {
-        document.getElementById('view-count').innerText = '無法載入';
+        const count = document.getElementById('view-count');
+        count.dataset.i18n = 'view_count_error';
+        count.textContent = translate('view_count_error');
     });
     </script>
 </body>

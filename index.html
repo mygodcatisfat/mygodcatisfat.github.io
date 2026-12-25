@@ -40,14 +40,18 @@
   --submenu-item-border: rgba(0,0,0,0.1);
   --submenu-item-hover-bg: rgba(255,235,59,0.3);
   --member-card-bg: #fffbe6;
-  --dark-mode-toggle-bg: #222;
-  --dark-mode-toggle-color: #fff;
+  --nav-bg: #ffe680;
+  --nav-text: #4a4a4a;
+  --muted-text: #666;
+  --link-strong: #8a5a00;
+  --badge-bg: rgba(255,255,255,0.65);
+  --input-border: #8c8672;
   --language-button-bg: #f0f0f0;
   --language-button-color: #333;
   --language-options-bg: #f9f9f9;
   --language-option-hover-bg: #e0e0e0;
   --nav-link-hover-color: #222;
-  --nav-link-bg-hover: #ffe082;
+  --nav-link-bg-hover: #ffd54a;
   --tag-bg: #ffeb3b;
   --tag-text: #333;
 }
@@ -60,6 +64,7 @@ body {
   text-align: center;
   transition: background 0.3s, color 0.3s;
   overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: auto;
 }
 a { color: #0066cc; text-decoration: none; }
@@ -83,14 +88,10 @@ footer {
   75% { transform: scale(1.05, 0.95); }
 }
 .privacy-note { margin: 0.5em 0 0; font-size: 0.85em; }
-.member-card { cursor: pointer; }
-.member-card img { width: 255px; max-width: 100%; height: auto; border-radius: 10px; }
 [data-view="travel"] #view-home, [data-view="home"] #view-travel { display: none; }
 #blog-posts-container[aria-busy="true"] { min-height: 100vh; }
 :focus-visible { outline: 3px solid #0b6bcb; outline-offset: 2px; }
 .dark-mode :focus-visible { outline-color: #ffeb3b; }
-#memberOverlay:focus-visible { outline: none; }
-
 body.dark-mode {
   --bg-color: #1c1c1c;
   --text-color: #f0f0f0;
@@ -106,55 +107,31 @@ body.dark-mode {
   --submenu-item-border: rgba(255,255,255,0.1);
   --submenu-item-hover-bg: rgba(70,70,70,0.5);
   --member-card-bg: #3a3a3a;
-  --dark-mode-toggle-bg: #ffeb3b;
-  --dark-mode-toggle-color: #333;
+  --nav-bg: #444;
+  --nav-text: #f0f0f0;
+  --muted-text: #bbb;
+  --link-strong: #ffeb3b;
+  --badge-bg: rgba(0,0,0,0.35);
+  --input-border: #999;
   --language-button-bg: #444;
   --language-button-color: #f0f0f0;
   --language-options-bg: #3a3a3a;
   --language-option-hover-bg: #555;
   --nav-link-hover-color: #fffde7;
-  --nav-link-bg-hover: #444;
-  --tag-bg: #333;
+  --nav-link-bg-hover: #5a5a5a;
+  --tag-bg: #4d4d4d;
   --tag-text: #ffeb3b;
 }
 body.dark-mode a { color: #99ccff; }
-body.dark-mode nav { background: #444; }
-body.dark-mode nav a { color: #f0f0f0; }
-body.dark-mode #back-to-top {
-  background: #555;
-  color: #f0f0f0;
-}
 body.dark-mode .instagram-section {
   background: linear-gradient(135deg, #444, #333);
 }
 body.dark-mode #stats { color: #aaa; }
-
-header {
-  background: var(--header-bg);
-  padding: 1rem 0;
-}
-header h1 {
-  margin: 0;
-  font-size: 2rem;
-  color: var(--text-color);
-  min-height: 3.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: inherit;
-}
-.main-content { transition: margin-left 0.3s; }
 section { padding: 2rem; }
-footer {
-  background: var(--footer-bg);
-  padding: 1em;
-  font-size: 0.9em;
-  color: var(--text-color);
-}
-
 .sidebar {
   position: fixed;
   top: 0;
+  max-width: 85vw;
   left: -17.5rem;
   width: 17.5rem;
   height: 100vh;
@@ -170,7 +147,6 @@ footer {
 }
 .sidebar.open { left: 0; visibility: visible; transition: left 0.3s, visibility 0s; }
 .sidebar:focus { outline: none; }
-
 .sidebar-header {
   padding: 1.5rem;
   background: var(--header-bg);
@@ -182,23 +158,16 @@ footer {
   color: var(--text-color);
   font-family: inherit;
 }
-
 .sidebar-menu {
   padding: 1rem 0;
   flex-grow: 1;
 }
-
 .menu-section {
   margin-bottom: 0.5rem;
-}
-.menu-section.expanded .submenu {
-  visibility: visible;
-  max-height: 18.75rem;
 }
 .menu-section.expanded .menu-arrow {
   transform: rotate(90deg);
 }
-
 .menu-title {
   width: 100%;
   padding: 1rem 1.5rem;
@@ -214,18 +183,14 @@ footer {
   align-items: center;
   transition: background 0.3s;
 }
-.sidebar a.menu-title { box-sizing: border-box; }
 .sidebar a.menu-title, .sidebar a.submenu-item { color: var(--text-color); }
-.language-button[aria-expanded="true"] .menu-arrow { transform: rotate(-90deg); }
 .menu-title:hover {
   background: linear-gradient(135deg, var(--menu-title-hover-bg-start), var(--menu-title-hover-bg-end));
 }
-
 .menu-arrow {
   font-size: 0.8em;
   transition: transform 0.3s;
 }
-
 .submenu {
   max-height: 0;
   overflow: hidden;
@@ -247,26 +212,6 @@ footer {
 .submenu-item:last-child {
   border-bottom: none;
 }
-
-.menu-toggle {
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.5em 0.8em;
-  background: #ffeb3b;
-  color: #333;
-  font-size: 1.2em;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  z-index: 1002;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  transition: background 0.3s;
-}
-.menu-toggle:hover {
-  background: #f2c94c;
-}
-
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -283,165 +228,9 @@ footer {
   opacity: 1;
   visibility: visible;
 }
-
-.toggle-button-sidebar {
-  width: calc(100% - 3em);
-  margin: 0.75em 1.5em;
-  padding: 0.8em 1em;
-  background: var(--dark-mode-toggle-bg);
-  color: var(--dark-mode-toggle-color);
-  border: none;
-  border-radius: 5px;
-  font-size: 1em;
-  cursor: pointer;
-  z-index: 1000;
-  transition: background 0.3s, color 0.3s;
-}
-
-nav {
-  background: #ffe680;
-  padding: 0;
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1em;
-  overflow-x: auto;
-  white-space: nowrap;
-  -webkit-overflow-scrolling: touch;
-}
-nav a {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  min-width: max-content;
-  margin: 0 0.2em;
-  text-decoration: none;
-  color: #555;
-  font-weight: bold;
-  padding: 0.4em 1em;
-  border-radius: 8px;
-  transition: background 0.3s, color 0.3s;
-  box-sizing: border-box;
-}
-nav a:hover, nav a:focus {
-  color: var(--nav-link-hover-color);
-  background-color: var(--nav-link-bg-hover);
-}
-nav a:active {
-  background-color: #e0e0e0;
-  color: #222;
-}
-
-.gallery-wrapper { overflow: hidden; position: relative; }
-.gallery-marquee {
-  display: flex;
-  gap: 1em;
-  width: max-content;
-  animation: scroll-marquee 45s linear infinite;
-  will-change: transform;
-}
-@keyframes scroll-marquee {
-  to { transform: translateX(calc(-50% - 0.5em)); }
-}
-.gallery-marquee:hover { animation-play-state: paused; }
-.gallery-marquee img {
-  width: 28.125rem;
-  height: 18.75rem;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  transition: transform 0.3s, object-fit 0.3s, object-position 0.3s;
-}
-.gallery-marquee img:hover {
-  transform: scale(1.05);
-  object-fit: contain;
-  background-color: #000;
-}
-
-#back-to-top {
-  display: inline-block;
-  background: #ffeb3b;
-  color: #333;
-  padding: 0.5em 1em;
-  border-radius: 8px;
-  font-weight: bold;
-  font-size: 0.95em;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  border: none;
-  transition: background 0.3s, color 0.3s;
-}
-#back-to-top {
-  position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
-  z-index: 1000;
-}
-
-.language-selection-container {
-  margin: 0.75em 1.5em;
-  position: relative;
-  z-index: 1;
-}
-
-.language-button {
-  width: 100%;
-  background: var(--language-button-bg);
-  color: var(--language-button-color);
-  border: none;
-  padding: 0.8em 1em;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1em;
-  text-align: center;
-  transition: background 0.3s, color 0.3s;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.language-button:hover {
-  opacity: 0.9;
-}
-
-.language-options {
-   max-height: 0;
-   overflow: hidden;
-   visibility: hidden;
-   transition: max-height 0.3s ease-out, visibility 0.3s;
-   background: var(--language-options-bg);
-   border-radius: 5px;
-   margin-top: 0.5em;
-   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.language-options.open {
-   visibility: visible;
-   max-height: 100px;
-}
-
-.language-option-item {
-   display: block;
-   width: 100%;
-   border: none;
-   background: transparent;
-   font: inherit;
-   padding: 0.8em 1em;
-   cursor: pointer;
-   color: var(--text-color);
-   transition: background 0.2s;
-   text-align: left;
-}
-
-.language-option-item:hover { background: var(--language-option-hover-bg); }
-.language-option-item:first-child { border-top-left-radius: 5px; border-top-right-radius: 5px; }
-.language-option-item:last-child { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
-
 #particles-js {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
 }
-
 .instagram-section {
   background: linear-gradient(135deg, #f6e27a, #f2c94c);
   padding: 2rem;
@@ -465,15 +254,7 @@ nav a:active {
   max-width: 100%;
   width: 100%;
 }
-
-#members {
-  min-height: 420px;
-  overflow: hidden;
-  position: relative;
-}
-
 .member-card {
-  max-width: 18rem;
   background: var(--member-card-bg);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
@@ -490,7 +271,6 @@ nav a:active {
   transform: scale(1.05);
   box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
-
 .member-card:nth-child(1) { animation-delay: 0.2s; }
 .member-card:nth-child(2) { animation-delay: 0.4s; }
 .member-card:nth-child(3) { animation-delay: 0.6s; }
@@ -498,140 +278,13 @@ nav a:active {
 @keyframes fadeSlideIn {
   to { opacity: 1; transform: translateY(0);}
 }
-
 .member-card h3 {
   text-align: center;
   margin: 0.5em 0;
 }
-
 .member-card p {
   display: none !important;
 }
-
-.member-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2rem;
-  align-items: flex-start;
-  margin: 0 auto;
-}
-
-#memberOverlay {
-  position: fixed;
-  left: 0; top: 0; width: 100vw; height: 100vh;
-  background: rgba(0,0,0,0.8);
-  z-index: 9999;
-  display: none;
-  justify-content: center;
-  align-items: center;
-}
-#overlayContent {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80vw;
-  max-width: 900px;
-  height: 100vh;
-  margin: auto;
-}
-#overlayImg {
-  width: 320px;
-  height: auto;
-  border-radius: 20px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.7);
-  transform: scale(1.2);
-  transition: transform 0.4s;
-}
-#overlayText {
-  font-family: monospace;
-  font-size: 2.2em;
-  color: #fff;
-  margin-left: 4em;
-  max-width: 320px;
-  white-space: pre-line;
-  text-align: left;
-}
-#overlayText h2 {
-  font-size: 1.3em;
-  font-weight: bold;
-  margin: 0 0 0.5em 0;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 700px) {
-  #memberOverlay {
-    overflow-y: auto;
-  }
-  #overlayContent {
-    flex-direction: column;
-    height: auto;
-    padding: 2em;
-  }
-  #overlayImg {
-    margin-bottom: 1.5em;
-    width: 60vw;
-    max-width: 260px;
-    transform: none;
-  }
-  #overlayText {
-    font-size: 1.4em;
-    margin-left: 0;
-    max-width: 90vw;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .sidebar { display: none; }
-  .sidebar.open {
-    display: flex;
-    left: 0;
-    width: 85vw;
-    max-width: 17.5rem;
-    z-index: 1001;
-  }
-  nav {
-    justify-content: flex-start !important;
-    overflow-x: auto;
-    white-space: nowrap;
-    text-align: left !important;
-  }
-  nav a {
-    flex: 0 0 auto;
-  }
-}
-
-@media (min-width: 576px) and (max-width: 767.98px) {
-  .sidebar { width: 180px; left: -180px; }
-  nav {
-    display: flex;
-    justify-content: flex-start !important;
-    overflow-x: auto;
-    white-space: nowrap;
-    text-align: left !important;
-    scroll-behavior: smooth;
-  }
-  nav a {
-    flex: 0 0 auto;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 991.98px) {
-  .sidebar { width: 200px; left: -200px; }
-  .main-content { margin-left: 0; }
-  nav {
-    display: flex;
-    justify-content: flex-start !important;
-    overflow-x: auto;
-    white-space: nowrap;
-    text-align: left !important;
-    scroll-behavior: smooth;
-  }
-  nav a {
-    flex: 0 0 auto;
-  }
-}
-
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .main-content {
     margin-left: 0 !important;
@@ -641,653 +294,419 @@ nav a:active {
     margin-left: 240px !important;
   }
 }
-
 @media (min-width: 1200px) {
   .sidebar.open ~ .main-content {
     margin-left: 280px !important;
   }
 }
-
 [hidden] { display: none !important; }
-
-.blog-error { padding: 2em; text-align: center; }
-.retry-button {
-    margin-top: 1em;
-    padding: 0.6em 1.5em;
-    border-radius: 9999px;
-    background: var(--language-button-bg);
-    color: var(--language-button-color);
-    font-weight: bold;
-}
-body.dark-mode #dynamic-post-title { color: var(--text-color); }
-
-.post-card {
-    background: var(--member-card-bg);
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    padding: 1.5em;
-    margin-bottom: 2em;
-    transition: transform 0.3s, box-shadow 0.3s;
-    color: var(--text-color);
-    text-align: left;
-}
-
-.post-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-}
-
-.post-card img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-bottom: 1em;
-}
-
-.post-card .post-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    flex: 1;
-}
-
-.post-card span.text-sm { color: #666; }
-body.dark-mode .post-card span.text-sm { color: #aaa; }
-.post-card h3 {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 1.8em;
-    margin-bottom: 0.8em;
-    color: var(--text-color);
-}
-
-.post-card p { font-size: 1em; line-height: 1.6; margin-bottom: 1em; color: var(--text-color); }
-.post-card a { color: #8a5a00; font-weight: bold; }
-body.dark-mode .post-card a { color: var(--dark-mode-toggle-bg); }
-.tag {
-    background-color: var(--tag-bg);
-    color: var(--tag-text);
-    font-size: 0.75em;
-    padding: 0.3em 0.8em;
-    border-radius: 9999px;
-    display: inline-block;
-    margin-right: 0.5em;
-    margin-bottom: 0.5em;
-}
-
-body.dark-mode .tag {
-    background-color: var(--tag-bg);
-    color: var(--tag-text);
-}
-
-#load-more-posts {
-    background: var(--language-button-bg);
-    color: var(--language-button-color);
-    padding: 0.8em 1.5em;
-    border-radius: 9999px;
-    font-weight: bold;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
-}
-
-#load-more-posts:hover { opacity: 0.9; transform: translateY(-2px); }
-.sidebar-widget {
-    background: var(--member-card-bg);
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    padding: 1.5em;
-    margin-bottom: 2em;
-    text-align: left;
-    color: var(--text-color);
-}
-
-.sidebar-widget h3 {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 1.5em;
-    margin-bottom: 1em;
-    color: var(--text-color);
-}
-
-.sidebar-widget input[type="text"], .sidebar-widget textarea, .sidebar-widget input[type="email"] {
-    background: var(--bg-color);
-    border: 1px solid var(--sidebar-border);
-    border-radius: 8px;
-    padding: 0.6em 1em;
-    width: 100%;
-    color: var(--text-color);
-}
-
-body.dark-mode .sidebar-widget input, body.dark-mode .sidebar-widget textarea {
-    background: #3a3a3a;
-    border-color: #555;
-}
-
-.sidebar-widget button {
-    background: var(--header-bg);
-    color: #333;
-    font-weight: bold;
-    padding: 0.8em 1.5em;
-    border-radius: 9999px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
-}
-
-body.dark-mode .sidebar-widget button {
-    background: var(--dark-mode-toggle-bg);
-    color: var(--dark-mode-toggle-color);
-}
-
-.sidebar-widget button:hover { opacity: 0.9; transform: translateY(-2px); }
-.sidebar-widget ul li a {
-    color: var(--text-color);
-    transition: color 0.3s, text-decoration 0.3s;
-}
-
-.sidebar-widget ul li a:hover {
-    color: var(--header-bg);
-    text-decoration: underline;
-}
-
-body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg); }
-
 #stats {
     margin-top: 0.5em;
     font-size: 0.85em;
     color: #666;
 }
-
-@media (max-width: 768px) {
-    #view-travel nav {
-        overflow-x: auto;
-        white-space: nowrap;
-        padding: 0.2em 0;
-    }
-    #view-travel nav a {
-        display: inline-block;
-        white-space: nowrap;
-        min-width: max-content;
-        font-size: 1em;
-        padding: 0.4em 0.8em;
-        margin: 0 0.1em;
-    }
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-padding-top: 7rem; }
+html:has(dialog[open]) { overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--header-bg);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
-
-@media (min-width: 1024px) {
-    .post-card {
-        display: flex;
-        flex-direction: row;
-        align-items: stretch;
-        gap: 2em;
-    }
-    .post-card img {
-        width: 320px;
-        aspect-ratio: 1 / 1;
-        object-fit: cover;
-        margin-bottom: 1em;
-        border-radius: 8px;
-        flex-shrink: 0;
-    }
-    .post-card .post-content {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        flex: 1;
-    }
-}
-
-:where(#view-travel) { line-height: 1.5; }
-:where(#view-travel) *, :where(#view-travel) ::before, :where(#view-travel) ::after {
-  box-sizing: border-box;
-  border: 0 solid #e5e7eb;
-}
-:where(#view-travel) :is(h2, h3, h4, p, ul) { margin: 0; }
-:where(#view-travel) :is(h2, h3, h4) { font-size: inherit; font-weight: inherit; }
-:where(#view-travel) ul { list-style: none; padding: 0; }
-:where(#view-travel) a { color: inherit; text-decoration: inherit; }
-:where(#view-travel) :is(button, input, textarea) {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
+header h1 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  padding: 0.25rem 0;
+  font-size: clamp(0.9rem, 4.6vw, 1.5rem);
+  line-height: 1.2;
+  color: var(--text-color);
+}
+.header-button {
+  min-width: 44px;
+  height: 44px;
+  margin: 4px;
+  padding: 0 0.4rem;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  transition: background 0.3s;
+}
+.header-button:hover { background: rgba(0,0,0,0.1); }
+.dark-mode .header-button:hover { background: rgba(255,255,255,0.15); }
+#darkModeButton::before {
+  content: "🌙";
+  display: inline-block;
+  width: 2rem;
+  border-radius: 9999px;
+  background: #333;
+  font-size: 1rem;
+  line-height: 2rem;
+}
+.dark-mode #darkModeButton::before { content: "☀️"; background: #555; }
+#languageToggle { font-size: 0.9rem; white-space: nowrap; }
+#languageToggle [lang] { padding: 0.2rem 0.3rem; border-radius: 5px; }
+html:lang(zh-Hant) .lang-zh, html:lang(en) .lang-en {
+  background: var(--text-color);
+  color: var(--header-bg);
+  font-weight: bold;
+}
+nav {
+  order: 1;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  background: var(--nav-bg);
+}
+[data-view="travel"] #nav-home, [data-view="home"] #nav-travel { display: none; }
+nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 0.6rem;
+  font-size: 0.95rem;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+nav a, body.dark-mode nav a { color: var(--nav-text); }
+nav a:first-child { margin-left: auto; }
+nav a:last-child { margin-right: auto; }
+nav a:hover, nav a[aria-current] { background: var(--nav-link-bg-hover); }
+nav a[aria-current] { box-shadow: inset 0 -3px var(--text-color); }
+nav a:focus-visible { outline-offset: -3px; }
+.menu-section.expanded .submenu {
+  visibility: visible;
+  max-height: 26rem;
+}
+.menu-soon { cursor: default; }
+.menu-soon:hover { background: linear-gradient(135deg, var(--menu-title-bg-start), var(--menu-title-bg-end)); }
+.badge {
+  padding: 0.15em 0.6em;
+  border-radius: 9999px;
+  background: var(--badge-bg);
+  color: var(--text-color);
+  font-size: 0.75rem;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.submenu-item .badge { margin-left: 0.6em; }
+.submenu-item[aria-current] {
+  background: var(--submenu-item-hover-bg);
+  box-shadow: inset 5px 0 var(--menu-title-hover-bg-end);
+  font-weight: bold;
+}
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+.member-card { padding: 0.75rem; cursor: pointer; }
+.member-card h3 { overflow-wrap: anywhere; }
+.member-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.latest-list {
+  display: grid;
+  gap: 1rem;
+  max-width: 1100px;
+  margin: 0 auto 1rem;
+  text-align: left;
+}
+.latest-list[aria-busy="true"] { min-height: 23rem; }
+.latest-card {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  background: var(--member-card-bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.latest-list .latest-card, .dark-mode .latest-list .latest-card { color: var(--text-color); }
+.latest-card:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
+.latest-card img { width: 100%; height: 7rem; object-fit: cover; }
+.latest-card div { padding: 0.75rem 1rem; }
+.latest-card h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0.3rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+.post-date { color: var(--muted-text); font-size: 0.875rem; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5em 1.5em;
+  background: var(--language-button-bg);
+  border: none;
+  border-radius: 9999px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  font-weight: bold;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.button, a.button, body.dark-mode a.button { color: var(--language-button-color); }
+.button:hover { opacity: 0.9; transform: translateY(-2px); }
+.gallery-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-bottom: 1rem;
+}
+.gallery-wrapper::-webkit-scrollbar, nav::-webkit-scrollbar { display: none; }
+.gallery-marquee { display: flex; gap: 1rem; width: max-content; }
+.gallery-item { padding: 0; border: none; border-radius: 10px; background: none; cursor: zoom-in; }
+.gallery-item:focus-visible { outline-offset: -4px; }
+.gallery-item img {
+  display: block;
+  width: min(28rem, 75vw);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.instagram-media { display: block; margin-inline: auto !important; }
+.contact-link { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; }
+.contact-link img { width: 32px; height: auto; }
+.dark-mode .contact-github { filter: invert(1); }
+.main-content { display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.3s; }
+main { flex: 1; }
+footer { padding-bottom: 5rem; }
+#back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 800;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #ffeb3b;
+  color: #333;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+#back-to-top.visible { opacity: 1; visibility: visible; }
+dialog {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 4rem 1.25rem 2rem;
+  border: none;
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  overflow-y: auto;
+}
+dialog[open] { display: flex; }
+dialog::backdrop { background: none; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+dialog:focus-visible { outline: none; }
+.dialog-button {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  font-size: 1.3rem;
+}
+.dialog-button:hover { background: rgba(255,255,255,0.35); }
+dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
+.dialog-close { position: fixed; top: 0.75rem; right: 0.75rem; }
+#overlayContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5rem;
+  max-width: 900px;
+  margin: auto;
+}
+#overlayImg { width: 340px; max-width: 100%; height: auto; border-radius: 20px; }
+#overlayText { max-width: 24rem; text-align: left; font-size: 1.15rem; line-height: 1.7; }
+#overlayText h2 { margin: 0 0 0.75rem; font-size: 1.9rem; line-height: 1.3; overflow-wrap: anywhere; }
+#overlayText dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
+#overlayText dt { color: #ffe680; font-size: 0.9rem; line-height: 1.955rem; }
+#overlayText dd { margin: 0; }
+#overlayText p { margin: 0; }
+.untyped { visibility: hidden; }
+#photoDialog { align-items: center; justify-content: center; gap: 1rem; }
+#photoDialog figure { margin: 0; min-width: 0; text-align: center; }
+#photoDialog img { max-width: 100%; max-height: calc(100vh - 9rem); object-fit: contain; border-radius: 8px; }
+#photoDialog figcaption { margin-top: 0.75rem; }
+.blog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  text-align: left;
+}
+.blog-widget {
+  min-width: 0;
+  background: var(--member-card-bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 1rem;
+}
+.blog-search { display: flex; gap: 0.5rem; }
+#search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 1rem;
+  background: var(--bg-color);
+  border: 1px solid var(--input-border);
+  border-radius: 9999px;
+  color: var(--text-color);
+  font: inherit;
+}
+#search-input::placeholder { color: var(--muted-text); opacity: 1; }
+#search-btn {
+  width: 56px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9999px;
+  background: #ffcc00;
+  color: #333;
+}
+#search-btn svg { width: 1.25rem; height: 1.25rem; }
+.tags-header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.tags-header h2 { margin: 0; font-family: 'Inter', sans-serif; font-size: 1.15rem; }
+.text-button {
+  min-height: 44px;
   padding: 0;
+  background: none;
+  border: none;
+  color: var(--link-strong);
+  font-weight: bold;
 }
-:where(#view-travel) button { background: transparent; cursor: pointer; }
-:where(#view-travel) ::placeholder { opacity: 1; color: #9ca3af; }
-:where(#view-travel) :is(img, svg) { display: block; vertical-align: middle; }
-:where(#view-travel) img { max-width: 100%; height: auto; }
-
-*, ::before, ::after {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgb(59 130 246 / 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:
+.tag-button { min-height: 44px; padding: 0 0.2rem; background: none; border: none; white-space: nowrap; }
+.tag {
+  display: inline-block;
+  padding: 0.35em 0.9em;
+  border-radius: 9999px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+  transition: opacity 0.3s;
 }
-
-::backdrop {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgb(59 130 246 / 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:
+.tag-button:hover .tag { opacity: 0.8; }
+.tag-button[aria-pressed="true"] .tag { background: var(--tag-text); color: var(--tag-bg); font-weight: bold; }
+#hashtag-list { min-height: 44px; display: flex; overflow-x: auto; }
+#hashtag-list.expanded { flex-wrap: wrap; }
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 44px;
+  margin-bottom: 1rem;
 }
-
-.container {
-  width: 100%
+#dynamic-post-title { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.3; overflow-wrap: anywhere; }
+#dynamic-post-title:focus { outline: none; }
+.post-card {
+  display: grid;
+  gap: 1rem;
+  background: var(--member-card-bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  transition: box-shadow 0.3s;
 }
-
+.post-card:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.18); }
+.post-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.post-content { align-self: center; min-width: 0; }
+.post-card h3 { margin: 0.4rem 0 0.75rem; font-size: 1.4rem; line-height: 1.35; }
+.post-card h3 a, body.dark-mode .post-card h3 a { color: var(--text-color); }
+.post-card h3 a:hover { text-decoration: underline; }
+.post-card p { margin: 0 0 0.5rem; line-height: 1.7; }
+.read-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; }
+.post-card .read-more, body.dark-mode .post-card .read-more { color: var(--link-strong); }
+.post-tags { display: flex; flex-wrap: wrap; margin-left: -0.2rem; }
+.blog-message { padding: 2.5rem 1rem; text-align: center; }
+.blog-message p { margin: 0 0 1.25rem; font-size: 1.1rem; }
+.load-more { text-align: center; }
 @media (min-width: 640px) {
-  .container {
-    max-width: 640px
+  .latest-list { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .latest-card { display: block; }
+  .latest-card img { height: auto; aspect-ratio: 4 / 3; }
+  .post-card { grid-template-columns: minmax(180px, 38%) 1fr; gap: 1.5rem; }
+}
+@media (min-width: 900px) {
+  .member-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; max-width: 1100px; }
+  footer { padding-bottom: 1.5rem; }
+  .member-card { padding: 1rem; }
+  .blog-layout {
+    grid-template: "search tags" auto "posts tags" 1fr / minmax(0, 1fr) 19rem;
+    gap: 1.5rem 2rem;
   }
+  .blog-search { grid-area: search; }
+  .blog-tags { grid-area: tags; align-self: start; }
+  .blog-posts { grid-area: posts; min-width: 0; }
+  #hashtag-list { flex-wrap: wrap; }
+}
+@media (min-width: 1200px) {
+  html { scroll-padding-top: 4.5rem; }
+  header { flex-wrap: nowrap; }
+  header h1 { flex: none; padding: 0.25rem 0.75rem; }
+  nav { order: 0; width: auto; flex: 1; min-width: 0; height: 52px; background: none; }
+  nav a { height: 52px; padding: 0 1rem; }
+  #languageToggle { order: 1; }
+  #darkModeButton { order: 2; }
+}
+@media (max-width: 700px) {
+  #overlayContent { flex-direction: column; gap: 1.25rem; }
+  #overlayImg { width: min(60vw, 260px); }
+  #photoDialog { flex-wrap: wrap; align-content: center; padding-inline: 0.75rem; }
+  #photoDialog figure { order: -1; width: 100%; }
 }
-
-@media (min-width: 768px) {
-  .container {
-    max-width: 768px
-  }
-}
-
-@media (min-width: 1024px) {
-  .container {
-    max-width: 1024px
-  }
-}
-
-@media (min-width: 1280px) {
-  .container {
-    max-width: 1280px
-  }
-}
-
-@media (min-width: 1536px) {
-  .container {
-    max-width: 1536px
-  }
-}
-
-.absolute {
-  position: absolute
-}
-
-.relative {
-  position: relative
-}
-
-.right-3 {
-  right: 0.75rem
-}
-
-.top-1\/2 {
-  top: 50%
-}
-
-.mx-auto {
-  margin-left: auto;
-  margin-right: auto
-}
-
-.my-12 {
-  margin-top: 3rem;
-  margin-bottom: 3rem
-}
-
-.mb-2 {
-  margin-bottom: 0.5rem
-}
-
-.mb-4 {
-  margin-bottom: 1rem
-}
-
-.mb-6 {
-  margin-bottom: 1.5rem
-}
-
-.mb-8 {
-  margin-bottom: 2rem
-}
-
-.mt-4 {
-  margin-top: 1rem
-}
-
-.mt-8 {
-  margin-top: 2rem
-}
-
-.block {
-  display: block
-}
-
-.flex {
-  display: flex
-}
-
-.grid {
-  display: grid
-}
-
-.hidden {
-  display: none
-}
-
-.aspect-square {
-  aspect-ratio: 1 / 1
-}
-
-.h-5 {
-  height: 1.25rem
-}
-
-.w-5 {
-  width: 1.25rem
-}
-
-.w-full {
-  width: 100%
-}
-
-.-translate-y-1\/2 {
-  --tw-translate-y: -50%;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
-}
-
-.grid-cols-1 {
-  grid-template-columns: repeat(1, minmax(0, 1fr))
-}
-
-.flex-wrap {
-  flex-wrap: wrap
-}
-
-.gap-12 {
-  gap: 3rem
-}
-
-.gap-2 {
-  gap: 0.5rem
-}
-
-.rounded-full {
-  border-radius: 9999px
-}
-
-.rounded-lg {
-  border-radius: 0.5rem
-}
-
-.bg-gray-200 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1))
-}
-
-.bg-white {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1))
-}
-
-.bg-yellow-200 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 240 138 / var(--tw-bg-opacity, 1))
-}
-
-.p-2 {
-  padding: 0.5rem
-}
-
-.px-3 {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem
-}
-
-.px-6 {
-  padding-left: 1.5rem;
-  padding-right: 1.5rem
-}
-
-.py-1 {
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem
-}
-
-.py-3 {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem
-}
-
-.pr-10 {
-  padding-right: 2.5rem
-}
-
-.text-left {
-  text-align: left
-}
-
-.text-center {
-  text-align: center
-}
-
-.text-3xl {
-  font-size: 1.875rem;
-  line-height: 2.25rem
-}
-
-.text-4xl {
-  font-size: 2.25rem;
-  line-height: 2.5rem
-}
-
-.text-sm {
-  font-size: 0.875rem;
-  line-height: 1.25rem
-}
-
-.font-bold {
-  font-weight: 700
-}
-
-.font-semibold {
-  font-weight: 600
-}
-
-.leading-relaxed {
-  line-height: 1.625
-}
-
-.text-gray-500 {
-  --tw-text-opacity: 1;
-  color: rgb(107 114 128 / var(--tw-text-opacity, 1))
-}
-
-.text-gray-700 {
-  --tw-text-opacity: 1;
-  color: rgb(55 65 81 / var(--tw-text-opacity, 1))
-}
-
-.text-gray-800 {
-  --tw-text-opacity: 1;
-  color: rgb(31 41 55 / var(--tw-text-opacity, 1))
-}
-
-.text-gray-900 {
-  --tw-text-opacity: 1;
-  color: rgb(17 24 39 / var(--tw-text-opacity, 1))
-}
-
-.text-indigo-600 {
-  --tw-text-opacity: 1;
-  color: rgb(79 70 229 / var(--tw-text-opacity, 1))
-}
-
-.shadow-md {
-  --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
-}
-
-.transition {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms
-}
-
-.duration-300 {
-  transition-duration: 300ms
-}
-
-.ease-in-out {
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)
-}
-
-.hover\:bg-gray-300:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(209 213 219 / var(--tw-bg-opacity, 1))
-}
-
-.hover\:bg-yellow-300:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(253 224 71 / var(--tw-bg-opacity, 1))
-}
-
-.hover\:text-indigo-600:hover {
-  --tw-text-opacity: 1;
-  color: rgb(79 70 229 / var(--tw-text-opacity, 1))
-}
-
-.hover\:text-indigo-800:hover {
-  --tw-text-opacity: 1;
-  color: rgb(55 48 163 / var(--tw-text-opacity, 1))
-}
-
-.hover\:shadow-lg:hover {
-  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
-}
-
-@media (min-width: 768px) {
-  .md\:col-span-1 {
-    grid-column: span 1 / span 1
-  }
-
-  .md\:col-span-2 {
-    grid-column: span 2 / span 2
-  }
-
-  .md\:grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr))
-  }
-
-  .md\:text-left {
-    text-align: left
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .gallery-wrapper { overflow-x: auto; }
-  .gallery-marquee { animation: none; }
 }
     </style>
 
@@ -1303,7 +722,7 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
     <script>
         (() => {
             const params = new URLSearchParams(location.search);
-            const isTravel = params.get('category') || params.get('view') === 'travel';
+            const isTravel = params.get('view') === 'travel' || ['category', 'tag', 'q'].some(name => params.get(name));
             document.documentElement.dataset.view = isTravel ? 'travel' : 'home';
 
             let stored = null;
@@ -1322,10 +741,10 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
         </div>
         <div class="sidebar-menu">
             <div class="menu-section">
-                <button class="menu-title" aria-expanded="false">
+                <div class="menu-title menu-soon">
                     <span data-i18n="menu_daily_life">狼的日常 | 生活</span>
-                    <span class="menu-arrow" aria-hidden="true">▶</span>
-                </button>
+                    <span class="badge" data-i18n="stay_tuned">敬請期待</span>
+                </div>
             </div>
             <div class="menu-section" id="menu-travel">
                 <button class="menu-title" aria-expanded="false">
@@ -1333,12 +752,13 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
                     <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
                 <div class="submenu">
-                    <a class="submenu-item" href="?category=travel-taiwan" data-route data-i18n="travel_taiwan">臺灣</a>
-                    <a class="submenu-item" href="?category=travel-osaka" data-route data-i18n="travel_osaka">大阪</a>
-                    <a class="submenu-item" href="?category=travel-tokyo" data-route data-i18n="travel_tokyo">東京</a>
-                    <a class="submenu-item" href="?category=travel-germany" data-route data-i18n="travel_germany">德國</a>
-                    <a class="submenu-item" href="?category=travel-austria" data-route data-i18n="travel_austria">奧地利</a>
-                    <a class="submenu-item" href="?category=travel-czech" data-route data-i18n="travel_czech">捷克</a>
+                    <a class="submenu-item" href="?view=travel" data-route data-i18n="all_posts">全部文章</a>
+                    <a class="submenu-item" href="?category=travel-taiwan" data-route><span data-i18n="travel_taiwan">臺灣</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
+                    <a class="submenu-item" href="?category=travel-osaka" data-route><span data-i18n="travel_osaka">大阪</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
+                    <a class="submenu-item" href="?category=travel-tokyo" data-route><span data-i18n="travel_tokyo">東京</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
+                    <a class="submenu-item" href="?category=travel-germany" data-route><span data-i18n="travel_germany">德國</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
+                    <a class="submenu-item" href="?category=travel-austria" data-route><span data-i18n="travel_austria">奧地利</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
+                    <a class="submenu-item" href="?category=travel-czech" data-route><span data-i18n="travel_czech">捷克</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
                 </div>
             </div>
             
@@ -1348,7 +768,7 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
                     <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
                 <div class="submenu">
-                    <a class="submenu-item" href="?category=food-reviews" data-route data-i18n="food_reviews">食記</a>
+                    <a class="submenu-item" href="?category=food-reviews" data-route><span data-i18n="food_reviews">食記</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
                 </div>
             </div>
 
@@ -1357,35 +777,29 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
             </div>
         </div>
         
-        <div class="language-selection-container">
-            <button class="language-button" id="languageButton" aria-expanded="false" aria-controls="languageOptions">
-                <span id="languageButtonText" data-i18n="language_button">語言設定</span>
-                <span class="menu-arrow" aria-hidden="true">▶</span>
-            </button>
-            <div class="language-options" id="languageOptions">
-                <button class="language-option-item" data-lang="zh-Hant" lang="zh-Hant">繁體中文</button>
-                <button class="language-option-item" data-lang="en" lang="en">English</button>
-            </div>
-        </div>
-
-        <button class="toggle-button-sidebar" id="darkModeButton" data-i18n="toggle_dark_mode">切換夜間模式</button>
     </div>
 
-    <button id="hamburgerButton" class="menu-toggle" aria-label="開啟選單" data-i18n-label="open_menu">☰</button>
-    
     <div class="main-content">
         <header>
+            <button id="hamburgerButton" class="header-button" aria-label="開啟選單" data-i18n-label="open_menu" aria-controls="sidebar">☰</button>
             <h1 id="animated-title" data-i18n="header_title" class="rubber-band">偶素一豬狼 嘎</h1>
-        </header>
-
-        <main id="view-home">
-            <nav>
-                <a href="#members" data-i18n="nav_members">嘎豬窩成員介紹</a>
+            <button id="languageToggle" class="header-button"><span class="lang-zh" lang="zh-Hant">中</span><span class="lang-en" lang="en">EN</span><span class="visually-hidden" data-i18n="toggle_language">切換語言</span></button>
+            <button id="darkModeButton" class="header-button" aria-label="夜間模式" data-i18n-label="dark_mode"></button>
+            <nav id="nav-home" aria-label="主要導覽" data-i18n-label="main_nav">
+                <a href="?view=travel" data-route data-i18n="nav_blog">旅遊食記</a>
+                <a href="#members" data-i18n="nav_members">成員介紹</a>
                 <a href="#gallery" data-i18n="nav_gallery">相簿</a>
                 <a href="#instagram" data-i18n="nav_instagram">Instagram</a>
                 <a href="#contact" data-i18n="nav_contact">聯絡偶</a>
             </nav>
+            <nav id="nav-travel" aria-label="主要導覽" data-i18n-label="main_nav">
+                <a href="./" data-route data-i18n="back_to_home">回到首頁</a>
+                <a href="?view=travel" data-route data-i18n="blog_home">網誌首頁</a>
+                <a href="#latest-posts-section" data-i18n="latest_posts">最新文章</a>
+            </nav>
+        </header>
 
+        <main id="view-home">
             <section id="members">
                 <h2 data-i18n="members_title">嘎豬窩成員介紹</h2>
                 <div class="member-grid">
@@ -1428,21 +842,37 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
                 </div>
             </section>
 
+            <section id="latest">
+                <h2 data-i18n="latest_posts">最新文章</h2>
+                <div id="latest-list" class="latest-list" aria-busy="true"></div>
+                <template id="latest-template">
+                    <a class="latest-card" target="_blank" rel="noopener">
+                        <img alt="" loading="lazy" decoding="async">
+                        <div>
+                            <span class="post-date"></span>
+                            <h3></h3>
+                        </div>
+                    </a>
+                </template>
+                <a class="button" href="?view=travel" data-route data-i18n="view_all_posts">看全部文章</a>
+            </section>
+
             <section id="gallery">
                 <h2 data-i18n="gallery_title">相簿</h2>
-                <div class="gallery-wrapper">
+                <div class="gallery-wrapper" id="gallery-wrapper">
                     <div class="gallery-marquee">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczNJxSPXC_qp9w-DR8tQUNNQfUxB7G4wBhQcqn_sMyAJ2WHL6-a0ZkMtBbS612-HVNoESf7EbyLzDzn7toApgLrHc5aCEaTzcDhSbwnCTJH9T2ChlkKcqwSRvIor0AFRxape_ZsXORiAYI27wFgSBlI-GQ=w1153-h649-s-no-gm?authuser=0" alt="自訂圖片" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczNcmcEIsGoe8pHZM202CCvXNk0g4mu6l8f7-DRV2RyzYvBlN8QGDEpB7cfOrhZNY2-WrFerZ8HXvsE-Lef-O5Bs5jvazTz_pUvrWRVUUDCZsBNa8ie0zUV75gRotx4W10FnaO8lF_uhe2VPnedbUO_G6A=w1225-h919-s-no-gm?authuser=0" alt="圖片2" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczONK3sXHB9bpPpRa7tx7QrScdSOtJkVuzZAt-8aeubEG8whqhlMtLCvqomMmNW8WYW1wSjDe33ynxO4BrnuZDVZL3LDYFpD1xwm1z98wB-Tc0t27Lqy1oB0eZuEqGxtfSVGN8HIyCYuKKdZNEG5h_weRg=w662-h883-s-no" alt="圖片2" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMks49RqLSLwSNGteKdBd83kRl8hDyCiQc2ao7U0eujShXioGmB2HFLZS74my6ZaokEf-_7ogxqIDDpCy3qqvUlwWTSakM-0wJHMvfKfnE4AMa632wJy3zLF5331pU1nQU7D65hwgwg1WS_ajJx35TE8g=w689-h919-s-no-gm?authuser=0" alt="圖片3" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOQpUYZr5J40kIVzCKHPTKXV2ggdrTQ-dhQM1QOljs13JH6UHisrN7geU8bFm8CVGp8jWu6BsDEa-mOvw-knXrnMZdIUmfrqeG1Nw1ZsGJP_ULBLJH077mWxwJPtb-n3fZ7_vxi01DzGmdS0KZxqP9JDg=w517-h919-s-no-gm?authuser=0" alt="圖片4" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczNrQt1sCser_sduMhGeGRjlbg8xSaE2Q6rEFbALl4KBgZhYbxJdO-FJUGkdmAthJBgj7NOE1Pu0bl8XB7ZgE3yXCBlLb4XXOD3wKVyovE7yG0eHW-R_hVRCK6jVpaMc_-e1rguZL16psLyusvxPZMKLgQ=w1153-h865-s-no-gm?authuser=0" alt="自訂圖片" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczNZi2ask4E6Mi5mJ75_4naa5p7jS96DkQIpAMRG6tS4tt2bgn-LEqAUVETvNpNvGEp0u_dGbrgYeJPkguZqvbonLx2GpHNf3fAvD8wYV-5_waLJ2j56DXtDEFVbRe7cRraEWhCPIVLgn6jWO4vo7IuGkg=w517-h919-s-no-gm?authuser=0" alt="圖片2" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPNL0ZDYJWvJEq_3CyJ0e7mRIze8mwAF5L9bIjsi-8liSN7WU_-uycCNQsNQe9Fkh7E01C9ay2JptTpRxiXMCazueuAx_quks8pPfYv30iRO80a4ZXJInVyP_U3tUg0hHIL_KAH0atyYHxJhdhowg4E=w255-h191-s-no-gm?authuser=0" alt="圖片3" loading="lazy">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w255-h191-s-no-gm?authuser=0" alt="圖片4" loading="lazy">
+                        <button class="gallery-item" aria-label="放大照片 1" data-i18n-label="open_photo" data-n="1"><img src="https://lh3.googleusercontent.com/pw/AP1GczNJxSPXC_qp9w-DR8tQUNNQfUxB7G4wBhQcqn_sMyAJ2WHL6-a0ZkMtBbS612-HVNoESf7EbyLzDzn7toApgLrHc5aCEaTzcDhSbwnCTJH9T2ChlkKcqwSRvIor0AFRxape_ZsXORiAYI27wFgSBlI-GQ=w1153-h649-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 2" data-i18n-label="open_photo" data-n="2"><img src="https://lh3.googleusercontent.com/pw/AP1GczNcmcEIsGoe8pHZM202CCvXNk0g4mu6l8f7-DRV2RyzYvBlN8QGDEpB7cfOrhZNY2-WrFerZ8HXvsE-Lef-O5Bs5jvazTz_pUvrWRVUUDCZsBNa8ie0zUV75gRotx4W10FnaO8lF_uhe2VPnedbUO_G6A=w1225-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 3" data-i18n-label="open_photo" data-n="3"><img src="https://lh3.googleusercontent.com/pw/AP1GczONK3sXHB9bpPpRa7tx7QrScdSOtJkVuzZAt-8aeubEG8whqhlMtLCvqomMmNW8WYW1wSjDe33ynxO4BrnuZDVZL3LDYFpD1xwm1z98wB-Tc0t27Lqy1oB0eZuEqGxtfSVGN8HIyCYuKKdZNEG5h_weRg=w662-h883-s-no" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 4" data-i18n-label="open_photo" data-n="4"><img src="https://lh3.googleusercontent.com/pw/AP1GczMks49RqLSLwSNGteKdBd83kRl8hDyCiQc2ao7U0eujShXioGmB2HFLZS74my6ZaokEf-_7ogxqIDDpCy3qqvUlwWTSakM-0wJHMvfKfnE4AMa632wJy3zLF5331pU1nQU7D65hwgwg1WS_ajJx35TE8g=w689-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 5" data-i18n-label="open_photo" data-n="5"><img src="https://lh3.googleusercontent.com/pw/AP1GczOQpUYZr5J40kIVzCKHPTKXV2ggdrTQ-dhQM1QOljs13JH6UHisrN7geU8bFm8CVGp8jWu6BsDEa-mOvw-knXrnMZdIUmfrqeG1Nw1ZsGJP_ULBLJH077mWxwJPtb-n3fZ7_vxi01DzGmdS0KZxqP9JDg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 6" data-i18n-label="open_photo" data-n="6"><img src="https://lh3.googleusercontent.com/pw/AP1GczNrQt1sCser_sduMhGeGRjlbg8xSaE2Q6rEFbALl4KBgZhYbxJdO-FJUGkdmAthJBgj7NOE1Pu0bl8XB7ZgE3yXCBlLb4XXOD3wKVyovE7yG0eHW-R_hVRCK6jVpaMc_-e1rguZL16psLyusvxPZMKLgQ=w1153-h865-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 7" data-i18n-label="open_photo" data-n="7"><img src="https://lh3.googleusercontent.com/pw/AP1GczNZi2ask4E6Mi5mJ75_4naa5p7jS96DkQIpAMRG6tS4tt2bgn-LEqAUVETvNpNvGEp0u_dGbrgYeJPkguZqvbonLx2GpHNf3fAvD8wYV-5_waLJ2j56DXtDEFVbRe7cRraEWhCPIVLgn6jWO4vo7IuGkg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 8" data-i18n-label="open_photo" data-n="8"><img src="https://lh3.googleusercontent.com/pw/AP1GczPNL0ZDYJWvJEq_3CyJ0e7mRIze8mwAF5L9bIjsi-8liSN7WU_-uycCNQsNQe9Fkh7E01C9ay2JptTpRxiXMCazueuAx_quks8pPfYv30iRO80a4ZXJInVyP_U3tUg0hHIL_KAH0atyYHxJhdhowg4E=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 9" data-i18n-label="open_photo" data-n="9"><img src="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
                     </div>
                 </div>
+                <button id="gallery-toggle" class="button" aria-controls="gallery-wrapper"></button>
             </section>
 
             <section id="instagram" class="instagram-section">
@@ -1453,62 +883,57 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
             <section id="contact">
                 <h2 data-i18n="contact_us_title">聯絡偶</h2>
                 <p>
-                    <a href="https://github.com/mygodcatisfat" target="_blank" rel="noopener">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" loading="lazy" width="30" style="vertical-align: middle; margin-right: 8px;">
+                    <a class="contact-link" href="https://github.com/mygodcatisfat" target="_blank" rel="noopener">
+                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" loading="lazy" width="30" class="contact-github">
                     </a>
-                    <a href="https://www.instagram.com/the_crab_wolf?igsh=Z29mYTlhcjFxdmp1&utm_source=qr" target="_blank" rel="noopener">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram" loading="lazy" width="30" style="vertical-align: middle;">
+                    <a class="contact-link" href="https://www.instagram.com/the_crab_wolf?igsh=Z29mYTlhcjFxdmp1&utm_source=qr" target="_blank" rel="noopener">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram" loading="lazy" width="30">
                     </a>
                 </p>
             </section>
         </main>
 
         <main id="view-travel" hidden>
-            <nav>
-                <a href="./" data-route data-i18n="back_to_home">回到首頁</a>
-                <a href="?view=travel" data-route data-i18n="blog_home">網誌首頁</a>
-                <a href="#latest-posts-section" data-i18n="latest_posts">最新文章</a>
-            </nav>
+            <section id="latest-posts-section" class="blog-layout">
+                <form id="search-form" class="blog-widget blog-search" role="search">
+                    <input type="search" id="search-input" enterkeyhint="search" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字...">
+                    <button id="search-btn" aria-label="搜尋" data-i18n-label="search_button">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </form>
+                <aside class="blog-widget blog-tags" aria-labelledby="tags-title">
+                    <div class="tags-header">
+                        <h2 id="tags-title">Hashtags</h2>
+                        <button id="toggle-tags" class="text-button" aria-expanded="false" aria-controls="hashtag-list" hidden></button>
+                    </div>
+                    <div id="hashtag-list"></div>
+                </aside>
+                <div class="blog-posts">
+                    <div class="results-header">
+                        <h2 id="dynamic-post-title" tabindex="-1" aria-live="polite">最新文章</h2>
+                        <button id="clear-filter" class="text-button" data-i18n="clear_filter" hidden>清除篩選 ✕</button>
+                    </div>
 
-            <section id="latest-posts-section" class="container mx-auto my-12 px-6 grid grid-cols-1 md:grid-cols-3 gap-12">
-                <div class="md:col-span-2">
-                    <h2 class="text-4xl font-bold mb-8 text-center md:text-left text-gray-800" id="dynamic-post-title" data-i18n="latest_posts">最新文章</h2>
-
-                    <div id="blog-posts-container" aria-live="polite" aria-busy="true"></div>
+                    <div id="blog-posts-container" aria-busy="true"></div>
                     <template id="post-template">
                         <article class="post-card">
-                            <img class="w-full aspect-square rounded-lg mb-6 shadow-md bg-white hover:shadow-lg transition duration-300" alt="" loading="lazy" decoding="async">
+                            <a class="post-photo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                                <img alt="" loading="lazy" decoding="async">
+                            </a>
                             <div class="post-content">
-                                <span class="post-date text-sm text-gray-500 mb-2 block"></span>
-                                <h3 class="text-3xl font-semibold text-gray-900 mb-4"></h3>
-                                <p class="text-gray-700 leading-relaxed mb-4"></p>
-                                <a class="text-indigo-600 hover:text-indigo-800 font-bold transition duration-300" target="_blank" rel="noopener"></a>
-                                <div class="post-tags mt-4 flex flex-wrap gap-2"></div>
+                                <span class="post-date"></span>
+                                <h3><a target="_blank" rel="noopener"></a></h3>
+                                <p></p>
+                                <a class="read-more" target="_blank" rel="noopener"></a>
+                                <div class="post-tags"></div>
                             </div>
                         </article>
                     </template>
 
-                    <div class="text-center mt-8">
-                        <button id="load-more-posts" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-full shadow-md transition duration-300 ease-in-out" data-i18n="load_more_posts">
-                            載入更多文章
-                        </button>
+                    <div class="load-more">
+                        <button id="load-more-posts" class="button" data-i18n="load_more_posts">載入更多文章</button>
                     </div>
                 </div>
-                <aside class="md:col-span-1">
-                    <div class="sidebar-widget">
-                        <h3 data-i18n="search_blog_title">搜尋網誌</h3>
-                        <div class="relative">
-                            <input type="text" id="search-input" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字..." class="w-full pr-10">
-                            <button id="search-btn" aria-label="搜尋" data-i18n-label="search_button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-indigo-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="sidebar-widget">
-                        <h3>Hashtags</h3>
-                        <div id="hashtag-list" class="flex flex-wrap gap-2"></div>
-                    </div>
-                </aside>
             </section>
         </main>
 
@@ -1522,12 +947,23 @@ body.dark-mode .sidebar-widget ul li a:hover { color: var(--dark-mode-toggle-bg)
         </footer>
     </div>
 
-    <div id="memberOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayName" tabindex="-1">
+    <dialog id="memberOverlay" aria-labelledby="overlayName">
+        <button class="dialog-button dialog-close" aria-label="關閉" data-i18n-label="close">✕</button>
         <div id="overlayContent">
             <img id="overlayImg" alt="">
             <div id="overlayText"></div>
         </div>
-    </div>
+    </dialog>
+
+    <dialog id="photoDialog" aria-label="相簿" data-i18n-label="gallery_title">
+        <button class="dialog-button dialog-close" aria-label="關閉" data-i18n-label="close">✕</button>
+        <button id="previousPhoto" class="dialog-button" aria-label="上一張" data-i18n-label="previous_photo">‹</button>
+        <figure>
+            <img id="photoImage" alt="">
+            <figcaption id="photoCount" aria-live="polite"></figcaption>
+        </figure>
+        <button id="nextPhoto" class="dialog-button" aria-label="下一張" data-i18n-label="next_photo">›</button>
+    </dialog>
 
     <button id="back-to-top" aria-label="回到最上方" data-i18n-label="back_to_top">▲</button>
 
@@ -1537,9 +973,18 @@ const TRANSLATION_URLS = [
     'https://raw.githubusercontent.com/mygodcatisfat/mygodcatisfat.github.io/refs/heads/main/translations.json'
 ];
 const FALLBACK_TEXT = {
-    search_result_title_without_keyword: '總共搜尋到{n}篇熱門文章',
-    search_result_title_with_keyword: '總共搜尋到{n}篇{keyword}相關熱門文章',
-    read_more: '閱讀更多',
+    all_posts_title: '全部文章（{n}）',
+    filtered_posts_title: '「{keyword}」相關文章（{n}）',
+    read_on_instagram: '在 Instagram 閱讀 ↗',
+    no_posts: '找不到「{keyword}」的文章，換個關鍵字試試看。',
+    category_empty: '「{keyword}」的文章還在籌備中，敬請期待！',
+    view_all_posts: '看全部文章',
+    show_all_tags: '顯示全部（{n}）',
+    show_fewer_tags: '收合',
+    gallery_pause: '⏸ 暫停輪播',
+    gallery_play: '▶ 繼續輪播',
+    real_name: '本名',
+    nickname: '綽號',
     blog_load_error: '文章載入失敗，請檢查網路連線後再試一次。',
     retry: '重新載入',
     view_count_error: '無法載入'
@@ -1597,7 +1042,7 @@ function applyTranslations() {
     });
 
     document.querySelectorAll('[data-i18n-label]').forEach(element => {
-        const text = translate(element.dataset.i18nLabel);
+        const text = translate(element.dataset.i18nLabel, { n: element.dataset.n });
         if (text) element.setAttribute('aria-label', text);
     });
 }
@@ -1608,36 +1053,39 @@ function selectLanguage(lang) {
     document.documentElement.lang = lang;
     writeStorage('selectedLanguage', lang);
     applyTranslations();
+    updateGalleryButton();
+    updateTagToggle();
     refreshBlog();
 }
 
-const translationsReady = loadTranslations().then(() => {
-    selectLanguage(readStorage('selectedLanguage') || 'zh-Hant');
-});
-
+const darkModeButton = document.getElementById('darkModeButton');
 const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)');
+
+function updateDarkModeButton() {
+    darkModeButton.setAttribute('aria-pressed', document.body.classList.contains('dark-mode'));
+}
+updateDarkModeButton();
 
 function toggleDarkMode() {
     const enabled = document.body.classList.toggle('dark-mode');
     writeStorage('dark-mode', enabled);
+    updateDarkModeButton();
 }
 
 systemDarkMode.addEventListener('change', e => {
     if (readStorage('dark-mode') === null) {
         document.body.classList.toggle('dark-mode', e.matches);
+        updateDarkModeButton();
     }
 });
 
 const sidebar = document.getElementById('sidebar');
 const sidebarOverlay = document.querySelector('.sidebar-overlay');
 const hamburgerButton = document.getElementById('hamburgerButton');
-const languageOptions = document.getElementById('languageOptions');
-const languageButton = document.getElementById('languageButton');
 
 function openSidebar() {
     sidebar.classList.add('open');
     sidebarOverlay.classList.add('active');
-    hamburgerButton.style.display = 'none';
     sidebar.focus({ preventScroll: true });
 }
 
@@ -1646,14 +1094,7 @@ function closeSidebar() {
     const hadFocus = sidebar.contains(document.activeElement);
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('active');
-    hamburgerButton.style.display = '';
-    setLanguageMenu(false);
     if (hadFocus) setTimeout(() => hamburgerButton.focus({ preventScroll: true }));
-}
-
-function setLanguageMenu(open) {
-    languageOptions.classList.toggle('open', open);
-    languageButton.setAttribute('aria-expanded', open);
 }
 
 function expandSection(section) {
@@ -1666,26 +1107,16 @@ function expandSection(section) {
 
 hamburgerButton.addEventListener('click', openSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
-document.getElementById('darkModeButton').addEventListener('click', toggleDarkMode);
+darkModeButton.addEventListener('click', toggleDarkMode);
+document.getElementById('languageToggle').addEventListener('click', () => {
+    selectLanguage(currentLanguage === 'en' ? 'zh-Hant' : 'en');
+});
 
 document.querySelectorAll('button.menu-title').forEach(button => {
     button.addEventListener('click', () => {
         const section = button.parentElement;
         expandSection(section.classList.contains('expanded') ? null : section);
-        setLanguageMenu(false);
     });
-});
-
-languageButton.addEventListener('click', () => {
-    setLanguageMenu(!languageOptions.classList.contains('open'));
-    expandSection(null);
-});
-
-languageOptions.addEventListener('click', e => {
-    const option = e.target.closest('[data-lang]');
-    if (!option) return;
-    selectLanguage(option.dataset.lang);
-    closeSidebar();
 });
 
 function animateScroll(targetY, duration) {
@@ -1703,16 +1134,29 @@ function animateScroll(targetY, duration) {
     requestAnimationFrame(step);
 }
 
+const header = document.querySelector('header');
+
+function scrollToElement(element, duration) {
+    animateScroll(element.getBoundingClientRect().top + window.scrollY - header.offsetHeight, duration);
+}
+
 document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', e => {
         const target = document.getElementById(anchor.hash.slice(1));
         if (!target) return;
         e.preventDefault();
-        animateScroll(target.getBoundingClientRect().top + window.scrollY, 1000);
+        scrollToElement(target, 800);
     });
 });
 
-document.getElementById('back-to-top').addEventListener('click', () => animateScroll(0, 800));
+const backToTop = document.getElementById('back-to-top');
+backToTop.addEventListener('click', () => animateScroll(0, 800));
+
+function updateBackToTop() {
+    backToTop.classList.toggle('visible', window.scrollY > window.innerHeight);
+}
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+updateBackToTop();
 
 function whenNear(element, callback) {
     const observer = new IntersectionObserver(entries => {
@@ -1723,17 +1167,113 @@ function whenNear(element, callback) {
     observer.observe(element);
 }
 
-const marquee = document.querySelector('.gallery-marquee');
-marquee.append(...[...marquee.children].map(image => {
-    const copy = new Image();
-    copy.loading = 'lazy';
-    copy.alt = '';
+const GALLERY_DURATION = 45000;
+const PHOTO_SIZE = 1200;
+const gallery = document.getElementById('gallery-wrapper');
+const marquee = gallery.querySelector('.gallery-marquee');
+const galleryToggle = document.getElementById('gallery-toggle');
+const photos = [...marquee.querySelectorAll('img')].map(image => image.src);
+let galleryAnimation = null;
+
+marquee.append(...[...marquee.children].map((item, index) => {
+    const copy = document.createElement('button');
+    const image = new Image();
+    copy.className = item.className;
+    copy.dataset.n = index + 1;
+    copy.tabIndex = -1;
     copy.setAttribute('aria-hidden', 'true');
-    copy.src = image.src;
+    image.loading = 'lazy';
+    image.alt = '';
+    image.src = photos[index];
+    copy.append(image);
     return copy;
 }));
-whenNear(marquee.parentElement, () => {
-    [...marquee.children].forEach(image => { image.loading = 'eager'; });
+
+function galleryLoopWidth() {
+    return marquee.children[photos.length].offsetLeft - marquee.children[0].offsetLeft;
+}
+
+function updateGalleryButton() {
+    galleryToggle.textContent = translate(galleryAnimation ? 'gallery_pause' : 'gallery_play');
+}
+
+function playGallery() {
+    const width = galleryLoopWidth();
+    const progress = (gallery.scrollLeft % width) / width;
+    gallery.scrollLeft = 0;
+    galleryAnimation = marquee.animate(
+        [{ transform: 'none' }, { transform: 'translateX(calc(-50% - 0.5rem))' }],
+        { duration: GALLERY_DURATION, iterations: Infinity }
+    );
+    galleryAnimation.currentTime = progress * GALLERY_DURATION;
+    updateGalleryButton();
+}
+
+function pauseGallery() {
+    if (!galleryAnimation) return;
+    const progress = (galleryAnimation.currentTime % GALLERY_DURATION) / GALLERY_DURATION;
+    galleryAnimation.cancel();
+    galleryAnimation = null;
+    gallery.scrollLeft += progress * galleryLoopWidth();
+    updateGalleryButton();
+}
+
+galleryToggle.addEventListener('click', () => galleryAnimation ? pauseGallery() : playGallery());
+gallery.addEventListener('mouseenter', () => galleryAnimation?.pause());
+gallery.addEventListener('mouseleave', () => galleryAnimation?.play());
+gallery.addEventListener('touchstart', pauseGallery, { passive: true });
+gallery.addEventListener('wheel', e => {
+    if (e.deltaX || e.shiftKey) pauseGallery();
+}, { passive: true });
+gallery.addEventListener('focusin', e => {
+    if (!e.target.matches(':focus-visible')) return;
+    pauseGallery();
+    e.target.scrollIntoView({ block: 'nearest', inline: 'center' });
+});
+updateGalleryButton();
+
+whenNear(gallery, () => {
+    marquee.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+    if (!prefersReducedMotion.matches) playGallery();
+});
+
+const photoDialog = document.getElementById('photoDialog');
+const photoImage = document.getElementById('photoImage');
+let currentPhoto = 0;
+let touchStartX = null;
+
+function showPhoto(index) {
+    currentPhoto = (index + photos.length) % photos.length;
+    const label = `${currentPhoto + 1} / ${photos.length}`;
+    photoImage.onerror = () => {
+        photoImage.onerror = null;
+        photoImage.src = photos[currentPhoto];
+    };
+    photoImage.src = resizedImage(photos[currentPhoto], PHOTO_SIZE, true);
+    photoImage.alt = label;
+    document.getElementById('photoCount').textContent = label;
+}
+
+marquee.addEventListener('click', e => {
+    const item = e.target.closest('.gallery-item');
+    if (!item) return;
+    showPhoto(item.dataset.n - 1);
+    photoDialog.showModal();
+});
+document.getElementById('previousPhoto').addEventListener('click', () => showPhoto(currentPhoto - 1));
+document.getElementById('nextPhoto').addEventListener('click', () => showPhoto(currentPhoto + 1));
+photoDialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') showPhoto(currentPhoto - 1);
+    if (e.key === 'ArrowRight') showPhoto(currentPhoto + 1);
+});
+photoDialog.addEventListener('touchstart', e => {
+    touchStartX = e.touches.length === 1 ? e.touches[0].clientX : null;
+}, { passive: true });
+photoDialog.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const distance = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(distance) > 50) showPhoto(currentPhoto + (distance < 0 ? 1 : -1));
 });
 
 const title = document.getElementById('animated-title');
@@ -1747,43 +1287,53 @@ title.addEventListener('animationend', () => title.classList.remove('rubber-band
 const memberOverlay = document.getElementById('memberOverlay');
 const overlayImg = document.getElementById('overlayImg');
 const overlayText = document.getElementById('overlayText');
-let activeCard = null;
+let finishTyping = () => {};
 
 function typeWriter(text, element, speed) {
-    if (prefersReducedMotion.matches) {
-        element.textContent = text;
-        return;
-    }
+    const typed = document.createElement('span');
+    const rest = document.createElement('span');
     const characters = [...text];
-    const type = () => {
-        if (!characters.length || !element.isConnected) return;
-        element.textContent += characters.shift();
-        setTimeout(type, speed);
+    let count = prefersReducedMotion.matches ? characters.length : 0;
+    let timer = null;
+    const render = () => {
+        typed.textContent = characters.slice(0, count).join('');
+        rest.textContent = characters.slice(count).join('');
     };
-    type();
+    rest.className = 'untyped';
+    element.replaceChildren(typed, rest);
+    render();
+    timer = setInterval(() => {
+        if (count >= characters.length || !element.isConnected) {
+            clearInterval(timer);
+            return;
+        }
+        count++;
+        render();
+    }, speed);
+    finishTyping = () => {
+        count = characters.length;
+        render();
+    };
 }
 
 function openMember(card) {
     const image = card.querySelector('img');
+    const texts = [...card.querySelectorAll('p')].map(p => p.textContent);
     const name = document.createElement('h2');
-    const description = document.createElement('div');
+    const facts = document.createElement('dl');
+    const description = document.createElement('p');
     name.id = 'overlayName';
     name.textContent = card.querySelector('h3').textContent;
+    texts.slice(0, -1).forEach((text, index) => {
+        const item = document.createElement(index % 2 ? 'dd' : 'dt');
+        item.textContent = text;
+        facts.append(item);
+    });
     overlayImg.src = image.src;
     overlayImg.alt = image.alt;
-    overlayText.replaceChildren(name, description);
-    activeCard = card;
-    memberOverlay.style.display = 'flex';
-    memberOverlay.focus({ preventScroll: true });
-    typeWriter([...card.querySelectorAll('p')].map(p => p.textContent).join('\n'), description, 36);
-}
-
-function closeMember() {
-    if (!activeCard) return;
-    memberOverlay.style.display = 'none';
-    overlayText.replaceChildren();
-    activeCard.focus({ preventScroll: true });
-    activeCard = null;
+    overlayText.replaceChildren(name, facts, description);
+    memberOverlay.showModal();
+    typeWriter(texts.at(-1), description, 25);
 }
 
 document.querySelectorAll('.member-card').forEach(card => {
@@ -1794,26 +1344,29 @@ document.querySelectorAll('.member-card').forEach(card => {
         openMember(card);
     });
 });
-memberOverlay.addEventListener('click', closeMember);
+overlayText.addEventListener('click', () => finishTyping());
+
+document.querySelectorAll('dialog').forEach(dialog => {
+    dialog.addEventListener('click', e => {
+        if (e.target === dialog || e.target.closest('.dialog-close')) dialog.close();
+    });
+});
 
 document.addEventListener('keydown', e => {
-    if (activeCard) {
-        if (e.key === 'Escape') closeMember();
-        if (e.key === 'Tab') e.preventDefault();
-        return;
-    }
     if (e.key === 'Escape') closeSidebar();
 });
 
 const PAGE_SIZE = 5;
 const POST_IMAGE_SIZE = 640;
+const VISIBLE_TAGS = 12;
 const blog = {
     posts: [],
     filtered: [],
     shown: 0,
-    keyword: '',
+    q: '',
     tag: '',
-    category: ''
+    category: '',
+    tagsExpanded: false
 };
 
 const categoryToKeyword = {
@@ -1830,6 +1383,12 @@ const postsContainer = document.getElementById('blog-posts-container');
 const postTemplate = document.getElementById('post-template');
 const loadMoreButton = document.getElementById('load-more-posts');
 const searchInput = document.getElementById('search-input');
+const resultsTitle = document.getElementById('dynamic-post-title');
+const clearFilterButton = document.getElementById('clear-filter');
+const tagList = document.getElementById('hashtag-list');
+const tagToggle = document.getElementById('toggle-tags');
+const latestList = document.getElementById('latest-list');
+const latestTemplate = document.getElementById('latest-template');
 
 function categoryName(category) {
     return translate(category.replaceAll('-', '_')) || categoryToKeyword[category];
@@ -1848,10 +1407,11 @@ function safeUrl(value) {
     }
 }
 
-function resizedImage(url) {
+function resizedImage(url, size, byLongestSide = false) {
     return url.replace(/=w(\d+)-h(\d+)/, (match, width, height) => {
-        const scale = POST_IMAGE_SIZE / Math.min(width, height);
-        return scale < 1 ? `=w${Math.round(width * scale)}-h${Math.round(height * scale)}` : match;
+        const side = byLongestSide ? Math.max(width, height) : Math.min(width, height);
+        const scale = size / side;
+        return byLongestSide || scale < 1 ? `=w${Math.round(width * scale)}-h${Math.round(height * scale)}` : match;
     });
 }
 
@@ -1859,47 +1419,100 @@ function splitTags(post) {
     return (post.tag || '').split(',').map(tag => tag.trim().replace(/^#/, '')).filter(Boolean);
 }
 
+function setPhoto(image, post) {
+    const original = safeUrl(post['圖片連結']);
+    if (!original) return;
+    image.addEventListener('error', () => { image.src = original; }, { once: true });
+    image.src = resizedImage(original, POST_IMAGE_SIZE);
+}
+
+function postDate(post) {
+    return `${post['日期'] || ''} · ${postField(post, 'place', '地區')}`;
+}
+
+function createTagButton(tag) {
+    const button = document.createElement('button');
+    const label = document.createElement('span');
+    button.className = 'tag-button';
+    button.dataset.tag = tag;
+    button.setAttribute('aria-pressed', tag === blog.tag);
+    label.className = 'tag';
+    label.textContent = tag;
+    button.append(label);
+    return button;
+}
+
 function createPost(post) {
     const card = postTemplate.content.cloneNode(true);
     const image = card.querySelector('img');
-    const link = card.querySelector('a');
-    const original = safeUrl(post['圖片連結']);
+    const readMore = card.querySelector('.read-more');
     const href = safeUrl(post['文章連結']);
 
     image.alt = post['圖片註解'] || postField(post, 'title', '文章標題');
-    if (original) {
-        image.addEventListener('error', () => { image.src = original; }, { once: true });
-        image.src = resizedImage(original);
-    }
-    card.querySelector('.post-date').textContent = `${post['日期'] || ''} · ${postField(post, 'place', '地區')}`;
-    card.querySelector('h3').textContent = postField(post, 'title', '文章標題');
+    setPhoto(image, post);
+    card.querySelector('.post-date').textContent = postDate(post);
+    card.querySelector('h3 a').textContent = postField(post, 'title', '文章標題');
     card.querySelector('p').textContent = postField(post, 'summary', '文章摘要');
+    readMore.textContent = translate('read_on_instagram');
+    card.querySelector('.post-tags').append(...splitTags(post).map(createTagButton));
     if (href) {
-        link.href = href;
-        link.textContent = `${translate('read_more')} →`;
+        card.querySelectorAll('a').forEach(link => { link.href = href; });
     } else {
-        link.remove();
+        readMore.remove();
     }
-    card.querySelector('.post-tags').append(...splitTags(post).map(tag => {
-        const label = document.createElement('span');
-        label.className = 'tag';
-        label.textContent = tag;
-        return label;
-    }));
     return card;
+}
+
+function renderLatest() {
+    latestList.replaceChildren(...blog.posts.slice(0, 3).map(post => {
+        const card = latestTemplate.content.cloneNode(true);
+        const href = safeUrl(post['文章連結']);
+        if (href) card.querySelector('a').href = href;
+        setPhoto(card.querySelector('img'), post);
+        card.querySelector('.post-date').textContent = postDate(post);
+        card.querySelector('h3').textContent = postField(post, 'title', '文章標題');
+        return card;
+    }));
+    latestList.removeAttribute('aria-busy');
+}
+
+function filterName() {
+    return blog.category ? categoryName(blog.category) : blog.q || blog.tag;
+}
+
+function createMessage(text, action) {
+    const box = document.createElement('div');
+    const message = document.createElement('p');
+    box.className = 'blog-message';
+    message.textContent = text;
+    action.classList.add('button');
+    box.append(message, action);
+    return box;
+}
+
+function showEmpty() {
+    const button = document.createElement('button');
+    button.textContent = translate('view_all_posts');
+    button.addEventListener('click', () => filterBlog());
+    const key = blog.category ? 'category_empty' : 'no_posts';
+    postsContainer.replaceChildren(createMessage(translate(key, { keyword: filterName() }), button));
 }
 
 function showPosts(count) {
     const next = blog.filtered.slice(blog.shown, blog.shown + count);
     postsContainer.append(...next.map(createPost));
     blog.shown += next.length;
-    loadMoreButton.style.display = blog.shown >= blog.filtered.length ? 'none' : '';
+    loadMoreButton.hidden = blog.shown >= blog.filtered.length;
 }
 
-function updateBlogTitle() {
-    const keyword = blog.category ? categoryName(blog.category) : blog.keyword || blog.tag;
-    const key = keyword ? 'search_result_title_with_keyword' : 'search_result_title_without_keyword';
-    document.getElementById('dynamic-post-title').textContent = translate(key, { n: blog.filtered.length, keyword });
+function renderPosts(count) {
+    const keyword = filterName();
+    blog.shown = 0;
+    postsContainer.replaceChildren();
+    showPosts(count);
+    if (!blog.filtered.length) showEmpty();
+    resultsTitle.textContent = translate(keyword ? 'filtered_posts_title' : 'all_posts_title', { n: blog.filtered.length, keyword });
+    clearFilterButton.hidden = !keyword;
 }
 
 function relatedKeywords(keyword) {
@@ -1923,65 +1536,80 @@ function searchPosts(keyword) {
     });
 }
 
-function showBlog({ keyword = '', tag = '', category = '' }) {
-    keyword = keyword.trim();
-    if (!Object.hasOwn(categoryToKeyword, category)) category = '';
-    Object.assign(blog, { keyword, tag, category, shown: 0 });
+function postsInCategory(category) {
+    const keyword = categoryToKeyword[category];
+    if (category === 'food-reviews') return searchPosts(keyword);
+    return blog.posts.filter(post => (post['地區'] || '').includes(keyword));
+}
 
-    if (category === 'food-reviews') {
-        blog.filtered = searchPosts(categoryToKeyword[category]);
-    } else if (category) {
-        blog.filtered = blog.posts.filter(post => (post['地區'] || '').includes(categoryToKeyword[category]));
-    } else if (keyword) {
-        blog.filtered = searchPosts(keyword);
+function showBlog({ q, tag, category }) {
+    Object.assign(blog, { q, tag, category });
+    searchInput.value = q;
+
+    if (category) {
+        blog.filtered = postsInCategory(category);
+    } else if (q) {
+        blog.filtered = searchPosts(q);
     } else if (tag) {
         blog.filtered = blog.posts.filter(post => splitTags(post).includes(tag));
     } else {
         blog.filtered = blog.posts;
     }
 
-    postsContainer.replaceChildren();
     postsContainer.removeAttribute('aria-busy');
-    showPosts(PAGE_SIZE);
-    updateBlogTitle();
+    renderPosts(PAGE_SIZE);
+    updateTags();
 }
 
 function refreshBlog() {
     if (!blog.posts.length) return;
-    const count = Math.max(blog.shown, PAGE_SIZE);
-    blog.shown = 0;
-    postsContainer.replaceChildren();
-    showPosts(count);
-    updateBlogTitle();
+    renderLatest();
+    if (blog.shown || clearFilterButton.hidden === false) renderPosts(Math.max(blog.shown, PAGE_SIZE));
 }
 
 function renderTags() {
-    const tags = [...new Set(blog.posts.flatMap(splitTags))].sort();
-    document.getElementById('hashtag-list').replaceChildren(...tags.map(tag => {
-        const button = document.createElement('button');
-        button.className = 'tag px-3 py-1 bg-yellow-200 hover:bg-yellow-300 rounded-full font-semibold transition';
-        button.textContent = tag;
-        button.addEventListener('click', () => showBlog({ tag }));
-        return button;
-    }));
+    const counts = new Map();
+    blog.posts.flatMap(splitTags).forEach(tag => counts.set(tag, (counts.get(tag) || 0) + 1));
+    const tags = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+    tagList.replaceChildren(...tags.map(createTagButton));
+    updateTags();
 }
 
-function showBlogError() {
-    const message = document.createElement('p');
+function updateTags() {
+    [...tagList.children].forEach((button, index) => {
+        const selected = button.dataset.tag === blog.tag;
+        button.setAttribute('aria-pressed', selected);
+        button.hidden = !blog.tagsExpanded && index >= VISIBLE_TAGS && !selected;
+    });
+    tagList.classList.toggle('expanded', blog.tagsExpanded);
+    updateTagToggle();
+}
+
+function updateTagToggle() {
+    const count = tagList.children.length;
+    tagToggle.hidden = count <= VISIBLE_TAGS;
+    tagToggle.setAttribute('aria-expanded', blog.tagsExpanded);
+    tagToggle.textContent = translate(blog.tagsExpanded ? 'show_fewer_tags' : 'show_all_tags', { n: count });
+}
+
+function markEmptyCategories() {
+    document.querySelectorAll('.submenu-item .badge').forEach(badge => {
+        const category = new URLSearchParams(badge.parentElement.search).get('category');
+        badge.hidden = postsInCategory(category).length > 0;
+    });
+}
+
+function showLoadError(container) {
     const retry = document.createElement('button');
-    message.dataset.i18n = 'blog_load_error';
-    message.textContent = translate('blog_load_error');
     retry.dataset.i18n = 'retry';
     retry.textContent = translate('retry');
-    retry.className = 'retry-button';
+    retry.classList.add('retry-button');
     retry.addEventListener('click', applyRoute);
-    const box = document.createElement('div');
-    box.className = 'blog-error';
+    const box = createMessage(translate('blog_load_error'), retry);
     box.setAttribute('role', 'alert');
-    box.append(message, retry);
-    postsContainer.removeAttribute('aria-busy');
-    postsContainer.replaceChildren(box);
-    loadMoreButton.style.display = 'none';
+    box.firstChild.dataset.i18n = 'blog_load_error';
+    container.removeAttribute('aria-busy');
+    container.replaceChildren(box);
 }
 
 let blogReady = null;
@@ -1996,6 +1624,8 @@ function initBlog() {
     ]).then(([posts]) => {
         blog.posts = posts;
         renderTags();
+        markEmptyCategories();
+        renderLatest();
     }).catch(error => {
         blogReady = null;
         throw error;
@@ -2003,20 +1633,33 @@ function initBlog() {
     return blogReady;
 }
 
-const search = () => {
-    if (blog.posts.length) showBlog({ keyword: searchInput.value });
-};
+document.getElementById('search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    searchInput.blur();
+    filterBlog('q', searchInput.value.trim());
+});
 loadMoreButton.addEventListener('click', () => showPosts(PAGE_SIZE));
-document.getElementById('search-btn').addEventListener('click', search);
-searchInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.isComposing) search();
+clearFilterButton.addEventListener('click', () => filterBlog());
+tagToggle.addEventListener('click', () => {
+    blog.tagsExpanded = !blog.tagsExpanded;
+    updateTags();
+});
+document.getElementById('view-travel').addEventListener('click', e => {
+    const button = e.target.closest('.tag-button');
+    if (!button) return;
+    const { tag } = button.dataset;
+    filterBlog('tag', tag === blog.tag ? '' : tag);
 });
 
 function getRoute() {
     const params = new URLSearchParams(window.location.search);
-    const category = params.get('category') || '';
-    const view = category || params.get('view') === 'travel' ? 'travel' : 'home';
-    return { view, category };
+    const read = name => (params.get(name) || '').trim();
+    const requested = read('category');
+    const category = Object.hasOwn(categoryToKeyword, requested) ? requested : '';
+    const q = category ? '' : read('q');
+    const tag = category || q ? '' : read('tag');
+    const isTravel = params.get('view') === 'travel' || requested || q || tag;
+    return { view: isTravel ? 'travel' : 'home', category, q, tag };
 }
 
 function loadScript(src, integrity) {
@@ -2102,34 +1745,57 @@ function startParticles() {
 
 prefersReducedMotion.addEventListener('change', updateParticles);
 
+function updateCurrentLinks({ view, category, q, tag }) {
+    const current = category ? `?category=${category}` : '?view=travel';
+    document.querySelectorAll('#sidebar a[data-route], #nav-travel a[data-route]').forEach(link => {
+        const isCurrent = view === 'travel' && !q && !tag && link.getAttribute('href') === current;
+        if (isCurrent) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
+
 function applyRoute() {
-    const { view, category } = getRoute();
-    const isTravel = view === 'travel';
-    document.documentElement.dataset.view = view;
+    const route = getRoute();
+    const isTravel = route.view === 'travel';
+    const url = window.location.href;
+    document.documentElement.dataset.view = route.view;
     document.getElementById('view-home').hidden = isTravel;
     document.getElementById('view-travel').hidden = !isTravel;
+    updateCurrentLinks(route);
     updateParticles();
-    if (!isTravel) return;
+    updateBackToTop();
 
-    if (!document.querySelector('.menu-section.expanded')) {
+    if (isTravel && !document.querySelector('.menu-section.expanded')) {
         expandSection(document.getElementById('menu-travel'));
     }
-    const isCurrent = () => {
-        const route = getRoute();
-        return route.view === 'travel' && route.category === category;
-    };
-    initBlog().then(() => {
-        if (isCurrent()) showBlog(category ? { category } : {});
+    return initBlog().then(() => {
+        if (isTravel && window.location.href === url) showBlog(route);
     }).catch(error => {
         console.error('載入文章失敗:', error);
-        if (isCurrent()) showBlogError();
+        showLoadError(latestList);
+        showLoadError(postsContainer);
+        loadMoreButton.hidden = true;
     });
 }
 
 function navigate(url) {
-    history.pushState(null, '', url);
-    applyRoute();
-    window.scrollTo(0, 0);
+    if (new URL(url, window.location.href).href !== window.location.href) history.pushState(null, '', url);
+    return applyRoute();
+}
+
+function filterBlog(name, value) {
+    navigate(value ? `?${new URLSearchParams({ [name]: value })}` : '?view=travel').then(() => {
+        const { top } = resultsTitle.getBoundingClientRect();
+        if (top < header.offsetHeight || top > window.innerHeight / 2) {
+            scrollToElement(resultsTitle.parentElement, 400);
+        }
+        if (!document.activeElement || document.activeElement === document.body) {
+            resultsTitle.focus({ preventScroll: true });
+        }
+    });
 }
 
 document.addEventListener('click', e => {
@@ -2138,8 +1804,13 @@ document.addEventListener('click', e => {
     e.preventDefault();
     closeSidebar();
     navigate(link.getAttribute('href'));
+    window.scrollTo(0, 0);
 });
 window.addEventListener('popstate', applyRoute);
+
+const translationsReady = loadTranslations().then(() => {
+    selectLanguage(readStorage('selectedLanguage') || 'zh-Hant');
+});
 applyRoute();
 
 fetch('https://script.google.com/macros/s/AKfycbx_jf5ob0dHuH6af-wRM3zfP6HC6q5FnlYqORypGG3iH-Eill6RMtak8O-_TEdUBVTv/exec')

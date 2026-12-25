@@ -1,6 +1,6 @@
 {
   "zh-Hant": {
-    "page_title": "歡迎來到偶的小天地",
+    "page_title": "嘎豬窩｜歡迎來到偶的小天地",
     "sidebar_title": "🐺 狼狼的世界",
     "menu_daily_life": "狼的日常 | 生活",
     "daily_morning": "晨間時光",
@@ -201,6 +201,7 @@
     "close": "關閉",
     "toggle_language": "切換語言",
     "dark_mode": "夜間模式",
+    "search_all_posts": "改搜全部文章",
     "intro_title": "歡迎來到嘎豬窩",
     "intro_text": "嘎！偶是阿狼，和豬排、藍波、雞白一起住在嘎豬窩。這裡記錄偶們的旅遊、美食和日常。",
     "intro_button": "看旅遊食記",
@@ -454,6 +455,7 @@
     "close": "Close",
     "toggle_language": "Switch language",
     "dark_mode": "Dark mode",
+    "search_all_posts": "Search all posts",
     "intro_title": "Welcome to WPC",
     "intro_text": "Ga! I'm the wolf, living in WPC with Pork, Rambo and Ji-Bai. This is where we keep our travels, food and everyday life.",
     "intro_button": "Read Travel & Food",

@@ -6,8 +6,9 @@
     <title>嘎豬窩｜阿狼的旅遊紀錄與網誌分享</title>
     <link rel="canonical" href="https://mygodcatisfat.github.io/">
     <script>
-        const category = new URLSearchParams(location.search).get('category');
-        location.replace('./?' + (category ? 'category=' + encodeURIComponent(category) : 'view=travel'));
+        const params = new URLSearchParams(location.search);
+        if (!['category', 'tag', 'q'].some(name => params.get(name))) params.set('view', 'travel');
+        location.replace(`./?${params}`);
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=./?view=travel"></noscript>
 </head>

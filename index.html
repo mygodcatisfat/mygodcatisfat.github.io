@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net https://*.instagram.com https://*.cdninstagram.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.cdninstagram.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.instagram.com; frame-src https://*.instagram.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js https://*.instagram.com https://*.cdninstagram.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.cdninstagram.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://*.instagram.com; frame-src https://*.instagram.com; object-src 'none'; base-uri 'none'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="keywords" content="嘎豬窩, 阿狼, 狼狼, 旅遊, 美食, 部落格, 台灣, 日本, 歐洲, 食記" />
-    <title data-i18n="page_title">嘎豬窩</title>
+    <title data-i18n="page_title">嘎豬窩｜歡迎來到偶的小天地</title>
     <meta name="description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記，以及成員介紹，讓你更了解嘎豬窩的多元世界。" />
     <link rel="canonical" href="https://mygodcatisfat.github.io/" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐺%3C/text%3E%3C/svg%3E" />
@@ -29,7 +29,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Inter:wght@600&display=swap">
+    <link rel="preload" href="translations.json" as="fetch" crossorigin>
+    <link rel="preload" href="blog_posts.json" as="fetch" crossorigin>
     <link rel="preconnect" href="https://lh3.googleusercontent.com">
 
     <style>
@@ -541,8 +542,7 @@ nav::-webkit-scrollbar { display: none; }
 .instagram-media { display: block; margin-inline: auto !important; }
 #contact p { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 .contact-link { gap: 0.6rem; }
-.contact-link img { width: 26px; height: auto; }
-.dark-mode .contact-github { filter: invert(1); }
+.contact-link svg { width: 26px; height: 26px; }
 .main-content { display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.3s; }
 main { flex: 1; }
 footer { padding-bottom: 5rem; }
@@ -579,6 +579,7 @@ dialog {
 }
 dialog[open] { display: flex; }
 dialog::backdrop { background: none; }
+.translating [data-i18n] { visibility: hidden; }
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -608,7 +609,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
   max-width: 900px;
   margin: auto;
 }
-#overlayImg { width: 340px; max-width: 100%; height: auto; border-radius: 20px; }
+#overlayImg { width: 340px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; background-size: cover; }
 #overlayText { max-width: 24rem; text-align: left; font-size: 1.15rem; line-height: 1.7; }
 #overlayText h2 { margin: 0 0 0.75rem; font-size: 1.9rem; line-height: 1.3; overflow-wrap: anywhere; }
 #overlayText dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
@@ -789,6 +790,23 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 </head>
 <body>
     <script>
+        function readStorage(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch {
+                return null;
+            }
+        }
+
+        function preferredLanguage() {
+            const requested = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+            if (requested.startsWith('zh')) return 'zh-Hant';
+            if (requested.startsWith('en')) return 'en';
+            const isCrawler = /bot|crawl|spider/i.test(navigator.userAgent);
+            const readsChinese = navigator.languages.some(lang => lang.toLowerCase().startsWith('zh'));
+            return readStorage('selectedLanguage') || (isCrawler || readsChinese ? 'zh-Hant' : 'en');
+        }
+
         (() => {
             const params = new URLSearchParams(location.search);
             const isTravel = params.get('view') === 'travel' || ['category', 'tag', 'q'].some(name => params.get(name));
@@ -796,16 +814,24 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 
             const fallbackPhoto = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#ffcc00" d="M0 0h100v100H0z"/><text x="50" y="53" font-size="42" text-anchor="middle" dominant-baseline="middle">🐺</text></svg>');
             document.addEventListener('error', ({ target }) => {
-                if (!(target instanceof HTMLImageElement) || target.closest('.contact-link')) return;
+                if (!(target instanceof HTMLImageElement)) return;
                 const { original } = target.dataset;
                 if (original && target.src !== original && target.src !== fallbackPhoto) target.src = original;
                 else if (target.src !== fallbackPhoto) target.src = fallbackPhoto;
             }, true);
 
-            let stored = null;
-            try {
-                stored = localStorage.getItem('dark-mode');
-            } catch {}
+            const fonts = document.createElement('link');
+            fonts.rel = 'stylesheet';
+            fonts.href = 'https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Inter:wght@600&display=swap';
+            document.head.append(fonts);
+
+            const lang = preferredLanguage();
+            if (lang !== 'zh-Hant') {
+                document.documentElement.classList.add('translating');
+                setTimeout(() => document.documentElement.classList.remove('translating'), 3000);
+            }
+
+            const stored = readStorage('dark-mode');
             const system = matchMedia('(prefers-color-scheme: dark)').matches;
             document.body.classList.toggle('dark-mode', stored === null ? system : stored === 'true');
         })();
@@ -895,7 +921,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                 <h2 data-i18n="members_title">嘎豬窩成員介紹</h2>
                 <div class="member-grid">
                     <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczM8nEqbgIRk_H7t-yU7CmrokMDe2jmRJ15f2gaZknyGH8f-KEc_AbhYnL2UMJTsQ97emEZBuSysv7FPUHnqfDgh5PDrRTHoDH9WOxN0xxxqG93AKyqHhZxxewmkeOj0KCWDtd1J0TnOH6ixkC9uSfHA=w255-h255-s-no-gm?authuser=0" alt="阿狼本狼" width="255" height="255" loading="lazy">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczM8nEqbgIRk_H7t-yU7CmrokMDe2jmRJ15f2gaZknyGH8f-KEc_AbhYnL2UMJTsQ97emEZBuSysv7FPUHnqfDgh5PDrRTHoDH9WOxN0xxxqG93AKyqHhZxxewmkeOj0KCWDtd1J0TnOH6ixkC9uSfHA=w480-h480-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczM8nEqbgIRk_H7t-yU7CmrokMDe2jmRJ15f2gaZknyGH8f-KEc_AbhYnL2UMJTsQ97emEZBuSysv7FPUHnqfDgh5PDrRTHoDH9WOxN0xxxqG93AKyqHhZxxewmkeOj0KCWDtd1J0TnOH6ixkC9uSfHA=w255-h255-s-no-gm?authuser=0" alt="阿狼本狼" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_wolf_name">阿狼</h3>
                         <p data-i18n="member_wolf_real_name_Ｔ">本名</p>
                         <p data-i18n="member_wolf_real_name">解昆蟲</p>
@@ -905,7 +931,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                         <span class="member-more" data-i18n="view_member">看介紹</span>
                     </div>
                     <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczP7t7tSWyXoFcHMuXfekIjjdT-AUsePJCjUPegSS_6KknrHi7YNRMCXSXZ34odMFxX0TGqLAlPntT9iPcYGI7w6ioLQE2FMAOcXzHijDNeWm_nvfp3vSa45r7F8fPUuoE6SIGS6D_UYCsgQU9TZgiRC=w255-h255-s-no-gm?authuser=0" alt="小豬" width="255" height="255" loading="lazy">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczP7t7tSWyXoFcHMuXfekIjjdT-AUsePJCjUPegSS_6KknrHi7YNRMCXSXZ34odMFxX0TGqLAlPntT9iPcYGI7w6ioLQE2FMAOcXzHijDNeWm_nvfp3vSa45r7F8fPUuoE6SIGS6D_UYCsgQU9TZgiRC=w480-h480-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczP7t7tSWyXoFcHMuXfekIjjdT-AUsePJCjUPegSS_6KknrHi7YNRMCXSXZ34odMFxX0TGqLAlPntT9iPcYGI7w6ioLQE2FMAOcXzHijDNeWm_nvfp3vSa45r7F8fPUuoE6SIGS6D_UYCsgQU9TZgiRC=w255-h255-s-no-gm?authuser=0" alt="小豬" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_pig_name">豬排</h3>
                         <p data-i18n="member_pig_real_name_Ｔ">本名</p>
                         <p data-i18n="member_pig_real_name">解豬排</p>
@@ -915,7 +941,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                         <span class="member-more" data-i18n="view_member">看介紹</span>
                     </div>
                     <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPPcCE8xpVd2KTR3ES6vLm9sZAD2CsfWeBg-qXNcjd5UxtwEHqBUZH8YsrBL9lkoC_RyX7XgK2b_K9laOQ7GBRMHYg1WzQDsob6GR-8P4Yv2MNGAbDm_16Gj-ZShWGC5n_FS7PyT4Ho1wmK5FLR69Qt=w255-h255-s-no-gm?authuser=0" alt="英國短毛貓" width="255" height="255" loading="lazy">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPPcCE8xpVd2KTR3ES6vLm9sZAD2CsfWeBg-qXNcjd5UxtwEHqBUZH8YsrBL9lkoC_RyX7XgK2b_K9laOQ7GBRMHYg1WzQDsob6GR-8P4Yv2MNGAbDm_16Gj-ZShWGC5n_FS7PyT4Ho1wmK5FLR69Qt=w480-h480-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczPPcCE8xpVd2KTR3ES6vLm9sZAD2CsfWeBg-qXNcjd5UxtwEHqBUZH8YsrBL9lkoC_RyX7XgK2b_K9laOQ7GBRMHYg1WzQDsob6GR-8P4Yv2MNGAbDm_16Gj-ZShWGC5n_FS7PyT4Ho1wmK5FLR69Qt=w255-h255-s-no-gm?authuser=0" alt="英國短毛貓" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_bo_name">藍波</h3>
                         <p data-i18n="member_bo_real_name_Ｔ">本名</p>
                         <p data-i18n="member_bo_real_name">王藍波</p>
@@ -925,7 +951,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                         <span class="member-more" data-i18n="view_member">看介紹</span>
                     </div>
                     <div class="member-card" role="button" tabindex="0" aria-haspopup="dialog">
-                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMcb3ojNB_hQVIMtSnrdqKFIsy3HYqtJJ3jg8HfJ50TTkuPBC6mRdOLsld7gcZon7FOMSDHTxDbPbEYnUN3SyZ0CcEcliPCyWcG7iJ26k9UbBHGOcVMMykm-N_j_eTuRdYpFm7ALN_vGrAlUq0wBZFZ=w255-h255-s-no-gm?authuser=0" alt="白毛雞" width="255" height="255" loading="lazy">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMcb3ojNB_hQVIMtSnrdqKFIsy3HYqtJJ3jg8HfJ50TTkuPBC6mRdOLsld7gcZon7FOMSDHTxDbPbEYnUN3SyZ0CcEcliPCyWcG7iJ26k9UbBHGOcVMMykm-N_j_eTuRdYpFm7ALN_vGrAlUq0wBZFZ=w480-h480-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczMcb3ojNB_hQVIMtSnrdqKFIsy3HYqtJJ3jg8HfJ50TTkuPBC6mRdOLsld7gcZon7FOMSDHTxDbPbEYnUN3SyZ0CcEcliPCyWcG7iJ26k9UbBHGOcVMMykm-N_j_eTuRdYpFm7ALN_vGrAlUq0wBZFZ=w255-h255-s-no-gm?authuser=0" alt="白毛雞" width="255" height="255" loading="lazy">
                         <h3 data-i18n="member_chicken_name">雞白</h3>
                         <p data-i18n="member_chicken_real_name_Ｔ">本名</p>
                         <p data-i18n="member_chicken_real_name">雞白</p>
@@ -965,11 +991,11 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                         <button class="gallery-item" aria-label="放大照片 2" data-i18n-label="open_photo" data-n="2"><img src="https://lh3.googleusercontent.com/pw/AP1GczNcmcEIsGoe8pHZM202CCvXNk0g4mu6l8f7-DRV2RyzYvBlN8QGDEpB7cfOrhZNY2-WrFerZ8HXvsE-Lef-O5Bs5jvazTz_pUvrWRVUUDCZsBNa8ie0zUV75gRotx4W10FnaO8lF_uhe2VPnedbUO_G6A=w1225-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
                         <button class="gallery-item" aria-label="放大照片 3" data-i18n-label="open_photo" data-n="3"><img src="https://lh3.googleusercontent.com/pw/AP1GczONK3sXHB9bpPpRa7tx7QrScdSOtJkVuzZAt-8aeubEG8whqhlMtLCvqomMmNW8WYW1wSjDe33ynxO4BrnuZDVZL3LDYFpD1xwm1z98wB-Tc0t27Lqy1oB0eZuEqGxtfSVGN8HIyCYuKKdZNEG5h_weRg=w662-h883-s-no" alt="" loading="lazy"></button>
                         <button class="gallery-item" aria-label="放大照片 4" data-i18n-label="open_photo" data-n="4"><img src="https://lh3.googleusercontent.com/pw/AP1GczMks49RqLSLwSNGteKdBd83kRl8hDyCiQc2ao7U0eujShXioGmB2HFLZS74my6ZaokEf-_7ogxqIDDpCy3qqvUlwWTSakM-0wJHMvfKfnE4AMa632wJy3zLF5331pU1nQU7D65hwgwg1WS_ajJx35TE8g=w689-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
-                        <button class="gallery-item" aria-label="放大照片 5" data-i18n-label="open_photo" data-n="5"><img src="https://lh3.googleusercontent.com/pw/AP1GczOQpUYZr5J40kIVzCKHPTKXV2ggdrTQ-dhQM1QOljs13JH6UHisrN7geU8bFm8CVGp8jWu6BsDEa-mOvw-knXrnMZdIUmfrqeG1Nw1ZsGJP_ULBLJH077mWxwJPtb-n3fZ7_vxi01DzGmdS0KZxqP9JDg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 5" data-i18n-label="open_photo" data-n="5"><img src="https://lh3.googleusercontent.com/pw/AP1GczOQpUYZr5J40kIVzCKHPTKXV2ggdrTQ-dhQM1QOljs13JH6UHisrN7geU8bFm8CVGp8jWu6BsDEa-mOvw-knXrnMZdIUmfrqeG1Nw1ZsGJP_ULBLJH077mWxwJPtb-n3fZ7_vxi01DzGmdS0KZxqP9JDg=w720-h1280-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczOQpUYZr5J40kIVzCKHPTKXV2ggdrTQ-dhQM1QOljs13JH6UHisrN7geU8bFm8CVGp8jWu6BsDEa-mOvw-knXrnMZdIUmfrqeG1Nw1ZsGJP_ULBLJH077mWxwJPtb-n3fZ7_vxi01DzGmdS0KZxqP9JDg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
                         <button class="gallery-item" aria-label="放大照片 6" data-i18n-label="open_photo" data-n="6"><img src="https://lh3.googleusercontent.com/pw/AP1GczNrQt1sCser_sduMhGeGRjlbg8xSaE2Q6rEFbALl4KBgZhYbxJdO-FJUGkdmAthJBgj7NOE1Pu0bl8XB7ZgE3yXCBlLb4XXOD3wKVyovE7yG0eHW-R_hVRCK6jVpaMc_-e1rguZL16psLyusvxPZMKLgQ=w1153-h865-s-no-gm?authuser=0" alt="" loading="lazy"></button>
-                        <button class="gallery-item" aria-label="放大照片 7" data-i18n-label="open_photo" data-n="7"><img src="https://lh3.googleusercontent.com/pw/AP1GczNZi2ask4E6Mi5mJ75_4naa5p7jS96DkQIpAMRG6tS4tt2bgn-LEqAUVETvNpNvGEp0u_dGbrgYeJPkguZqvbonLx2GpHNf3fAvD8wYV-5_waLJ2j56DXtDEFVbRe7cRraEWhCPIVLgn6jWO4vo7IuGkg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
-                        <button class="gallery-item" aria-label="放大照片 8" data-i18n-label="open_photo" data-n="8"><img src="https://lh3.googleusercontent.com/pw/AP1GczPNL0ZDYJWvJEq_3CyJ0e7mRIze8mwAF5L9bIjsi-8liSN7WU_-uycCNQsNQe9Fkh7E01C9ay2JptTpRxiXMCazueuAx_quks8pPfYv30iRO80a4ZXJInVyP_U3tUg0hHIL_KAH0atyYHxJhdhowg4E=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
-                        <button class="gallery-item" aria-label="放大照片 9" data-i18n-label="open_photo" data-n="9"><img src="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 7" data-i18n-label="open_photo" data-n="7"><img src="https://lh3.googleusercontent.com/pw/AP1GczNZi2ask4E6Mi5mJ75_4naa5p7jS96DkQIpAMRG6tS4tt2bgn-LEqAUVETvNpNvGEp0u_dGbrgYeJPkguZqvbonLx2GpHNf3fAvD8wYV-5_waLJ2j56DXtDEFVbRe7cRraEWhCPIVLgn6jWO4vo7IuGkg=w720-h1280-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczNZi2ask4E6Mi5mJ75_4naa5p7jS96DkQIpAMRG6tS4tt2bgn-LEqAUVETvNpNvGEp0u_dGbrgYeJPkguZqvbonLx2GpHNf3fAvD8wYV-5_waLJ2j56DXtDEFVbRe7cRraEWhCPIVLgn6jWO4vo7IuGkg=w517-h919-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 8" data-i18n-label="open_photo" data-n="8"><img src="https://lh3.googleusercontent.com/pw/AP1GczPNL0ZDYJWvJEq_3CyJ0e7mRIze8mwAF5L9bIjsi-8liSN7WU_-uycCNQsNQe9Fkh7E01C9ay2JptTpRxiXMCazueuAx_quks8pPfYv30iRO80a4ZXJInVyP_U3tUg0hHIL_KAH0atyYHxJhdhowg4E=w900-h674-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczPNL0ZDYJWvJEq_3CyJ0e7mRIze8mwAF5L9bIjsi-8liSN7WU_-uycCNQsNQe9Fkh7E01C9ay2JptTpRxiXMCazueuAx_quks8pPfYv30iRO80a4ZXJInVyP_U3tUg0hHIL_KAH0atyYHxJhdhowg4E=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
+                        <button class="gallery-item" aria-label="放大照片 9" data-i18n-label="open_photo" data-n="9"><img src="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w900-h674-s-no-gm?authuser=0" data-original="https://lh3.googleusercontent.com/pw/AP1GczMzgd2tP3pcF4vXNvFoGm-egCObL7sCUn63WxKDwOSxa4osj9Y2uYU0KYrXooNArv9e6xnR0ucWLsCG0HTZec-YovgRUkvQrlPi4U8yqquX-iYy3TnlXlcbIoxB0iRcuqeKg7hxkVaj8GaO2gSDthLc=w255-h191-s-no-gm?authuser=0" alt="" loading="lazy"></button>
                     </div>
                 </div>
                 <button id="gallery-toggle" class="button" aria-controls="gallery-wrapper"></button>
@@ -1007,11 +1033,11 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                 <h2 data-i18n="contact_us_title">聯絡偶</h2>
                 <p>
                     <a class="button contact-link" href="https://github.com/mygodcatisfat" target="_blank" rel="noopener">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" loading="lazy" width="30" class="contact-github">
+                        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
                         <span>GitHub</span>
                     </a>
                     <a class="button contact-link" href="https://www.instagram.com/the_crab_wolf?igsh=Z29mYTlhcjFxdmp1&utm_source=qr" target="_blank" rel="noopener">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="" loading="lazy" width="30">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"/></svg>
                         <span>Instagram</span>
                     </a>
                 </p>
@@ -1021,7 +1047,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
         <main id="view-travel">
             <section id="latest-posts-section" class="blog-layout">
                 <form id="search-form" class="blog-widget blog-search" role="search">
-                    <input type="search" id="search-input" enterkeyhint="search" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字...">
+                    <input type="search" id="search-input" enterkeyhint="search" maxlength="100" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字...">
                     <button id="search-btn" aria-label="搜尋" data-i18n-label="search_button">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </button>
@@ -1104,7 +1130,7 @@ const TRANSLATION_URLS = [
     'https://raw.githubusercontent.com/mygodcatisfat/mygodcatisfat.github.io/refs/heads/main/translations.json'
 ];
 const FALLBACK_TEXT = {
-    page_title: '歡迎來到偶的小天地',
+    page_title: '嘎豬窩｜歡迎來到偶的小天地',
     blog_page_title: '{name}（{n}）｜嘎豬窩',
     all_posts_title: '旅遊食記（{n}）',
     filtered_posts_title: '「{keyword}」相關文章（{n}）',
@@ -1130,14 +1156,6 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 function translate(key, values = {}) {
     const text = translations[currentLanguage]?.[key] || FALLBACK_TEXT[key] || '';
     return text.replace(/\{(\w+)\}/g, (match, name) => name in values ? values[name] : match);
-}
-
-function readStorage(key) {
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
 }
 
 function writeStorage(key, value) {
@@ -1189,15 +1207,6 @@ function selectLanguage(lang) {
     updateTagToggle();
     refreshBlog();
     updateDocumentTitle();
-}
-
-function preferredLanguage() {
-    const requested = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
-    if (requested.startsWith('zh')) return 'zh-Hant';
-    if (requested.startsWith('en')) return 'en';
-    const isCrawler = /bot|crawl|spider/i.test(navigator.userAgent);
-    const readsChinese = navigator.languages.some(lang => lang.toLowerCase().startsWith('zh'));
-    return readStorage('selectedLanguage') || (isCrawler || readsChinese ? 'zh-Hant' : 'en');
 }
 
 const darkModeButton = document.getElementById('darkModeButton');
@@ -1534,6 +1543,7 @@ title.addEventListener('animationend', () => title.classList.remove('rubber-band
 const memberOverlay = document.getElementById('memberOverlay');
 const overlayImg = document.getElementById('overlayImg');
 const overlayText = document.getElementById('overlayText');
+const MEMBER_IMAGE_SIZE = 700;
 let finishTyping = () => {};
 
 function typeWriter(text, element, speed) {
@@ -1576,7 +1586,9 @@ function openMember(card) {
         item.textContent = text;
         facts.append(item);
     });
-    overlayImg.src = image.src;
+    overlayImg.dataset.original = image.src;
+    overlayImg.style.backgroundImage = `url("${image.src}")`;
+    overlayImg.src = resizedImage(image.src, MEMBER_IMAGE_SIZE, true);
     overlayImg.alt = image.alt;
     overlayText.replaceChildren(name, facts, description);
     memberOverlay.showModal();
@@ -1817,8 +1829,16 @@ function showEmpty() {
     const button = document.createElement('button');
     button.textContent = translate('view_all_posts');
     button.addEventListener('click', () => filterBlog());
-    const key = blog.category && !blog.tag ? 'category_empty' : 'no_posts';
-    postsContainer.replaceChildren(createMessage(translate(key, { keyword: filterName() }), button));
+    const key = blog.category && !blog.q && !blog.tag ? 'category_empty' : 'no_posts';
+    const box = createMessage(translate(key, { keyword: filterName() }), button);
+    if (blog.category && blog.q) {
+        const searchAll = document.createElement('button');
+        searchAll.className = 'button';
+        searchAll.textContent = translate('search_all_posts');
+        searchAll.addEventListener('click', () => filterBlog({ q: blog.q }));
+        button.before(searchAll, ' ');
+    }
+    postsContainer.replaceChildren(box);
 }
 
 function showPosts(count) {
@@ -1867,11 +1887,11 @@ function relatedKeywords(keyword) {
     return [...new Set([keyword, ...(names.find(group => group.includes(keyword)) || [])])].filter(Boolean);
 }
 
-function searchPosts(query) {
+function searchPosts(query, posts) {
     const phrase = normalizeText(query).trim();
     const phraseKeywords = relatedKeywords(phrase);
     const terms = phrase.split(/\s+/).map(term => term.replace(/^#+/, '')).filter(Boolean).map(relatedKeywords);
-    return blog.posts.filter(post => {
+    return posts.filter(post => {
         const tags = splitTags(post);
         const texts = [post['地區'], post.tag, post['文章標題'], post['文章摘要'], ...tags];
         texts.push(...tags.map(tag => translations.en?.[`tag_${tag}`]));
@@ -1888,14 +1908,13 @@ function searchPosts(query) {
 
 function postsInCategory(category) {
     const keyword = categoryToKeyword[category];
-    if (category === 'food-reviews') return searchPosts(keyword);
+    if (category === 'food-reviews') return searchPosts(keyword, blog.posts);
     return blog.posts.filter(post => (post['地區'] || '').includes(keyword));
 }
 
 function filterPosts({ category, q, tag }) {
-    let posts = blog.posts;
-    if (category) posts = postsInCategory(category);
-    else if (q) posts = searchPosts(q);
+    let posts = category ? postsInCategory(category) : blog.posts;
+    if (q) posts = searchPosts(q, posts);
     return tag ? posts.filter(post => splitTags(post).includes(tag)) : posts;
 }
 
@@ -2008,7 +2027,7 @@ function initBlog() {
 document.getElementById('search-form').addEventListener('submit', e => {
     e.preventDefault();
     searchInput.blur();
-    filterBlog({ q: searchInput.value.trim() });
+    filterBlog({ category: blog.category, q: searchInput.value.trim() });
 });
 loadMoreButton.addEventListener('click', () => {
     showPosts(PAGE_SIZE);
@@ -2032,10 +2051,10 @@ document.getElementById('view-travel').addEventListener('click', e => {
 
 function getRoute() {
     const params = new URLSearchParams(window.location.search);
-    const read = name => (params.get(name) || '').trim();
+    const read = name => (params.get(name) || '').trim().slice(0, 100);
     const requested = read('category');
     const category = Object.hasOwn(categoryToKeyword, requested) ? requested : '';
-    const q = category ? '' : read('q');
+    const q = read('q');
     const requestedTag = canonicalTag(read('tag'));
     const isRepeated = category === 'food-reviews' && requestedTag === categoryToKeyword[category];
     const tag = isRepeated ? '' : requestedTag;
@@ -2061,10 +2080,13 @@ whenNear(document.getElementById('instagram'), () => {
     loadScript('https://www.instagram.com/embed.js').catch(() => console.error('Instagram 載入失敗'));
 });
 
+const smallScreen = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+const PARTICLE_FRAME_MS = 30;
 let particlesLoaded = false;
+let lastParticleFrame = 0;
 
 function updateParticles() {
-    const active = getRoute().view === 'travel' && !prefersReducedMotion.matches;
+    const active = getRoute().view === 'travel' && !prefersReducedMotion.matches && !smallScreen.matches;
     document.getElementById('particles-js').hidden = !active;
 
     if (!particlesLoaded) {
@@ -2094,10 +2116,22 @@ function updateParticles() {
     }
 }
 
+function requestParticleFrame(callback) {
+    return requestAnimationFrame(time => {
+        if (time - lastParticleFrame < PARTICLE_FRAME_MS) {
+            window.pJSDom[0].pJS.fn.drawAnimFrame = requestParticleFrame(callback);
+            return;
+        }
+        lastParticleFrame = time;
+        callback();
+    });
+}
+
 function startParticles() {
+    window.requestAnimFrame = requestParticleFrame;
     particlesJS("particles-js", {
         "particles": {
-            "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+            "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
             "color": { "value": "#ffeb3b" },
             "shape": { "type": "circle", "stroke": { "width": 0, "color": "#000000" }, "polygon": { "nb_sides": 5 } },
             "opacity": { "value": 0.5 },
@@ -2120,11 +2154,12 @@ function startParticles() {
                 "remove": { "particles_nb": 2 }
             }
         },
-        "retina_detect": true
+        "retina_detect": false
     });
 }
 
 prefersReducedMotion.addEventListener('change', updateParticles);
+smallScreen.addEventListener('change', updateParticles);
 
 function markCurrent(link, value) {
     if (!value) {
@@ -2139,7 +2174,7 @@ function markCurrent(link, value) {
 function updateCurrentLinks({ view, category, q, tag }) {
     const current = category ? `?category=${category}` : '?view=travel';
     document.querySelectorAll('#sidebar a[data-route], #nav-travel a[data-route]').forEach(link => {
-        const isCurrent = view === 'travel' && !q && (category || !tag) && link.getAttribute('href') === current;
+        const isCurrent = view === 'travel' && (category || (!q && !tag)) && link.getAttribute('href') === current;
         markCurrent(link, isCurrent && 'page');
     });
 }
@@ -2212,7 +2247,7 @@ function savePosition() {
     clearTimeout(saveTimer);
     const url = new URL(window.location.href);
     if (getRoute().view === 'home') url.hash = currentSection;
-    history.replaceState({ y: window.scrollY, shown: blog.shown }, '', url);
+    history.replaceState({ y: window.scrollY, shown: blog.shown, overlay: hasOverlayEntry }, '', url);
 }
 
 window.addEventListener('scroll', () => {
@@ -2231,15 +2266,37 @@ function restoreRoute() {
 }
 
 let hasOverlayEntry = false;
+let isLeavingOverlay = false;
+let pendingNavigation = null;
+
+function isOverlayOpen() {
+    return Boolean(document.querySelector('dialog[open], .sidebar.open'));
+}
 
 function enterOverlay() {
+    if (hasOverlayEntry || isLeavingOverlay) return;
     savePosition();
-    history.pushState(history.state, '');
+    history.pushState({ ...history.state, overlay: true }, '');
     hasOverlayEntry = true;
 }
 
+function skipOverlayEntry() {
+    if (!history.state?.overlay) return;
+    hasOverlayEntry = true;
+    leaveOverlay();
+}
+
+function finishLeavingOverlay() {
+    const resume = pendingNavigation;
+    pendingNavigation = null;
+    if (resume) resume();
+    else if (isOverlayOpen()) enterOverlay();
+}
+
 function leaveOverlay() {
-    if (hasOverlayEntry) history.back();
+    if (!hasOverlayEntry || isLeavingOverlay || isOverlayOpen()) return;
+    isLeavingOverlay = true;
+    history.back();
 }
 
 function closeOverlays() {
@@ -2248,6 +2305,11 @@ function closeOverlays() {
 }
 
 function navigate(path) {
+    if (isLeavingOverlay) {
+        return new Promise(resolve => {
+            pendingNavigation = () => resolve(navigate(path));
+        });
+    }
     const url = new URL(path, window.location.href);
     const lang = new URLSearchParams(window.location.search).get('lang');
     if (lang) url.searchParams.set('lang', lang);
@@ -2287,15 +2349,25 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('popstate', () => {
     const wasOverlay = hasOverlayEntry;
+    const wasLeaving = isLeavingOverlay;
     hasOverlayEntry = false;
+    isLeavingOverlay = false;
+    if (wasLeaving) {
+        finishLeavingOverlay();
+        return;
+    }
     closeOverlays();
-    if (!wasOverlay) restoreRoute();
+    if (wasOverlay) return;
+    restoreRoute();
+    skipOverlayEntry();
 });
 
 const translationsReady = loadTranslations().then(() => {
     selectLanguage(preferredLanguage());
+    document.documentElement.classList.remove('translating');
 });
 restoreRoute();
+skipOverlayEntry();
 
 fetch('https://script.google.com/macros/s/AKfycbx_jf5ob0dHuH6af-wRM3zfP6HC6q5FnlYqORypGG3iH-Eill6RMtak8O-_TEdUBVTv/exec')
     .then(response => response.json())

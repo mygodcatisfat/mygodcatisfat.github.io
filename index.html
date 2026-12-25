@@ -14,6 +14,10 @@
     <meta property="og:description" content="嘎豬窩，由阿狼與夥伴經營，分享日常生活、旅遊攻略、美食食記。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mygodcatisfat.github.io/" />
+    <meta property="og:image" content="https://mygodcatisfat.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="嘎豬窩｜阿狼的旅遊、食記與日常" />
     <meta property="og:locale" content="zh_TW" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="嘎豬窩｜阿狼的個人天地、成員介紹、旅遊與美食分享" />
@@ -46,6 +50,7 @@
   --link-strong: #8a5a00;
   --badge-bg: rgba(255,255,255,0.65);
   --input-border: #8c8672;
+  --skeleton-bg: #e9e0c4;
   --language-button-bg: #f0f0f0;
   --language-button-color: #333;
   --language-options-bg: #f9f9f9;
@@ -113,6 +118,7 @@ body.dark-mode {
   --link-strong: #ffeb3b;
   --badge-bg: rgba(0,0,0,0.35);
   --input-border: #999;
+  --skeleton-bg: #555;
   --language-button-bg: #444;
   --language-button-color: #f0f0f0;
   --language-options-bg: #3a3a3a;
@@ -307,7 +313,7 @@ section { padding: 2rem; }
 }
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-padding-top: 7rem; }
-html:has(dialog[open]) { overflow: hidden; }
+html:has(dialog[open]), html:has(.sidebar.open) { overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }
 header {
   position: sticky;
@@ -327,7 +333,10 @@ header h1 {
   font-size: clamp(0.9rem, 4.6vw, 1.5rem);
   line-height: 1.2;
   color: var(--text-color);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
+header h1:lang(en) { font-size: clamp(0.65rem, 3.8vw, 1.5rem); }
 .header-button {
   min-width: 44px;
   height: 44px;
@@ -344,14 +353,14 @@ header h1 {
 #darkModeButton::before {
   content: "🌙";
   display: inline-block;
-  width: 2rem;
+  width: min(2rem, 40px);
   border-radius: 9999px;
   background: #333;
-  font-size: 1rem;
-  line-height: 2rem;
+  font-size: min(1rem, 20px);
+  line-height: min(2rem, 40px);
 }
 .dark-mode #darkModeButton::before { content: "☀️"; background: #555; }
-#languageToggle { font-size: 0.9rem; white-space: nowrap; }
+#languageToggle { font-size: min(0.9rem, 4.2vw); white-space: nowrap; }
 #languageToggle [lang] { padding: 0.2rem 0.3rem; border-radius: 5px; }
 html:lang(zh-Hant) .lang-zh, html:lang(en) .lang-en {
   background: var(--text-color);
@@ -429,7 +438,6 @@ nav a:focus-visible { outline-offset: -3px; }
   margin: 0 auto 1rem;
   text-align: left;
 }
-.latest-list[aria-busy="true"] { min-height: 23rem; }
 .latest-card {
   display: grid;
   grid-template-columns: 7rem 1fr;
@@ -441,8 +449,20 @@ nav a:focus-visible { outline-offset: -3px; }
 }
 .latest-list .latest-card, .dark-mode .latest-list .latest-card { color: var(--text-color); }
 .latest-card:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
-.latest-card img { width: 100%; height: 7rem; object-fit: cover; }
-.latest-card div { padding: 0.75rem 1rem; }
+.latest-card img { width: 100%; height: 100%; min-height: 8rem; max-height: 9rem; object-fit: cover; }
+.latest-card div { padding: 0.6rem 1rem; }
+.latest-source { display: block; margin-top: 0.3rem; color: var(--link-strong); font-size: 0.875rem; font-weight: bold; }
+.sidebar-header { padding: 0.75rem 0.75rem 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+.skeleton i {
+  display: block;
+  min-height: 1rem;
+  margin-bottom: 0.6rem;
+  border-radius: 6px;
+  background: var(--skeleton-bg);
+  animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+.skeleton > i { aspect-ratio: 1; margin: 0; }
+@keyframes skeleton-pulse { to { opacity: 0.45; } }
 .latest-card h3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -574,7 +594,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
   gap: 1.5rem;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: min(1.5rem, 24px);
   text-align: left;
 }
 .blog-widget {
@@ -582,13 +602,13 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
   background: var(--member-card-bg);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  padding: 1rem;
+  padding: 16px;
 }
 .blog-search { display: flex; gap: 0.5rem; }
 #search-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: max(44px, 2.75rem);
   padding: 0 1rem;
   background: var(--bg-color);
   border: 1px solid var(--input-border);
@@ -608,7 +628,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
   color: #333;
 }
 #search-btn svg { width: 1.25rem; height: 1.25rem; }
-.tags-header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.tags-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 44px; }
 .tags-header h2 { margin: 0; font-family: 'Inter', sans-serif; font-size: 1.15rem; }
 .text-button {
   min-height: 44px;
@@ -646,21 +666,24 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 #dynamic-post-title:focus { outline: none; }
 .post-card {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 1rem;
   background: var(--member-card-bg);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
   transition: box-shadow 0.3s;
 }
 .post-card:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.18); }
 .post-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
-.post-content { align-self: center; min-width: 0; }
-.post-card h3 { margin: 0.4rem 0 0.75rem; font-size: 1.4rem; line-height: 1.35; }
+.post-content { display: contents; }
+.post-content > :not(.post-heading) { grid-column: 1 / -1; }
+.post-card h3 { margin: 0.3rem 0 0; font-size: 1.15rem; line-height: 1.35; }
 .post-card h3 a, body.dark-mode .post-card h3 a { color: var(--text-color); }
 .post-card h3 a:hover { text-decoration: underline; }
-.post-card p { margin: 0 0 0.5rem; line-height: 1.7; }
+.post-card p { margin: 0; line-height: 1.6; }
 .read-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; }
 .post-card .read-more, body.dark-mode .post-card .read-more { color: var(--link-strong); }
 .post-tags { display: flex; flex-wrap: wrap; margin-left: -0.2rem; }
@@ -670,8 +693,12 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 @media (min-width: 640px) {
   .latest-list { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .latest-card { display: block; }
-  .latest-card img { height: auto; aspect-ratio: 4 / 3; }
-  .post-card { grid-template-columns: minmax(180px, 38%) 1fr; gap: 1.5rem; }
+  .latest-card img { height: auto; min-height: 0; max-height: none; aspect-ratio: 4 / 3; }
+  .latest-card.skeleton > i { aspect-ratio: 4 / 3; border-radius: 0; }
+  .post-card { grid-template-columns: minmax(180px, 38%) minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem; margin-bottom: 1.5rem; }
+  .post-content { display: block; }
+  .post-card h3 { margin: 0.4rem 0 0.75rem; font-size: 1.4rem; }
+  .post-card p { margin: 0 0 0.5rem; line-height: 1.7; }
 }
 @media (min-width: 900px) {
   .member-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; max-width: 1100px; }
@@ -686,14 +713,17 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
   .blog-posts { grid-area: posts; min-width: 0; }
   #hashtag-list { flex-wrap: wrap; }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1200px), (min-width: 560px) and (max-height: 500px) {
   html { scroll-padding-top: 4.5rem; }
   header { flex-wrap: nowrap; }
-  header h1 { flex: none; padding: 0.25rem 0.75rem; }
+  header h1 { flex: none; max-width: 40%; padding: 0.25rem 0.75rem; }
   nav { order: 0; width: auto; flex: 1; min-width: 0; height: 52px; background: none; }
-  nav a { height: 52px; padding: 0 1rem; }
+  nav a { height: 52px; }
   #languageToggle { order: 1; }
   #darkModeButton { order: 2; }
+}
+@media (min-width: 1200px) {
+  nav a { padding: 0 1rem; }
 }
 @media (max-width: 700px) {
   #overlayContent { flex-direction: column; gap: 1.25rem; }
@@ -738,6 +768,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
     <div class="sidebar" id="sidebar" role="navigation" aria-label="選單" data-i18n-label="menu_label" tabindex="-1">
         <div class="sidebar-header">
             <h3 data-i18n="sidebar_title">🐺 狼狼的世界</h3>
+            <button id="closeSidebarButton" class="header-button" aria-label="關閉" data-i18n-label="close">✕</button>
         </div>
         <div class="sidebar-menu">
             <div class="menu-section">
@@ -752,7 +783,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                     <span class="menu-arrow" aria-hidden="true">▶</span>
                 </button>
                 <div class="submenu">
-                    <a class="submenu-item" href="?view=travel" data-route data-i18n="all_posts">全部文章</a>
+                    <a class="submenu-item" href="?view=travel" data-route data-i18n="nav_blog">旅遊食記</a>
                     <a class="submenu-item" href="?category=travel-taiwan" data-route><span data-i18n="travel_taiwan">臺灣</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
                     <a class="submenu-item" href="?category=travel-osaka" data-route><span data-i18n="travel_osaka">大阪</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
                     <a class="submenu-item" href="?category=travel-tokyo" data-route><span data-i18n="travel_tokyo">東京</span><span class="badge" data-i18n="coming_soon" hidden>籌備中</span></a>
@@ -781,7 +812,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 
     <div class="main-content">
         <header>
-            <button id="hamburgerButton" class="header-button" aria-label="開啟選單" data-i18n-label="open_menu" aria-controls="sidebar">☰</button>
+            <button id="hamburgerButton" class="header-button" aria-label="開啟選單" data-i18n-label="open_menu" aria-controls="sidebar" aria-expanded="false">☰</button>
             <h1 id="animated-title" data-i18n="header_title" class="rubber-band">偶素一豬狼 嘎</h1>
             <button id="languageToggle" class="header-button"><span class="lang-zh" lang="zh-Hant">中</span><span class="lang-en" lang="en">EN</span><span class="visually-hidden" data-i18n="toggle_language">切換語言</span></button>
             <button id="darkModeButton" class="header-button" aria-label="夜間模式" data-i18n-label="dark_mode"></button>
@@ -793,9 +824,15 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                 <a href="#contact" data-i18n="nav_contact">聯絡偶</a>
             </nav>
             <nav id="nav-travel" aria-label="主要導覽" data-i18n-label="main_nav">
-                <a href="./" data-route data-i18n="back_to_home">回到首頁</a>
-                <a href="?view=travel" data-route data-i18n="blog_home">網誌首頁</a>
-                <a href="#latest-posts-section" data-i18n="latest_posts">最新文章</a>
+                <a href="./" data-route data-i18n="back_to_home">首頁</a>
+                <a href="?view=travel" data-route data-i18n="nav_blog">旅遊食記</a>
+                <a href="?category=travel-taiwan" data-route data-i18n="travel_taiwan">臺灣</a>
+                <a href="?category=travel-tokyo" data-route data-i18n="travel_tokyo">東京</a>
+                <a href="?category=travel-osaka" data-route data-i18n="travel_osaka" hidden>大阪</a>
+                <a href="?category=travel-germany" data-route data-i18n="travel_germany">德國</a>
+                <a href="?category=travel-austria" data-route data-i18n="travel_austria" hidden>奧地利</a>
+                <a href="?category=travel-czech" data-route data-i18n="travel_czech">捷克</a>
+                <a href="?category=food-reviews" data-route data-i18n="food_reviews">食記</a>
             </nav>
         </header>
 
@@ -844,17 +881,22 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
 
             <section id="latest">
                 <h2 data-i18n="latest_posts">最新文章</h2>
-                <div id="latest-list" class="latest-list" aria-busy="true"></div>
+                <div id="latest-list" class="latest-list" aria-busy="true">
+                    <div class="latest-card skeleton" aria-hidden="true"><i></i><div><i></i><i></i></div></div>
+                    <div class="latest-card skeleton" aria-hidden="true"><i></i><div><i></i><i></i></div></div>
+                    <div class="latest-card skeleton" aria-hidden="true"><i></i><div><i></i><i></i></div></div>
+                </div>
                 <template id="latest-template">
                     <a class="latest-card" target="_blank" rel="noopener">
                         <img alt="" loading="lazy" decoding="async">
                         <div>
                             <span class="post-date"></span>
                             <h3></h3>
+                            <span class="latest-source">Instagram ↗</span>
                         </div>
                     </a>
                 </template>
-                <a class="button" href="?view=travel" data-route data-i18n="view_all_posts">看全部文章</a>
+                <a class="button" href="?view=travel" data-route data-i18n="view_all_posts">看全部旅遊食記</a>
             </section>
 
             <section id="gallery">
@@ -893,7 +935,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
             </section>
         </main>
 
-        <main id="view-travel" hidden>
+        <main id="view-travel">
             <section id="latest-posts-section" class="blog-layout">
                 <form id="search-form" class="blog-widget blog-search" role="search">
                     <input type="search" id="search-input" enterkeyhint="search" aria-label="搜尋網誌" data-i18n-label="search_blog_title" data-i18n="type_keywords" placeholder="輸入關鍵字...">
@@ -910,19 +952,24 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                 </aside>
                 <div class="blog-posts">
                     <div class="results-header">
-                        <h2 id="dynamic-post-title" tabindex="-1" aria-live="polite">最新文章</h2>
+                        <h2 id="dynamic-post-title" tabindex="-1" aria-live="polite" data-i18n="loading">載入中…</h2>
                         <button id="clear-filter" class="text-button" data-i18n="clear_filter" hidden>清除篩選 ✕</button>
                     </div>
 
-                    <div id="blog-posts-container" aria-busy="true"></div>
+                    <div id="blog-posts-container" aria-busy="true">
+                        <div class="post-card skeleton" aria-hidden="true"><i></i><div class="post-content"><div class="post-heading"><i></i><i></i></div><i></i><i></i></div></div>
+                        <div class="post-card skeleton" aria-hidden="true"><i></i><div class="post-content"><div class="post-heading"><i></i><i></i></div><i></i><i></i></div></div>
+                    </div>
                     <template id="post-template">
                         <article class="post-card">
                             <a class="post-photo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
                                 <img alt="" loading="lazy" decoding="async">
                             </a>
                             <div class="post-content">
-                                <span class="post-date"></span>
-                                <h3><a target="_blank" rel="noopener"></a></h3>
+                                <div class="post-heading">
+                                    <span class="post-date"></span>
+                                    <h3><a target="_blank" rel="noopener"></a></h3>
+                                </div>
                                 <p></p>
                                 <a class="read-more" target="_blank" rel="noopener"></a>
                                 <div class="post-tags"></div>
@@ -931,7 +978,7 @@ dialog .dialog-button:focus-visible { outline-color: #ffeb3b; }
                     </template>
 
                     <div class="load-more">
-                        <button id="load-more-posts" class="button" data-i18n="load_more_posts">載入更多文章</button>
+                        <button id="load-more-posts" class="button" hidden></button>
                     </div>
                 </div>
             </section>
@@ -973,18 +1020,20 @@ const TRANSLATION_URLS = [
     'https://raw.githubusercontent.com/mygodcatisfat/mygodcatisfat.github.io/refs/heads/main/translations.json'
 ];
 const FALLBACK_TEXT = {
-    all_posts_title: '全部文章（{n}）',
+    page_title: '歡迎來到偶的小天地',
+    blog_page_title: '{name}（{n}）｜嘎豬窩',
+    all_posts_title: '旅遊食記（{n}）',
     filtered_posts_title: '「{keyword}」相關文章（{n}）',
     read_on_instagram: '在 Instagram 閱讀 ↗',
     no_posts: '找不到「{keyword}」的文章，換個關鍵字試試看。',
     category_empty: '「{keyword}」的文章還在籌備中，敬請期待！',
-    view_all_posts: '看全部文章',
+    view_all_posts: '看全部旅遊食記',
+    load_more_posts: '載入更多（還有 {n} 篇）',
     show_all_tags: '顯示全部（{n}）',
     show_fewer_tags: '收合',
     gallery_pause: '⏸ 暫停輪播',
     gallery_play: '▶ 繼續輪播',
-    real_name: '本名',
-    nickname: '綽號',
+    nav_blog: '旅遊食記',
     blog_load_error: '文章載入失敗，請檢查網路連線後再試一次。',
     retry: '重新載入',
     view_count_error: '無法載入'
@@ -1056,6 +1105,7 @@ function selectLanguage(lang) {
     updateGalleryButton();
     updateTagToggle();
     refreshBlog();
+    updateDocumentTitle();
 }
 
 const darkModeButton = document.getElementById('darkModeButton');
@@ -1083,17 +1133,26 @@ const sidebar = document.getElementById('sidebar');
 const sidebarOverlay = document.querySelector('.sidebar-overlay');
 const hamburgerButton = document.getElementById('hamburgerButton');
 
+const closeSidebarButton = document.getElementById('closeSidebarButton');
+const mainContent = document.querySelector('.main-content');
+
+function setSidebar(open) {
+    sidebar.classList.toggle('open', open);
+    sidebarOverlay.classList.toggle('active', open);
+    hamburgerButton.setAttribute('aria-expanded', open);
+    mainContent.inert = open;
+    backToTop.inert = open;
+}
+
 function openSidebar() {
-    sidebar.classList.add('open');
-    sidebarOverlay.classList.add('active');
+    setSidebar(true);
     sidebar.focus({ preventScroll: true });
 }
 
 function closeSidebar() {
     if (!sidebar.classList.contains('open')) return;
     const hadFocus = sidebar.contains(document.activeElement);
-    sidebar.classList.remove('open');
-    sidebarOverlay.classList.remove('active');
+    setSidebar(false);
     if (hadFocus) setTimeout(() => hamburgerButton.focus({ preventScroll: true }));
 }
 
@@ -1107,6 +1166,7 @@ function expandSection(section) {
 
 hamburgerButton.addEventListener('click', openSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
+closeSidebarButton.addEventListener('click', closeSidebar);
 darkModeButton.addEventListener('click', toggleDarkMode);
 document.getElementById('languageToggle').addEventListener('click', () => {
     selectLanguage(currentLanguage === 'en' ? 'zh-Hant' : 'en');
@@ -1415,8 +1475,53 @@ function resizedImage(url, size, byLongestSide = false) {
     });
 }
 
-function splitTags(post) {
+const TAG_ALIASES = {
+    '明治神宮': ['meijijingu', 'めいじじんぐう'],
+    '淺草寺': ['sensoji', 'asakusatemple'],
+    '冰淇淋': ['icecream', 'ソフトクリーム'],
+    '抹茶': ['matcha', 'まっちゃ'],
+    '焙茶': ['hojicha', 'ほうじ茶'],
+    '日本酒': ['sake'],
+    '原宿': ['Harajuku', 'はらじゅく'],
+    '上野': ['上野駅'],
+    '夫婦楠': ['meotokusu'],
+    '壽々喜園': ['suzukien', 'すずきえん'],
+    '淺草炸肉餅': ['asakusamenchi', '浅草メンチ'],
+    '浅草シルクプリン': ['silkpurin'],
+    '泥鰍鍋': ['dozeu', '駒形どぜう'],
+    '花月堂': ['kagetudo'],
+    '伊良コーラ': ['iyoshicola'],
+    '生日快樂': ['happybirthday', 'HBD'],
+    '母親節': ['happymothersday'],
+    'IKEA': ['いけあ'],
+    'hellokitty': ['ハローキティ'],
+    '偉士牌': ['vespa'],
+    '反詐騙': ['antifraud'],
+    '樂透': ['lottery'],
+    '按摩': ['massage'],
+    '公園溫泉迴廊': ['Park Colonnade', 'Sadová kolonáda'],
+    '魯普雷希特王儲噴泉': ['Kronprinz-Rupprecht-Brunnen'],
+    '貝赫洛夫卡利口酒': ['Becherovka Likeur']
+};
+const canonicalTags = new Map(
+    Object.entries(TAG_ALIASES).flatMap(([tag, aliases]) => aliases.map(alias => [alias, tag]))
+);
+
+function canonicalTag(tag) {
+    return canonicalTags.get(tag) || tag;
+}
+
+function tagLabel(tag) {
+    if (currentLanguage !== 'en' || !Object.hasOwn(TAG_ALIASES, tag)) return tag;
+    return TAG_ALIASES[tag].find(alias => /^[\p{Script=Latin}\s-]+$/u.test(alias)) || tag;
+}
+
+function rawTags(post) {
     return (post.tag || '').split(',').map(tag => tag.trim().replace(/^#/, '')).filter(Boolean);
+}
+
+function splitTags(post) {
+    return [...new Set(rawTags(post).map(canonicalTag))];
 }
 
 function setPhoto(image, post) {
@@ -1437,7 +1542,7 @@ function createTagButton(tag) {
     button.dataset.tag = tag;
     button.setAttribute('aria-pressed', tag === blog.tag);
     label.className = 'tag';
-    label.textContent = tag;
+    label.textContent = tagLabel(tag);
     button.append(label);
     return button;
 }
@@ -1477,7 +1582,7 @@ function renderLatest() {
 }
 
 function filterName() {
-    return blog.category ? categoryName(blog.category) : blog.q || blog.tag;
+    return blog.category ? categoryName(blog.category) : blog.q || tagLabel(blog.tag);
 }
 
 function createMessage(text, action) {
@@ -1502,7 +1607,9 @@ function showPosts(count) {
     const next = blog.filtered.slice(blog.shown, blog.shown + count);
     postsContainer.append(...next.map(createPost));
     blog.shown += next.length;
-    loadMoreButton.hidden = blog.shown >= blog.filtered.length;
+    const left = blog.filtered.length - blog.shown;
+    loadMoreButton.hidden = left <= 0;
+    loadMoreButton.textContent = translate('load_more_posts', { n: left });
 }
 
 function renderPosts(count) {
@@ -1511,28 +1618,50 @@ function renderPosts(count) {
     postsContainer.replaceChildren();
     showPosts(count);
     if (!blog.filtered.length) showEmpty();
+    delete resultsTitle.dataset.i18n;
     resultsTitle.textContent = translate(keyword ? 'filtered_posts_title' : 'all_posts_title', { n: blog.filtered.length, keyword });
     clearFilterButton.hidden = !keyword;
+    updateDocumentTitle();
+}
+
+function updateDocumentTitle() {
+    if (getRoute().view === 'home') {
+        document.title = translate('page_title');
+    } else if (blog.posts.length) {
+        document.title = translate('blog_page_title', {
+            name: filterName() || translate('nav_blog'),
+            n: blog.filtered.length
+        });
+    }
+}
+
+const CHARACTER_VARIANTS = { '台': '臺', '浅': '淺', '澀': '涉', '渋': '涉', '涩': '涉' };
+
+function normalizeText(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/[台浅澀渋涩]/g, character => CHARACTER_VARIANTS[character]);
 }
 
 function relatedKeywords(keyword) {
-    const lower = keyword.toLowerCase();
-    const keys = Object.keys(translations['zh-Hant'] || {}).filter(key => /^(travel|food)_/.test(key));
-    const match = keys.find(key => Object.values(translations).some(lang => lang[key]?.toLowerCase() === lower));
-    const related = match ? Object.values(translations).map(lang => lang[match]?.toLowerCase()) : [];
-    return [...new Set([lower, ...related])].filter(Boolean);
+    const names = Object.keys(translations['zh-Hant'] || {})
+        .filter(key => /^(travel|food)_/.test(key))
+        .map(key => Object.values(translations).map(lang => normalizeText(lang[key] || '')));
+    return [...new Set([keyword, ...(names.find(group => group.includes(keyword)) || [])])].filter(Boolean);
 }
 
-function searchPosts(keyword) {
-    const keywords = relatedKeywords(keyword);
+function searchPosts(query) {
+    const phrase = normalizeText(query).trim();
+    const phraseKeywords = relatedKeywords(phrase);
+    const terms = phrase.split(/\s+/).map(term => term.replace(/^#+/, '')).filter(Boolean).map(relatedKeywords);
     return blog.posts.filter(post => {
-        const texts = [post['地區'], post.tag, post['文章標題'], post['文章摘要']];
+        const texts = [post['地區'], post.tag, post['文章標題'], post['文章摘要'], ...splitTags(post)];
         ['en', currentLanguage].forEach(lang => {
             ['title', 'summary', 'place'].forEach(field => {
                 texts.push(translations[lang]?.[`blog_${post['序號']}_${field}`]);
             });
         });
-        return texts.some(text => text && keywords.some(word => text.toLowerCase().includes(word)));
+        const normalized = texts.filter(Boolean).map(normalizeText);
+        const matches = keywords => keywords.some(word => normalized.some(text => text.includes(word)));
+        return matches(phraseKeywords) || (terms.length > 0 && terms.every(matches));
     });
 }
 
@@ -1542,7 +1671,7 @@ function postsInCategory(category) {
     return blog.posts.filter(post => (post['地區'] || '').includes(keyword));
 }
 
-function showBlog({ q, tag, category }) {
+function showBlog({ q, tag, category }, count = PAGE_SIZE) {
     Object.assign(blog, { q, tag, category });
     searchInput.value = q;
 
@@ -1557,13 +1686,14 @@ function showBlog({ q, tag, category }) {
     }
 
     postsContainer.removeAttribute('aria-busy');
-    renderPosts(PAGE_SIZE);
+    renderPosts(Math.max(count, PAGE_SIZE));
     updateTags();
 }
 
 function refreshBlog() {
     if (!blog.posts.length) return;
     renderLatest();
+    renderTags();
     if (blog.shown || clearFilterButton.hidden === false) renderPosts(Math.max(blog.shown, PAGE_SIZE));
 }
 
@@ -1595,7 +1725,9 @@ function updateTagToggle() {
 function markEmptyCategories() {
     document.querySelectorAll('.submenu-item .badge').forEach(badge => {
         const category = new URLSearchParams(badge.parentElement.search).get('category');
-        badge.hidden = postsInCategory(category).length > 0;
+        const isEmpty = postsInCategory(category).length === 0;
+        badge.hidden = !isEmpty;
+        document.querySelector(`#nav-travel a[href="?category=${category}"]`).hidden = isEmpty;
     });
 }
 
@@ -1604,7 +1736,7 @@ function showLoadError(container) {
     retry.dataset.i18n = 'retry';
     retry.textContent = translate('retry');
     retry.classList.add('retry-button');
-    retry.addEventListener('click', applyRoute);
+    retry.addEventListener('click', () => applyRoute());
     const box = createMessage(translate('blog_load_error'), retry);
     box.setAttribute('role', 'alert');
     box.firstChild.dataset.i18n = 'blog_load_error';
@@ -1638,7 +1770,10 @@ document.getElementById('search-form').addEventListener('submit', e => {
     searchInput.blur();
     filterBlog('q', searchInput.value.trim());
 });
-loadMoreButton.addEventListener('click', () => showPosts(PAGE_SIZE));
+loadMoreButton.addEventListener('click', () => {
+    showPosts(PAGE_SIZE);
+    savePosition();
+});
 clearFilterButton.addEventListener('click', () => filterBlog());
 tagToggle.addEventListener('click', () => {
     blog.tagsExpanded = !blog.tagsExpanded;
@@ -1657,7 +1792,7 @@ function getRoute() {
     const requested = read('category');
     const category = Object.hasOwn(categoryToKeyword, requested) ? requested : '';
     const q = category ? '' : read('q');
-    const tag = category || q ? '' : read('tag');
+    const tag = category || q ? '' : canonicalTag(read('tag'));
     const isTravel = params.get('view') === 'travel' || requested || q || tag;
     return { view: isTravel ? 'travel' : 'home', category, q, tag };
 }
@@ -1747,17 +1882,19 @@ prefersReducedMotion.addEventListener('change', updateParticles);
 
 function updateCurrentLinks({ view, category, q, tag }) {
     const current = category ? `?category=${category}` : '?view=travel';
+    const nav = document.getElementById('nav-travel');
     document.querySelectorAll('#sidebar a[data-route], #nav-travel a[data-route]').forEach(link => {
         const isCurrent = view === 'travel' && !q && !tag && link.getAttribute('href') === current;
         if (isCurrent) {
             link.setAttribute('aria-current', 'page');
+            if (nav.contains(link)) nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
         } else {
             link.removeAttribute('aria-current');
         }
     });
 }
 
-function applyRoute() {
+function applyRoute(saved) {
     const route = getRoute();
     const isTravel = route.view === 'travel';
     const url = window.location.href;
@@ -1767,22 +1904,50 @@ function applyRoute() {
     updateCurrentLinks(route);
     updateParticles();
     updateBackToTop();
+    updateDocumentTitle();
 
     if (isTravel && !document.querySelector('.menu-section.expanded')) {
         expandSection(document.getElementById('menu-travel'));
     }
     return initBlog().then(() => {
-        if (isTravel && window.location.href === url) showBlog(route);
+        if (isTravel && window.location.href === url) showBlog(route, saved?.shown);
     }).catch(error => {
         console.error('載入文章失敗:', error);
         showLoadError(latestList);
         showLoadError(postsContainer);
         loadMoreButton.hidden = true;
+        resultsTitle.dataset.i18n = 'nav_blog';
+        resultsTitle.textContent = translate('nav_blog');
+    });
+}
+
+let saveTimer = null;
+history.scrollRestoration = 'manual';
+
+function savePosition() {
+    clearTimeout(saveTimer);
+    history.replaceState({ y: window.scrollY, shown: blog.shown }, '');
+}
+
+window.addEventListener('scroll', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(savePosition, 200);
+}, { passive: true });
+
+function restoreRoute() {
+    clearTimeout(saveTimer);
+    const saved = history.state;
+    const url = window.location.href;
+    applyRoute(saved).then(() => {
+        if (saved && window.location.href === url) window.scrollTo(0, saved.y);
     });
 }
 
 function navigate(url) {
-    if (new URL(url, window.location.href).href !== window.location.href) history.pushState(null, '', url);
+    if (new URL(url, window.location.href).href !== window.location.href) {
+        savePosition();
+        history.pushState(null, '', url);
+    }
     return applyRoute();
 }
 
@@ -1806,12 +1971,15 @@ document.addEventListener('click', e => {
     navigate(link.getAttribute('href'));
     window.scrollTo(0, 0);
 });
-window.addEventListener('popstate', applyRoute);
+window.addEventListener('popstate', () => {
+    closeSidebar();
+    restoreRoute();
+});
 
 const translationsReady = loadTranslations().then(() => {
     selectLanguage(readStorage('selectedLanguage') || 'zh-Hant');
 });
-applyRoute();
+restoreRoute();
 
 fetch('https://script.google.com/macros/s/AKfycbx_jf5ob0dHuH6af-wRM3zfP6HC6q5FnlYqORypGG3iH-Eill6RMtak8O-_TEdUBVTv/exec')
     .then(response => response.json())

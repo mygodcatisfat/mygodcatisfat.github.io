@@ -2,15 +2,13 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>圖片快速裁切工具</title>
 
-    <!-- 主題判斷必須在任何 <style> 之前同步執行，避免載入時閃一下錯誤主題（FOUC） -->
     <script>
         (function () {
             var theme = null;
-            // localStorage 在部分環境會被停用，單獨包 try/catch，
-            // 讓「讀取偏好」失敗時仍能優雅退回「跟隨系統」，而不是整段判斷被跳過
             try { theme = localStorage.getItem('crop-tool-theme'); } catch (e) {}
             if (theme !== 'dark' && theme !== 'light') {
                 theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -21,12 +19,11 @@
     </script>
 
     <style>
-        /* ============ 色彩系統 ============ */
         :root {
+            color-scheme: light;
             --primary: #1a365d;
             --primary-text: var(--primary);
             --primary-light: #2b6cb0;
-            --accent: #2c7a7b;
             --bg: #eff3f8;
             --card-bg: #ffffff;
             --line: #cbd5e0;
@@ -35,30 +32,29 @@
             --muted: #5a6b7f;
             --err: #c53030;
             --ok: #276749;
-            --warn: #b7791f;
+            --warn: #8f5a12;
             --radius: 9px;
+            --ease: cubic-bezier(.2,0,0,1);
+            --spring: cubic-bezier(.34,1.7,.5,1);
             --shadow: 0 1px 2px rgba(16,42,67,.06), 0 5px 14px rgba(16,42,67,.06);
 
             --focus-ring: rgba(43,108,176,.16);
             --canvas-surface: #e4eaf2;
-            --placeholder: #c2ccd8;
+            --placeholder: #66768a;
 
-            /* 狀態列淡底 */
             --info-tint: #eef3fa;
             --ok-tint: #e9f4ee;
             --warn-tint: #fdf5e7;
             --err-tint: #fdecec;
 
-            /* 浮動色塊：與 --primary 同理，刻意不隨主題變，
-               因為它們自帶白字、要在任何底色上維持一致可辨識 */
             --block-neutral: #1a365d;
             --block-active: #8a5a0f;
             --block-ready: #22603f;
         }
         :root[data-theme="dark"] {
+            color-scheme: dark;
             --primary-text: #7fb0e8;
             --primary-light: #5b9fe0;
-            --accent: #3fb6ae;
             --bg: #0b1119;
             --card-bg: #151e2c;
             --line: #33455c;
@@ -71,7 +67,7 @@
 
             --focus-ring: rgba(91,159,224,.22);
             --canvas-surface: #0f1824;
-            --placeholder: #4a5a6e;
+            --placeholder: #8391a5;
 
             --info-tint: #172236;
             --ok-tint: #14291d;
@@ -79,7 +75,6 @@
             --err-tint: #34191c;
         }
 
-        /* 分類色：每個步驟一組，深色模式整組覆寫 */
         .cat-name  { --cat: #2b6cb0; --cat-tint: #eef3fa; }
         .cat-type  { --cat: #2c7a7b; --cat-tint: #eef7f7; }
         .cat-file  { --cat: #975a16; --cat-tint: #fdf5e7; }
@@ -90,7 +85,6 @@
         :root[data-theme="dark"] .cat-file { --cat: #f0b45e; --cat-tint: #2c2211; }
         :root[data-theme="dark"] .cat-crop { --cat: #b794f4; --cat-tint: #221a35; }
 
-        /* ============ 基礎 ============ */
         *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
@@ -98,6 +92,7 @@
             color: var(--ink);
             margin: 0;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -106,14 +101,11 @@
         }
         h1, h2 { margin: 0; }
 
-        /* 拖曳（裁切選取／平移）期間停用文字選取，
-           避免游標滑出畫布時把側欄、頁首的文字一起反白 */
         body.is-dragging, body.is-dragging * {
             -webkit-user-select: none;
             user-select: none;
         }
 
-        /* ============ 置頂頁首（品牌深色底、白字） ============ */
         header {
             position: sticky;
             top: 0;
@@ -138,7 +130,7 @@
             align-items: center;
             gap: 7px;
         }
-        header .sub { font-size: .72rem; color: rgba(255,255,255,.66); white-space: nowrap; }
+        header .sub { font-size: .75rem; color: rgba(255,255,255,.66); white-space: nowrap; }
         .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .hdr-btn {
             display: inline-flex;
@@ -155,7 +147,7 @@
             border-radius: 6px;
             background: transparent;
             cursor: pointer;
-            transition: background .15s ease, border-color .15s ease;
+            transition: background .15s ease, border-color .15s ease, scale .3s var(--spring);
         }
         .hdr-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.45); }
         .hdr-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -164,9 +156,14 @@
             header .sub { display: none; }
             .hdr-btn span { display: none; }
             .hdr-btn { padding: 0 8px; }
+            .header-right { gap: 4px; }
+        }
+        @media (max-width: 400px) { header h1 i[data-icon] { display: none; } }
+        @media (max-width: 360px) {
+            header { gap: 6px; }
+            header h1 { font-size: .9rem; }
         }
 
-        /* 線條風單色圖示：顏色完全跟隨外層文字色 */
         i[data-icon] {
             display: inline-flex;
             width: 1.05em;
@@ -176,7 +173,6 @@
         i[data-icon] svg { width: 100%; height: 100%; display: block; }
         i.icon-lg { width: 1.25em; height: 1.25em; }
 
-        /* ============ 版面 ============ */
         #main-container { display: flex; flex: 1 1 auto; min-height: 0; width: 100%; }
 
         #control-panel {
@@ -187,11 +183,13 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            scroll-padding-bottom: 160px;
             border-right: 1px solid var(--line-soft);
+            position: relative;
             z-index: 10;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 720px) and (orientation: portrait), (max-width: 480px) {
             #main-container { flex-direction: column; }
             #control-panel {
                 flex: 0 0 auto; width: 100%; height: auto; max-height: 46vh;
@@ -200,7 +198,6 @@
             #canvas-container { flex: 1 1 auto; min-height: 0; }
         }
 
-        /* ============ 深色模式切換（iOS 風格滑桿，置於頁首深色底上） ============ */
         .switch {
             position: relative;
             width: 52px;
@@ -236,24 +233,33 @@
             border-radius: 50%;
             background: #fff;
             box-shadow: 0 1px 3px rgba(11,17,25,.35);
-            transition: transform .15s ease;
+            transition: transform .4s var(--spring);
         }
-        /* 淺色(aria-checked=false)：滑塊靠右、露出左側太陽 */
         .switch[aria-checked="false"]::after { transform: translateX(25px); }
         .switch[aria-checked="false"] .sw-moon { opacity: 0; }
-        /* 深色(aria-checked=true)：滑塊靠左、露出右側月亮 */
         .switch[aria-checked="true"]::after { transform: translateX(0); }
         .switch[aria-checked="true"] .sw-sun { opacity: 0; }
         .switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-        /* ============ 卡片 / 步驟區塊 ============ */
         .step-section {
+            flex-shrink: 0;
             background: var(--card-bg);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             margin-bottom: 9px;
             overflow: hidden;
             transition: background-color .15s ease;
+        }
+        .step-section:not(.fx) { animation: cardIn .55s var(--spring) backwards; }
+        .step-section:nth-child(2) { animation-delay: .07s; }
+        .step-section:nth-child(3) { animation-delay: .14s; }
+        .step-section:nth-child(4) { animation-delay: .21s; }
+        @keyframes cardIn { from { opacity: 0; translate: 0 28px; scale: .96; } }
+        #crop-card {
+            position: sticky;
+            bottom: -3px;
+            z-index: 1;
+            box-shadow: 0 0 0 9px var(--bg), var(--shadow);
         }
         .step-head {
             display: flex;
@@ -273,8 +279,25 @@
             padding: 10px 11px 11px;
         }
         .hidden { display: none !important; }
+        .hidden, .hidden * { pointer-events: none !important; }
 
-        /* ============ 表單 ============ */
+        .fx { transition: opacity .25s ease-out, translate .45s var(--spring), scale .45s var(--spring), display .45s allow-discrete; }
+        .fx.hidden { opacity: 0; transition: opacity .2s var(--ease), translate .2s var(--ease), scale .2s var(--ease), display .2s allow-discrete; }
+        .fx-rise.hidden { translate: 0 36px; scale: .8; }
+        .fx-drop.hidden { translate: 0 -28px; scale: .94; }
+        #name-options.hidden { transition: none; }
+        #selection-card.hidden { position: absolute; left: 12px; right: 12px; }
+        @starting-style {
+            .fx { opacity: 0; }
+            .fx-rise { translate: 0 36px; scale: .8; }
+            .fx-drop { translate: 0 -28px; scale: .94; }
+        }
+        @supports not (transition-behavior: allow-discrete) {
+            .fx:not(.hidden) { animation: fadeIn .18s var(--ease); }
+            .modal-overlay.show { animation: fadeIn .18s var(--ease); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } }
+
         .radio-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .radio-row label {
             display: inline-flex;
@@ -304,9 +327,20 @@
             box-shadow: 0 0 0 3px var(--focus-ring);
         }
         #name-options { display: flex; flex-direction: column; gap: 9px; }
+        .field-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            font-size: .75rem;
+            color: var(--muted);
+        }
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .field-grid .field { font-variant-numeric: tabular-nums; }
 
         .hint {
-            font-size: .74rem;
+            margin: 0;
+            font-size: .75rem;
             color: var(--muted);
             line-height: 1.5;
         }
@@ -339,7 +373,6 @@
             border-color: var(--primary-light);
         }
 
-        /* ============ 按鈕 ============ */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -352,25 +385,35 @@
             border-radius: 7px;
             border: 1px solid transparent;
             cursor: pointer;
-            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+            transition: background-color .15s ease, color .15s ease, border-color .15s ease, scale .3s var(--spring);
         }
-        .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+        .btn:focus-visible, .modal-actions button:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
         .btn-block { width: 100%; }
+        .btn, .hdr-btn, .chip-btn, .modal-actions button { position: relative; }
+        @media (hover: hover) {
+            :is(.btn, .hdr-btn, .chip-btn, .modal-actions button):hover:not(:disabled) { scale: 1.04; }
+        }
+        :is(.btn, .hdr-btn, .chip-btn, .modal-actions button):active:not(:disabled) { scale: .94; transition-duration: .1s; }
+        :is(.btn, .hdr-btn, .chip-btn, .modal-actions button):active:not(:disabled)::before {
+            content: "";
+            position: absolute;
+            inset: -16px;
+        }
 
         .btn-primary { background: var(--primary-light); color: #fff; }
         .btn-primary:hover:not(:disabled) { background: var(--primary); }
-        /* 深色模式下實心按鈕改用深色文字（底色是亮藍）；
-           但描邊變體 .is-active 底色是深的，必須排除，否則會變成深底深字 */
         :root[data-theme="dark"] .btn-primary:not(.is-active):not(:disabled) { color: #0b1119; }
         :root[data-theme="dark"] .btn-primary:not(.is-active):hover:not(:disabled) { background: #7fb0e8; }
 
-        /* 裁切進行中：改為白底描邊，平時不搶視覺 */
         .btn-primary.is-active {
             background: var(--card-bg);
             color: var(--primary-text);
             border-color: var(--primary-light);
         }
         .btn-primary.is-active:hover:not(:disabled) { background: var(--info-tint); }
+
+        .btn-secondary { background: var(--card-bg); color: var(--primary-text); border-color: var(--line); }
+        .btn-secondary:hover:not(:disabled) { background: var(--info-tint); border-color: var(--primary-light); }
 
         .btn:disabled {
             background: var(--line-soft);
@@ -379,7 +422,6 @@
             cursor: not-allowed;
         }
 
-        /* ============ 狀態訊息 ============ */
         #status-message {
             display: flex;
             align-items: center;
@@ -392,11 +434,12 @@
             color: var(--primary-text);
             transition: background-color .15s ease, color .15s ease;
         }
+        #status-message i { align-self: flex-start; margin-top: .15em; }
+        #status-text { min-width: 0; overflow-wrap: anywhere; }
         #status-message.status-success { background: var(--ok-tint);   color: var(--ok); }
         #status-message.status-warn    { background: var(--warn-tint); color: var(--warn); }
         #status-message.status-error   { background: var(--err-tint);  color: var(--err); }
 
-        /* ============ 檔案資訊列 ============ */
         .file-meta-row {
             display: flex;
             align-items: center;
@@ -407,7 +450,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
-            font-size: .74rem;
+            font-size: .75rem;
             color: var(--muted);
             overflow: hidden;
             white-space: nowrap;
@@ -417,7 +460,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        /* 徽章：主色淡底 + 主色文字 */
         .badge {
             display: inline-flex;
             align-items: center;
@@ -427,14 +469,16 @@
             border-radius: 9px;
             background: var(--info-tint);
             color: var(--primary-text);
-            font-size: .71rem;
+            font-size: .75rem;
             font-weight: 700;
             white-space: nowrap;
         }
 
-        /* ============ 功能說明 Modal（自製，不使用原生 alert/confirm） ============ */
         .modal-overlay {
             display: none;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s var(--ease), display .25s allow-discrete;
             position: fixed;
             inset: 0;
             background: rgba(11,17,25,.5);
@@ -443,8 +487,12 @@
             justify-content: center;
             padding: 20px;
         }
-        .modal-overlay.show { display: flex; animation: modalIn .18s cubic-bezier(.4,0,.2,1); }
-        @keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-overlay.show { display: flex; opacity: 1; pointer-events: auto; }
+        .modal-overlay:not(.show) .modal-box { translate: 0 40px; scale: .88; transition: translate .25s var(--ease), scale .25s var(--ease); }
+        @starting-style {
+            .modal-overlay.show { opacity: 0; }
+            .modal-overlay.show .modal-box { translate: 0 40px; scale: .88; }
+        }
         .modal-box {
             background: var(--card-bg);
             border-radius: var(--radius);
@@ -455,9 +503,9 @@
             padding: 18px 20px;
             box-shadow: 0 12px 38px rgba(16,42,67,.3);
             color: var(--ink);
-            animation: modalBoxIn .24s cubic-bezier(.4,0,.2,1);
+            transition: translate .45s var(--spring), scale .45s var(--spring);
         }
-        @keyframes modalBoxIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+        .modal-box:focus { outline: none; }
         .modal-box h3 {
             margin: 0 0 12px;
             font-size: 1rem;
@@ -488,24 +536,95 @@
             font-size: .82rem;
             cursor: pointer;
             border: 1px solid transparent;
-            transition: background .15s ease;
+            transition: background .15s ease, scale .3s var(--spring);
         }
         .modal-actions .btn-main { background: var(--primary-light); color: #fff; }
-        .modal-actions .btn-main:hover { background: #245e9b; }
+        .modal-actions .btn-main:hover { background: var(--primary); }
+        :root[data-theme="dark"] .modal-actions .btn-main { color: #0b1119; }
+        :root[data-theme="dark"] .modal-actions .btn-main:hover { background: #7fb0e8; }
 
-        .help-text {
-            color: var(--muted);
-            font-size: .8rem;
-            line-height: 1.75;
-            margin: 0;
+        .history-card { padding-top: 0; scroll-padding-top: 64px; }
+        .history-head {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0 10px;
+            background: var(--card-bg);
         }
+        .history-head h3 { margin: 0; }
+        #history-close-btn { padding: 4px 11px; font-weight: 400; color: var(--ink); }
+        .version-item { border-top: 1px solid var(--line-soft); }
+        .version-head {
+            position: relative;
+            padding: 10px 26px 10px 4px;
+            cursor: pointer;
+            list-style: none;
+            border-radius: 6px;
+        }
+        .version-head::-webkit-details-marker { display: none; }
+        .version-head::after {
+            content: "";
+            position: absolute;
+            top: 17px;
+            right: 9px;
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
+            transform: rotate(45deg);
+            transition: transform .3s var(--spring);
+        }
+        .version-item[open] .version-head::after { transform: translateY(4px) rotate(225deg); }
+        .version-head:hover { background: var(--info-tint); }
+        .version-head:focus-visible { outline: 2px solid var(--primary-light); outline-offset: -2px; }
+        .version-title { display: flex; align-items: center; gap: 8px; color: var(--primary-text); }
+        .version-title strong { font-size: 1rem; }
+        .version-current {
+            padding: 1px 7px;
+            font-size: .75rem;
+            font-weight: 600;
+            background: var(--info-tint);
+            border: 1px solid var(--primary-light);
+            border-radius: 10px;
+        }
+        .version-date { margin-left: auto; font-size: .78rem; color: var(--muted); }
+        .version-summary { display: block; margin-top: 2px; font-size: .84rem; }
+        .modal-box .version-changes { margin: 0; padding: 0 4px 12px; list-style: none; }
+        .version-item[open] .version-changes { animation: versionIn .35s var(--ease); }
+        @keyframes versionIn { from { opacity: 0; translate: 0 -12px; } }
+        .version-changes li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 0;
+            padding: 3px 0;
+            line-height: 1.6;
+            color: var(--ink);
+        }
+        .change-type {
+            flex: none;
+            margin-top: 1px;
+            padding: 0 6px;
+            font-size: .75rem;
+            font-weight: 600;
+            line-height: 19px;
+            border: 1px solid var(--line);
+            border-left-width: 3px;
+            border-radius: 3px;
+        }
+        .change-type.is-new { border-left-color: var(--ok); }
+        .change-type.is-better { border-left-color: var(--primary-light); }
+        .change-type.is-fixed { border-left-color: var(--warn); }
+
         .k { font-weight: 700; }
         .k-save  { color: var(--ok); }
         .k-reset { color: var(--err); }
         .k-mode  { color: var(--primary-text); }
         .k-plain { color: var(--ink); }
 
-        /* ============ 畫布 ============ */
         #canvas-container {
             flex: 1 1 auto;
             min-width: 0;
@@ -522,7 +641,16 @@
             overflow: hidden;
             transition: background-color .15s ease, box-shadow .15s ease;
         }
-        canvas { display: block; }
+        #main-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #canvas-container { touch-action: none; }
+        #canvas-container[data-mode="pan"] #main-canvas { cursor: move; }
+        .is-dragging #canvas-container[data-mode="pan"] #main-canvas { cursor: grabbing; }
+        #canvas-container[data-mode="crop"], #canvas-container[data-mode="crop"] #main-canvas { cursor: crosshair; }
 
         #crop-overlay {
             position: absolute;
@@ -531,21 +659,39 @@
         }
         #crop-rect {
             position: absolute;
-            display: none;
             border: 1.5px solid var(--primary-light);
             box-shadow: 0 0 0 9999px rgba(11,17,25,.55);
-            /* 必須不吃滑鼠事件：否則拖曳時裁切框長到游標底下，
-               mousemove 的 target 會在 overlay 與此框之間跳動，座標基準跟著跳 */
             pointer-events: none;
+        }
+        #crop-rect.is-selected::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            background:
+                linear-gradient(90deg, #fff 50%, var(--primary-light) 0) 0 0 / 16px 3px repeat-x,
+                linear-gradient(90deg, #fff 50%, var(--primary-light) 0) 0 100% / 16px 3px repeat-x,
+                linear-gradient(#fff 50%, var(--primary-light) 0) 0 0 / 3px 16px repeat-y,
+                linear-gradient(#fff 50%, var(--primary-light) 0) 100% 0 / 3px 16px repeat-y;
+            animation: marching .7s linear infinite;
+        }
+        @keyframes marching { to { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; } }
+        .crop-ghost {
+            position: fixed;
+            z-index: 300;
+            pointer-events: none;
+            border-radius: 6px;
+            box-shadow: 0 0 0 3px #fff, 0 10px 34px rgba(11,17,25,.5);
+        }
+        #crop-flash {
+            position: absolute;
+            background: #fff;
+            opacity: 0;
         }
         #crop-size-label {
             position: absolute;
-            display: none;
-            transform: translateY(-100%);
-            margin-top: -4px;
             background: var(--block-neutral);
             color: #fff;
-            font-size: .7rem;
+            font-size: .75rem;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             padding: 2px 7px;
@@ -554,7 +700,6 @@
             pointer-events: none;
         }
 
-        /* 畫布浮動資訊塊 */
         .canvas-hud, .canvas-hud-left {
             position: absolute;
             top: 10px;
@@ -562,7 +707,9 @@
             align-items: center;
             gap: 6px;
             z-index: 5;
+            pointer-events: none;
         }
+        .canvas-hud button { pointer-events: auto; }
         .canvas-hud { right: 10px; }
         .canvas-hud-left { left: 10px; }
 
@@ -572,26 +719,53 @@
             gap: 5px;
             background: var(--block-neutral);
             color: #fff;
-            font-size: .72rem;
+            font-size: .75rem;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             padding: 4px 9px;
             border-radius: 7px;
             line-height: 1.4;
         }
+        #mode-badge { transform-origin: left center; transition: background-color .3s ease, opacity .25s ease-out, display .25s allow-discrete; }
+        #crop-count { transform-origin: right center; }
         .chip.mode-cropping { background: var(--block-active); }
         .chip.mode-selected { background: var(--block-ready); }
+
+        @media (max-width: 360px) { .canvas-hud .chip, .canvas-hud-left .chip { padding: 4px 6px; } }
 
         .chip-btn {
             border: none;
             font-family: inherit;
             cursor: pointer;
-            transition: filter .15s ease;
+            transition: filter .15s ease, scale .3s var(--spring);
         }
+        .chip-btn.fx { transition: filter .15s ease, scale .3s var(--spring), opacity .25s ease-out, display .25s allow-discrete; }
         .chip-btn:hover:not(:disabled) { filter: brightness(1.25); }
-        .chip-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+        .chip-btn:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
 
-        /* ============ 空狀態 / 拖放 ============ */
+        #touch-actions {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 5;
+        }
+        #touch-actions .chip {
+            min-height: 44px;
+            padding: 0 18px;
+            font-size: .88rem;
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(11,17,25,.35);
+        }
+
+        #touch-actions .chip::before {
+            content: "";
+            position: absolute;
+            inset: -8px -5px -12px;
+        }
+
         #empty-state {
             position: absolute;
             inset: 0;
@@ -605,21 +779,24 @@
             padding: 24px;
             pointer-events: none;
         }
-        #empty-state .empty-icon { width: 42px; height: 42px; opacity: .55; }
+        #empty-state .empty-icon { width: 42px; height: 42px; opacity: .55; animation: floating 1.8s ease-in-out infinite alternate; }
+        @keyframes floating { from { translate: 0 4px; } to { translate: 0 -8px; } }
         #empty-state .empty-title { font-size: .92rem; font-weight: 600; color: var(--ink); }
         #empty-state .empty-sub { font-size: .78rem; }
         #canvas-wrapper.drag-over {
             box-shadow: 0 0 0 2px var(--primary-light), var(--shadow);
             background: var(--info-tint);
+            animation: dropRing .5s ease-in-out infinite alternate;
         }
+        @keyframes dropRing { to { box-shadow: 0 0 0 11px var(--primary-light), var(--shadow); } }
         #canvas-wrapper.drag-over #empty-state { color: var(--primary-text); }
-        #canvas-wrapper.drag-over #empty-state .empty-icon { opacity: 1; }
+        #canvas-wrapper.drag-over #empty-state .empty-icon { opacity: 1; animation: dropIcon .4s ease-in-out infinite alternate; }
+        @keyframes dropIcon { from { translate: 0 6px; } to { translate: 0 -18px; scale: 1.25; } }
 
-        /* ============ Toast（非阻斷式回饋） ============ */
         #toast {
             position: fixed;
             left: 50%;
-            bottom: 26px;
+            bottom: 84px;
             z-index: 400;
             display: flex;
             align-items: center;
@@ -632,19 +809,37 @@
             font-weight: 600;
             border-radius: var(--radius);
             box-shadow: 0 4px 18px rgba(16,42,67,.28);
-            transform: translate(-50%, 8px);
+            transform: translate(-50%, 48px) scale(.85);
             opacity: 0;
             pointer-events: none;
-            transition: opacity .2s cubic-bezier(.4,0,.2,1), transform .2s cubic-bezier(.4,0,.2,1);
+            transition: opacity .25s ease-out, transform .45s var(--spring);
         }
         #toast.show { opacity: 1; transform: translate(-50%, 0); }
+        #toast.show #toast-icon { animation: iconPop .5s .12s var(--spring) backwards; }
+        @keyframes iconPop { from { scale: 0; rotate: -90deg; } }
         #toast .toast-text {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
-        /* ============ 動效總開關 ============ */
+        #empty-state .btn { pointer-events: auto; margin-top: 5px; }
+
+        @media (pointer: coarse) {
+            header { padding: 4px 12px; }
+            .hdr-btn { height: 44px; min-width: 44px; }
+            @media (max-width: 360px) { .hdr-btn { min-width: 36px; } }
+            .btn, .field, #image-input, .modal-actions button { min-height: 44px; }
+            .radio-row { gap: 4px 20px; }
+            .radio-row label { min-height: 44px; font-size: .9rem; }
+            .radio-row input[type="radio"] { width: 18px; height: 18px; }
+            #image-input { padding: 8px 5px; }
+            .field { font-size: 16px; }
+            .switch::before, #fit-btn::before { content: ""; position: absolute; }
+            .switch::before { inset: -10px -4px; }
+            #fit-btn::before { inset: -10px -4px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: .01ms !important;
@@ -665,35 +860,37 @@
                 <i data-icon="sun" class="sw-ic sw-sun"></i>
                 <i data-icon="moon" class="sw-ic sw-moon"></i>
             </button>
-            <button class="hdr-btn" id="help-btn" type="button"><i data-icon="book"></i><span>功能說明</span></button>
-            <a class="hdr-btn" href="https://mygodcatisfat.github.io" target="_blank" rel="noopener"><i data-icon="home"></i><span>回到首頁</span></a>
+            <button class="hdr-btn" id="history-btn" type="button" aria-label="版本歷程"><i data-icon="clock"></i><span>版本歷程</span></button>
+            <button class="hdr-btn" id="help-btn" type="button" aria-label="功能說明"><i data-icon="book"></i><span>功能說明</span></button>
+            <a class="hdr-btn" aria-label="回到首頁（另開分頁）" href="https://mygodcatisfat.github.io" target="_blank" rel="noopener"><i data-icon="home"></i><span>回到首頁</span></a>
         </div>
     </header>
 
-    <div id="main-container">
-        <!-- 左側控制台 -->
+    <main id="main-container">
         <div id="control-panel">
             <section class="step-section cat-name">
-                <h2 class="step-head"><i data-icon="tag"></i>儲存命名</h2>
+                <h2 class="step-head" id="name-title"><i data-icon="tag"></i>儲存命名</h2>
                 <div class="step-body">
-                    <div class="radio-row">
+                    <div class="radio-row" role="radiogroup" aria-labelledby="name-title">
                         <label><input type="radio" name="naming-type" value="time" checked><span>時間命名</span></label>
                         <label><input type="radio" name="naming-type" value="name"><span>固定名稱</span></label>
                     </div>
-                    <div id="name-options" class="hidden">
-                        <div class="radio-row">
+                    <div id="name-options" class="fx fx-drop hidden">
+                        <div class="radio-row" role="radiogroup" aria-label="名稱位置">
                             <label><input type="radio" name="name-position" value="prefix" checked><span>名稱在前</span></label>
                             <label><input type="radio" name="name-position" value="suffix"><span>名稱在後</span></label>
                         </div>
-                        <input type="text" id="fixed-name-input" placeholder="請輸入固定名稱" class="field">
+                        <label class="field-label">固定名稱
+                            <input type="text" id="fixed-name-input" maxlength="80" placeholder="例如：商品圖" class="field">
+                        </label>
                     </div>
                 </div>
             </section>
 
             <section class="step-section cat-type">
-                <h2 class="step-head"><i data-icon="type"></i>圖片格式</h2>
+                <h2 class="step-head" id="type-title"><i data-icon="type"></i>圖片格式</h2>
                 <div class="step-body">
-                    <select id="file-type-select" class="field">
+                    <select id="file-type-select" class="field" aria-labelledby="type-title">
                         <option value="image/png">PNG (.png)</option>
                         <option value="image/jpeg">JPG (.jpg)</option>
                         <option value="image/webp">WebP (.webp)</option>
@@ -704,16 +901,16 @@
             <section class="step-section cat-file">
                 <h2 class="step-head"><i data-icon="upload"></i>匯入圖片</h2>
                 <div class="step-body">
-                    <input type="file" id="image-input" accept="image/*">
-                    <p class="hint">也可直接把圖片拖曳到右側畫布</p>
+                    <input type="file" id="image-input" autocomplete="off" accept="image/*" aria-label="匯入圖片" aria-describedby="file-hint">
+                    <p class="hint" id="file-hint">也可直接把圖片拖曳到畫布</p>
                     <div class="file-meta-row">
                         <span id="current-file-name" class="current-file-name"></span>
-                        <span id="crop-count" class="badge hidden"></span>
+                        <span id="crop-count" class="badge fx hidden"></span>
                     </div>
                 </div>
             </section>
 
-            <section class="step-section cat-crop">
+            <section class="step-section cat-crop" id="crop-card">
                 <h2 class="step-head"><i data-icon="crop"></i>裁切</h2>
                 <div class="step-body">
                     <button id="start-crop-btn" class="btn btn-primary btn-block" disabled>
@@ -725,64 +922,94 @@
                 </div>
             </section>
 
+            <section class="step-section cat-crop fx fx-drop hidden" id="selection-card">
+                <h2 class="step-head"><i data-icon="maximize"></i>選取範圍（像素）</h2>
+                <div class="step-body">
+                    <div class="field-grid">
+                        <label class="field-label">寬度<input type="number" class="field" data-crop="width" min="1" step="1" inputmode="numeric"></label>
+                        <label class="field-label">高度<input type="number" class="field" data-crop="height" min="1" step="1" inputmode="numeric"></label>
+                        <label class="field-label">左邊距<input type="number" class="field" data-crop="x" min="0" step="1" inputmode="numeric"></label>
+                        <label class="field-label">上邊距<input type="number" class="field" data-crop="y" min="0" step="1" inputmode="numeric"></label>
+                    </div>
+                    <button id="select-all-btn" class="btn btn-secondary btn-block" type="button">選取整張圖</button>
+                </div>
+            </section>
+
         </div>
 
-        <!-- 右側畫布 -->
         <div id="canvas-container">
             <div id="canvas-wrapper">
                 <canvas id="main-canvas"></canvas>
                 <div id="crop-overlay">
-                    <div id="crop-rect"></div>
-                    <div id="crop-size-label"></div>
+                    <div id="crop-rect" class="fx hidden"></div>
+                    <div id="crop-flash"></div>
+                    <div id="crop-size-label" class="fx hidden"></div>
                 </div>
 
                 <div class="canvas-hud-left">
-                    <span id="mode-badge" class="chip hidden"><i data-icon="eye"></i><span id="mode-text">瀏覽模式</span></span>
+                    <span id="mode-badge" class="chip fx hidden"><i data-icon="eye"></i><span id="mode-text">瀏覽模式</span></span>
                 </div>
                 <div class="canvas-hud">
-                    <span id="zoom-badge" class="chip hidden">100%</span>
-                    <button id="fit-btn" class="chip chip-btn hidden" title="重置縮放與位置">
+                    <span id="zoom-badge" class="chip fx hidden">100%</span>
+                    <button id="fit-btn" class="chip chip-btn fx hidden" title="重置縮放與位置">
                         <i data-icon="maximize"></i>重置畫面
                     </button>
                 </div>
 
-                <div id="empty-state">
+                <div id="touch-actions" class="fx fx-rise hidden">
+                    <button id="touch-reset-btn" class="chip chip-btn" type="button"><i data-icon="crop"></i>重選</button>
+                    <button id="touch-save-btn" class="chip chip-btn mode-selected" type="button"><i data-icon="check"></i>儲存</button>
+                </div>
+
+                <div id="empty-state" class="fx">
                     <i data-icon="image" class="empty-icon"></i>
                     <div class="empty-title">尚未匯入圖片</div>
-                    <div class="empty-sub">將圖片拖曳到這裡，或從左側面板匯入</div>
+                    <div class="empty-sub">將圖片拖曳到這裡，或點下方按鈕</div>
+                    <button id="empty-import-btn" class="btn btn-primary" type="button"><i data-icon="upload"></i>選擇圖片</button>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- 功能說明 Modal -->
     <div class="modal-overlay" id="help-modal">
-        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="modal-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="help-title">
             <h3 id="help-title"><i data-icon="book" class="icon-lg"></i>功能說明</h3>
             <p>把圖片匯入後框選要保留的範圍，即可反覆裁切並下載。所有運算都在瀏覽器本機完成，圖片不會上傳到任何伺服器。</p>
 
             <h4><i data-icon="image"></i>匯入</h4>
-            <p>從左側「匯入圖片」選擇檔案，或直接把圖片拖曳到右側畫布。</p>
+            <p>按「選擇圖片」或從「匯入圖片」選擇檔案，也可以直接把圖片拖曳到畫布。</p>
 
             <h4><i data-icon="eye"></i>瀏覽模式</h4>
-            <p>滑鼠滾輪<span class="k k-plain">縮放</span>，按住左鍵<span class="k k-plain">拖曳圖片</span>。右上角可看到目前縮放比例，按「重置畫面」回到貼合視窗的狀態。</p>
+            <p>滑鼠滾輪<span class="k k-plain">縮放</span>，按住左鍵<span class="k k-plain">拖曳圖片</span>。右上角可看到目前縮放比例，按「重置畫面」回到貼合視窗的狀態。觸控裝置可單指拖曳、雙指縮放。</p>
 
             <h4><i data-icon="crop"></i>裁切模式</h4>
-            <p>按「開始裁切」或 <span class="k k-mode">X</span> 進入裁切模式，拖曳滑鼠選取區域（選取範圍會自動限制在圖片內），框線上方會即時顯示輸出的實際像素尺寸。</p>
+            <p>按「開始裁切」或 <span class="k k-mode">X</span> 進入裁切模式，拖曳滑鼠或手指選取區域（選取範圍會自動限制在圖片內），框線上方會即時顯示輸出的實際像素尺寸。觸控選取後，用畫布下方的「儲存」「重選」按鈕操作。</p>
+            <p>不方便拖曳時，可在「選取範圍」輸入寬高與邊距，或按「選取整張圖」再調整數值。</p>
 
             <h4><i data-icon="help"></i>鍵盤快速鍵</h4>
             <ul>
                 <li><span class="k k-save">D</span> 或 <span class="k k-save">→</span>　儲存目前選取範圍並繼續裁切下一塊</li>
                 <li><span class="k k-reset">A</span> 或 <span class="k k-reset">←</span>　放棄目前選取、重新框選</li>
                 <li><span class="k k-mode">X</span>　切換裁切／瀏覽模式</li>
+                <li><span class="k k-plain">Shift</span>＋<span class="k k-plain">方向鍵</span>　將選取範圍移動 1 像素</li>
             </ul>
 
             <h4><i data-icon="tag"></i>檔名與格式</h4>
-            <p>可選「時間命名」（年月日時分秒＋序號）或「固定名稱」（可指定序號在前或在後）。格式支援 PNG、JPG、WebP；選 JPG 時會自動補白底，避免透明區域變黑。</p>
+            <p>可選「時間命名」（年月日時分秒＋序號）或「固定名稱」（可指定序號在前或在後），換圖後序號會接續，重新整理頁面才從 1 開始。格式支援 PNG、JPG、WebP；選 JPG 時會自動補白底，避免透明區域變黑。若瀏覽器不支援匯出 WebP（例如 Safari），會自動改存 PNG。</p>
 
             <div class="modal-actions">
                 <button class="btn-main" id="help-close-btn" type="button"><i data-icon="check"></i>我知道了</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="history-modal">
+        <div class="modal-box history-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="history-title">
+            <div class="history-head">
+                <h3 id="history-title"><i data-icon="clock" class="icon-lg"></i>版本歷程</h3>
+                <button class="btn btn-secondary" id="history-close-btn" type="button"><i data-icon="x"></i>關閉</button>
+            </div>
+            <div id="history-list"></div>
         </div>
     </div>
 
@@ -791,13 +1018,14 @@
     </div>
 
     <script>
-        /* ============ 圖示表：名稱 → SVG path，載入時統一替換 ============ */
         const ICONS = {
             sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
             moon: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
             home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
             image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
             crop: '<path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/>',
+            clock: '<circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.2l3.4 2"/>',
+            x: '<path d="M6 6l12 12M18 6L6 18"/>',
             tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0l-7.2-7.2A2 2 0 013 12V5a2 2 0 012-2h7a2 2 0 011.4.6l7.2 7.2a2 2 0 010 2.6z"/><path d="M7.5 7.5v.01"/>',
             type: '<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
             upload: '<path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/>',
@@ -821,7 +1049,6 @@
         }
         renderIcons();
 
-        /* ============ 主題切換 ============ */
         const themeToggle = document.getElementById('theme-toggle');
         const THEME_KEY = 'crop-tool-theme';
 
@@ -829,7 +1056,7 @@
             themeToggle.setAttribute('aria-checked',
                 document.documentElement.dataset.theme === 'dark' ? 'true' : 'false');
         }
-        syncThemeSwitch(); // <head> 的 inline script 已設好屬性，這裡只同步 ARIA 狀態
+        syncThemeSwitch();
 
         themeToggle.addEventListener('click', () => {
             const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -838,22 +1065,140 @@
             try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
         });
 
-        /* ============ 功能說明 Modal ============ */
-        const helpModal = document.getElementById('help-modal');
-        const openHelp = () => helpModal.classList.add('show');
-        const closeHelp = () => helpModal.classList.remove('show');
+        const pageParts = [document.querySelector('header'), document.getElementById('main-container')];
+        const openModal = () => document.querySelector('.modal-overlay.show');
 
-        document.getElementById('help-btn').addEventListener('click', openHelp);
-        document.getElementById('help-close-btn').addEventListener('click', closeHelp);
-        // 點背景關閉（點內容不關）
-        helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelp(); });
-        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
+        function setupModal(name) {
+            const modal = document.getElementById(`${name}-modal`);
+            const box = modal.querySelector('.modal-box');
+            const openBtn = document.getElementById(`${name}-btn`);
+            const close = () => {
+                modal.classList.remove('show');
+                pageParts.forEach(el => { el.inert = false; });
+                openBtn.focus();
+            };
+            openBtn.addEventListener('click', () => {
+                modal.classList.add('show');
+                pageParts.forEach(el => { el.inert = true; });
+                box.scrollTop = 0;
+                box.focus();
+            });
+            document.getElementById(`${name}-close-btn`).addEventListener('click', close);
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            window.addEventListener('keydown', (e) => {
+                if (openModal() !== modal) return;
+                if (e.key === 'Escape') close();
+                if (e.key !== 'Tab') return;
+                e.preventDefault();
+                const items = [...modal.querySelectorAll('button, summary')];
+                const index = items.indexOf(document.activeElement);
+                const next = e.shiftKey ? (index > 0 ? index : items.length) - 1 : (index + 1) % items.length;
+                items[next].focus();
+            });
+        }
 
-        /* ============ DOM 元素 ============ */
+        const VERSIONS = [
+            { version: '3.6', date: '2026-12-25', summary: '可以查看版本歷程', changes: [
+                ['新增', '「版本歷程」按鈕，列出每個版本的變更']
+            ] },
+            { version: '3.5', date: '2026-12-25', summary: '動畫更明顯', changes: [
+                ['新增', '儲存時，裁下的圖片會飛向下載提示'],
+                ['新增', '選取框改成流動虛線，切換模式時畫布外圍亮起光圈'],
+                ['優化', '加大各項動畫的幅度，並加入彈性']
+            ] },
+            { version: '3.4', date: '2026-12-25', summary: '安全與效能', changes: [
+                ['新增', '禁止頁面連線到外部，多一層保障圖片不離開本機'],
+                ['修正', '中文輸入法開著時，快速鍵沒有反應'],
+                ['修正', '部分 SVG 無法匯出卻沒有提示，選取範圍也會消失'],
+                ['優化', '框選時減少運算，換圖後釋放舊圖片的記憶體'],
+                ['優化', '一次拖入多張圖片時，會說明載入了哪一張']
+            ] },
+            { version: '3.3', date: '2026-12-25', summary: '加入動畫效果', changes: [
+                ['新增', '匯入、切換模式、選取和儲存時的動畫'],
+                ['優化', '「重置畫面」平滑回到原位'],
+                ['優化', '系統設定減少動態效果時，自動關閉動畫']
+            ] },
+            { version: '3.2', date: '2026-12-25', summary: '檔名序號接續', changes: [
+                ['優化', '換圖後序號繼續往下編，避免產生同名檔案']
+            ] },
+            { version: '3.1', date: '2026-12-24', summary: '全面檢查與修正', changes: [
+                ['修正', '單邊超過 16383 像素的 WebP 會被截掉一部分'],
+                ['修正', '放大後改變視窗大小，會跳回 100%'],
+                ['修正', '觸控板縮放過快，水平捲動也被當成縮放'],
+                ['修正', '拖放新圖片後，無法再選回先前的檔案'],
+                ['優化', '可以從畫布邊緣外開始框選'],
+                ['優化', '提高警告、輸入提示和深色模式按鈕的文字對比']
+            ] },
+            { version: '3.0', date: '2026-12-24', summary: '觸控操作與精準選取', changes: [
+                ['新增', '觸控框選、雙指縮放，以及「儲存」「重選」按鈕'],
+                ['新增', '輸入寬高和邊距來選取，或直接選取整張圖'],
+                ['新增', '用 Shift＋方向鍵將選取範圍移動 1 像素'],
+                ['修正', '輸出改用原圖解析度，和標示的尺寸一致'],
+                ['修正', '換圖或改變視窗大小後，裁切到錯誤的位置'],
+                ['修正', '圖片超出畫布，無法完整顯示'],
+                ['修正', '瀏覽器不支援 WebP 時，副檔名與內容不符'],
+                ['優化', '手機上不用捲動就能按「開始裁切」，按鈕也加大']
+            ] },
+            { version: '2.1', date: '2026-08-27', summary: '介面全面改版', changes: [
+                ['新增', '「功能說明」視窗和下載完成提示'],
+                ['修正', '滑鼠拖出畫布再放開時，選取會卡住'],
+                ['修正', '匯入圖片後，要先點一下畫面才能用快速鍵'],
+                ['優化', '統一圖示與配色，常用按鈕移到頁首']
+            ] },
+            { version: '2.0', date: '2026-08-03', summary: '深色模式與拖曳匯入', changes: [
+                ['新增', '將圖片拖曳到畫布即可匯入'],
+                ['新增', '深色模式'],
+                ['新增', '顯示輸出尺寸、縮放比例、目前模式和已裁切張數'],
+                ['新增', '「重置畫面」按鈕'],
+                ['新增', '匯出 WebP，並移除 GIF'],
+                ['修正', '透明圖片存成 JPG 時，背景變成黑色'],
+                ['優化', '選取範圍限制在圖片內'],
+                ['優化', '改用自己的樣式，不再依賴外部樣式元件']
+            ] },
+            { version: '1.1', date: '2025-09-12', summary: '回到首頁', changes: [
+                ['新增', '「回到首頁」按鈕']
+            ] },
+            { version: '1.0', date: '2025-09-12', summary: '首次推出', changes: [
+                ['新增', '匯入圖片後連續框選，用 D、A、X 快速鍵操作'],
+                ['新增', '滾輪縮放和拖曳圖片'],
+                ['新增', '以時間或固定名稱命名，並自動加上序號']
+            ] }
+        ];
+        const CHANGE_STYLES = { 新增: 'is-new', 優化: 'is-better', 修正: 'is-fixed' };
+
+        function makeElement(tag, className, ...content) {
+            const element = document.createElement(tag);
+            element.className = className;
+            element.append(...content);
+            return element;
+        }
+
+        document.getElementById('history-list').append(...VERSIONS.map((item, index) => {
+            const title = makeElement('span', 'version-title', makeElement('strong', '', `v${item.version}`));
+            if (index === 0) title.append(makeElement('span', 'version-current', '目前版本'));
+            const date = makeElement('time', 'version-date', item.date);
+            date.dateTime = item.date;
+            title.append(date);
+            const entry = makeElement('details', 'version-item',
+                makeElement('summary', 'version-head', title, makeElement('span', 'version-summary', item.summary)),
+                makeElement('ul', 'version-changes', ...item.changes.map(([type, text]) =>
+                    makeElement('li', '',
+                        makeElement('span', `change-type ${CHANGE_STYLES[type]}`, type),
+                        makeElement('span', '', text)))));
+            entry.open = index === 0;
+            return entry;
+        }));
+
+        setupModal('help');
+        setupModal('history');
+
         const imageInput = document.getElementById('image-input');
         const startCropBtn = document.getElementById('start-crop-btn');
         const cropBtnLabel = document.getElementById('crop-btn-label');
         const mainCanvas = document.getElementById('main-canvas');
+        const canvasContainer = document.getElementById('canvas-container');
+        const hudLeft = document.querySelector('.canvas-hud-left');
+        const hudRight = document.querySelector('.canvas-hud');
         const canvasWrapper = document.getElementById('canvas-wrapper');
         const statusMessage = document.getElementById('status-message');
         const statusText = document.getElementById('status-text');
@@ -863,6 +1208,7 @@
         const namingRadios = document.querySelectorAll('input[name="naming-type"]');
         const cropOverlay = document.getElementById('crop-overlay');
         const cropRectEl = document.getElementById('crop-rect');
+        const cropFlash = document.getElementById('crop-flash');
         const cropSizeLabel = document.getElementById('crop-size-label');
         const emptyState = document.getElementById('empty-state');
         const zoomBadge = document.getElementById('zoom-badge');
@@ -874,12 +1220,33 @@
         const toastEl = document.getElementById('toast');
         const toastTextEl = document.getElementById('toast-text');
         const toastIconEl = document.getElementById('toast-icon');
+        const touchActions = document.getElementById('touch-actions');
+        const selectionCard = document.getElementById('selection-card');
+        const selectAllBtn = document.getElementById('select-all-btn');
+        const cropFields = [...document.querySelectorAll('[data-crop]')];
         const ctx = mainCanvas.getContext('2d');
 
-        /* ============ 回饋：狀態列 + Toast ============ */
+        const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        const SPRING = 'cubic-bezier(.34,1.7,.5,1)';
+
+        function play(el, frames, duration = 300, easing = 'cubic-bezier(.2,0,0,1)') {
+            el.getAnimations().forEach(a => { if (a.id === 'play') a.cancel(); });
+            if (!reducedMotion.matches) {
+                el.animate(frames, { id: 'play', duration, easing });
+            }
+        }
+
         const STATUS_ICON = { info: 'info', success: 'check', warn: 'alert', error: 'alert' };
 
         function setStatus(message, type = 'info') {
+            if (type === 'warn' || type === 'error') {
+                play(statusMessage, [0, -9, 8, -6, 4, -2, 0].map(x => ({ translate: `${x}px 0` })), 450, 'ease-out');
+            } else if (statusText.textContent !== message) {
+                play(statusText, [{ opacity: 0, translate: '14px 0' }, { opacity: 1, translate: '0 0' }]);
+            }
             statusText.textContent = message;
             statusMessage.classList.remove('status-success', 'status-error', 'status-warn');
             if (type !== 'info') statusMessage.classList.add('status-' + type);
@@ -888,28 +1255,31 @@
         }
 
         let toastTimer = null;
-        // 非阻斷式回饋，用於「已下載」這類不需使用者確認的結果
         function showToast(message, icon = 'check') {
             toastTextEl.textContent = message;
             toastIconEl.dataset.icon = icon;
             renderIcons(toastEl);
+            if (toastEl.classList.contains('show')) play(toastEl, [{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], 350);
             toastEl.classList.add('show');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
         }
 
-        /* ============ 狀態 ============ */
         const MIN_ZOOM_FACTOR = 0.1;
         const MAX_ZOOM_FACTOR = 30;
+        const WHEEL_STEP = Math.log(1.1);
+        const MAX_EXPORT_SIDE = { 'image/webp': 16383, 'image/jpeg': 65535 };
 
-        const img = new Image();
+        let img = new Image();
+        let painted = null;
         let currentFile = null;
         let currentObjectUrl = null;
+        let loadToken = 0;
+        let viewW = 0;
+        let viewH = 0;
         let fitScale = 1;
         let scale = 1;
         let pan = { x: 0, y: 0 };
-        let startPan = { x: 0, y: 0 };
-        let isPan = false;
         let isImageLoaded = false;
         let isCropping = false;
         let isCropAreaSelected = false;
@@ -918,24 +1288,48 @@
         let cropCountThisImage = 0;
         let startCropPoint = null;
         let isDrawingCrop = false;
+        let cropPointerId = null;
+        let useActionButtons = false;
 
         function updateCropCountUI() {
             if (cropCountThisImage > 0) {
                 cropCountEl.innerHTML = '<i data-icon="check"></i>已裁切 ' + cropCountThisImage + ' 張';
                 renderIcons(cropCountEl);
                 cropCountEl.classList.remove('hidden');
+                play(cropCountEl, [{ scale: 1 }, { scale: 1.55 }, { scale: .92 }, { scale: 1 }], 550);
             } else {
                 cropCountEl.classList.add('hidden');
             }
         }
 
-        // 畫布左上角模式提示：瀏覽 / 裁切中 / 已選取
         function updateModeBadge() {
+            const showActions = useActionButtons && isCropping && isCropAreaSelected;
+            if (!showActions && isCropping && touchActions.contains(document.activeElement)) {
+                selectAllBtn.focus({ preventScroll: true });
+            }
+            touchActions.classList.toggle('hidden', !showActions);
+            const showCard = isImageLoaded && isCropping;
+            if (!showCard && !selectionCard.classList.contains('hidden')) {
+                selectionCard.style.top = `${selectionCard.offsetTop}px`;
+            }
+            selectionCard.classList.toggle('hidden', !showCard);
+            const mode = !isImageLoaded ? '' : isCropping ? 'crop' : 'pan';
+            if (canvasContainer.dataset.mode && canvasContainer.dataset.mode !== mode) {
+                const color = isCropping ? '217,140,32' : '43,108,176';
+                play(canvasWrapper, [
+                    { boxShadow: `0 0 0 0 rgba(${color},1)` },
+                    { boxShadow: `0 0 0 9px rgba(${color},.75)`, offset: .4 },
+                    { boxShadow: `0 0 0 12px rgba(${color},0)` }
+                ], 650);
+            }
+            canvasContainer.dataset.mode = mode;
             if (!isImageLoaded) { modeBadge.classList.add('hidden'); return; }
+            const wasSelected = modeBadge.classList.contains('mode-selected');
+            const previousText = modeText.textContent;
             modeBadge.classList.remove('hidden', 'mode-cropping', 'mode-selected');
             let icon = 'eye';
             if (isCropping && isCropAreaSelected) {
-                modeText.textContent = '已選取，按 D 儲存，按 A 重選';
+                modeText.textContent = useActionButtons ? '已選取' : '已選取，按 D 儲存，按 A 重選';
                 modeBadge.classList.add('mode-selected');
                 icon = 'check';
             } else if (isCropping) {
@@ -947,77 +1341,138 @@
             }
             modeBadge.querySelector('i').dataset.icon = icon;
             renderIcons(modeBadge);
+            if (modeText.textContent !== previousText) play(modeBadge, [{ scale: .6 }, { scale: 1 }], 450, SPRING);
+            if (isCropAreaSelected && !wasSelected) {
+                play(cropRectEl, [
+                    { outline: '0px solid rgba(91,159,224,.9)' },
+                    { outline: '30px solid rgba(91,159,224,0)' }
+                ], 600);
+            }
         }
 
-        /* ============ 畫布尺寸 ============ */
         function resizeCanvas() {
-            mainCanvas.width = canvasWrapper.clientWidth;
-            mainCanvas.height = canvasWrapper.clientHeight;
-            if (isImageLoaded) fitImageToCanvas();
+            const width = canvasWrapper.clientWidth;
+            const height = canvasWrapper.clientHeight;
+            if (!width || !height) return;
+            const keepView = isImageLoaded && viewW > 0 && viewH > 0;
+            const zoom = scale / fitScale;
+            const centerX = (viewW / 2 - pan.x) / scale;
+            const centerY = (viewH / 2 - pan.y) / scale;
+            viewW = width;
+            viewH = height;
+            updateCanvasResolution();
+            if (isImageLoaded) {
+                fitImageToCanvas();
+                if (keepView) {
+                    scale = fitScale * zoom;
+                    pan.x = viewW / 2 - centerX * scale;
+                    pan.y = viewH / 2 - centerY * scale;
+                    updateZoomBadge();
+                }
+                keepSelectionVisible();
+            }
             draw();
         }
 
+        function updateCanvasResolution() {
+            const dpr = window.devicePixelRatio || 1;
+            painted = null;
+            mainCanvas.width = Math.round(viewW * dpr);
+            mainCanvas.height = Math.round(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function watchPixelRatio() {
+            window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+                .addEventListener('change', () => {
+                    updateCanvasResolution();
+                    draw();
+                    watchPixelRatio();
+                }, { once: true });
+        }
+        watchPixelRatio();
+
         function fitImageToCanvas() {
-            const canvasRatio = mainCanvas.width / mainCanvas.height;
-            const imageRatio = img.width / img.height;
-            if (imageRatio > canvasRatio) {
-                scale = mainCanvas.height / img.height;
-                pan.x = (mainCanvas.width - img.width * scale) / 2;
-                pan.y = 0;
-            } else {
-                scale = mainCanvas.width / img.width;
-                pan.y = (mainCanvas.height - img.height * scale) / 2;
-                pan.x = 0;
-            }
+            scale = Math.min(viewW / img.width, viewH / img.height);
+            pan.x = (viewW - img.width * scale) / 2;
+            pan.y = (viewH - img.height * scale) / 2;
             fitScale = scale;
             updateZoomBadge();
         }
 
         function updateZoomBadge() {
-            zoomBadge.textContent = `${Math.round((scale / fitScale) * 100)}%`;
+            zoomBadge.textContent = `${Math.round((scale / (fitScale || 1)) * 100)}%`;
         }
 
-        // ResizeObserver 比 window resize 可靠，首次版面計算完成時也會觸發
         let lastSize = '';
         new ResizeObserver(() => {
             const size = `${canvasWrapper.clientWidth}x${canvasWrapper.clientHeight}`;
-            if (size === lastSize || canvasWrapper.clientWidth === 0) return;
+            if (size === lastSize) return;
             lastSize = size;
             resizeCanvas();
         }).observe(canvasWrapper);
 
-        namingRadios.forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                nameOptions.classList.toggle('hidden', e.target.value !== 'name');
+        function syncNameOptions() {
+            const namingType = document.querySelector('input[name="naming-type"]:checked').value;
+            nameOptions.classList.toggle('hidden', namingType !== 'name');
+        }
+        function slideCards(change) {
+            const cards = [...document.querySelectorAll('.step-section:not(.hidden)')];
+            const topOf = (el) => el.getBoundingClientRect().top;
+            const before = cards.map(topOf);
+            change();
+            cards.map(topOf).forEach((top, i) => {
+                if (top !== before[i]) {
+                    play(cards[i], [{ translate: `0 ${before[i] - top}px` }, { translate: '0 0' }], 400);
+                }
             });
-        });
+        }
+        namingRadios.forEach(radio => radio.addEventListener('change', () => slideCards(syncNameOptions)));
+        window.addEventListener('pageshow', syncNameOptions);
 
-        /* ============ 匯入 ============ */
+        function syncFileInput() {
+            const transfer = new DataTransfer();
+            if (currentFile) transfer.items.add(currentFile);
+            imageInput.files = transfer.files;
+        }
+
         function handleFiles(fileList) {
-            const file = Array.from(fileList).find(f => f.type.startsWith('image/'));
+            const files = Array.from(fileList);
+            const file = files.find(f => f.type.startsWith('image/')) ?? files.find(f => !f.type);
             if (!file) {
+                syncFileInput();
                 setStatus('未偵測到圖片檔案，請確認檔案格式。', 'warn');
                 return;
             }
-            currentFile = file;
-            sequentialNumber = 1;
-            cropCountThisImage = 0;
-            updateCropCountUI();
-            loadCurrentFile();
+            loadFile(file, files.length > 1);
         }
 
-        imageInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        document.getElementById('empty-import-btn').addEventListener('click', () => imageInput.click());
+        imageInput.addEventListener('click', () => { imageInput.value = ''; });
+        imageInput.addEventListener('cancel', syncFileInput);
+        imageInput.addEventListener('change', () => {
+            if (imageInput.files.length) handleFiles(imageInput.files);
+            else syncFileInput();
+        });
+
+        const isFileDrag = (e) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 
         ['dragenter', 'dragover'].forEach(evt => {
             canvasWrapper.addEventListener(evt, (e) => {
                 e.preventDefault();
-                canvasWrapper.classList.add('drag-over');
+                if (isFileDrag(e)) canvasWrapper.classList.add('drag-over');
+            });
+            window.addEventListener(evt, (e) => {
+                if (!isFileDrag(e) || e.target === imageInput || canvasWrapper.contains(e.target)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'none';
             });
         });
-        ['dragleave', 'dragend'].forEach(evt => {
-            canvasWrapper.addEventListener(evt, (e) => {
-                if (e.target === canvasWrapper) canvasWrapper.classList.remove('drag-over');
-            });
+        canvasWrapper.addEventListener('dragleave', (e) => {
+            if (!canvasWrapper.contains(e.relatedTarget)) canvasWrapper.classList.remove('drag-over');
+        });
+        window.addEventListener('drop', (e) => {
+            if (isFileDrag(e) && e.target !== imageInput) e.preventDefault();
         });
         canvasWrapper.addEventListener('drop', (e) => {
             e.preventDefault();
@@ -1025,244 +1480,424 @@
             if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
         });
 
-        function loadCurrentFile() {
-            // 釋放前一張的 blob URL，避免記憶體累積
-            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-            currentObjectUrl = URL.createObjectURL(currentFile);
-            img.src = currentObjectUrl;
+        function loadFile(file, hasMore) {
+            const token = ++loadToken;
+            const url = URL.createObjectURL(file);
+            const nextImg = new Image();
+            nextImg.onload = () => {
+                if (token !== loadToken) { URL.revokeObjectURL(url); return; }
+                if (!nextImg.width || !nextImg.height) { nextImg.onerror(); return; }
+                if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = url;
+                currentFile = file;
+                img = nextImg;
+                onImageReady(file, hasMore);
+            };
+            nextImg.onerror = () => {
+                URL.revokeObjectURL(url);
+                if (token !== loadToken) return;
+                syncFileInput();
+                setStatus(`無法載入圖片，檔案可能損毀或瀏覽器不支援此格式：${file.name}`, 'error');
+            };
+            nextImg.src = url;
         }
 
-        img.onload = () => {
+        function onImageReady(file, hasMore) {
             isImageLoaded = true;
+            syncFileInput();
+            cropCountThisImage = 0;
+            updateCropCountUI();
+            endPan();
+            clearSelection();
             startCropBtn.disabled = false;
-            // 匯入後把焦點移開檔案選擇器，鍵盤快速鍵才能立即使用
             if (document.activeElement === imageInput) imageInput.blur();
             emptyState.classList.add('hidden');
             zoomBadge.classList.remove('hidden');
             fitBtn.classList.remove('hidden');
             currentFileNameEl.innerHTML = '<i data-icon="image"></i><span></span>';
-            currentFileNameEl.querySelector('span').textContent = currentFile.name;
+            currentFileNameEl.querySelector('span').textContent = file.name;
+            currentFileNameEl.title = file.name;
             renderIcons(currentFileNameEl);
-            resizeCanvas();
             updateModeBadge();
-            setStatus(isCropping ? '請選取裁切區域。' : '圖片已載入，可縮放或拖曳。', 'success');
-        };
-
-        img.onerror = () => {
-            setStatus(`無法載入圖片：${currentFile?.name ?? ''}`, 'error');
-        };
-
-        /* ============ 繪製 ============ */
-        function draw() {
-            ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-            if (isImageLoaded) {
-                ctx.drawImage(img, pan.x, pan.y, img.width * scale, img.height * scale);
-            }
-            updateCropRect();
+            resizeCanvas();
+            fitImageToCanvas();
+            draw();
+            play(mainCanvas, [{ opacity: 0, scale: .72 }, { opacity: 1, scale: 1.03, offset: .6 }, { opacity: 1, scale: 1 }], 600);
+            if (hasMore) setStatus(`一次只能處理一張，已載入：${file.name}`, 'warn');
+            else setStatus(isCropping ? '請選取裁切區域。' : '圖片已載入，可縮放或拖曳。', 'success');
         }
 
-        function updateCropRect() {
+        let shownView = { x: 0, y: 0, scale: 1 };
+        let viewFrame = 0;
+
+        function draw() {
+            cancelAnimationFrame(viewFrame);
+            viewFrame = 0;
+            paint({ x: pan.x, y: pan.y, scale });
+        }
+
+        function paint(view) {
+            shownView = view;
+            const isCurrent = painted && painted.img === img && painted.scale === view.scale
+                && painted.x === view.x && painted.y === view.y;
+            if (isImageLoaded && !isCurrent) {
+                ctx.clearRect(0, 0, viewW, viewH);
+                ctx.drawImage(img, view.x, view.y, img.width * view.scale, img.height * view.scale);
+                painted = { img, ...view };
+            }
+            updateCropRect(view);
+        }
+
+        function glideFrom(from) {
+            const moved = Math.abs(from.x - pan.x) + Math.abs(from.y - pan.y) > .5 || from.scale !== scale;
+            if (reducedMotion.matches || !moved) { draw(); return; }
+            cancelAnimationFrame(viewFrame);
+            const start = performance.now();
+            const step = (now) => {
+                const time = clamp((now - start) / 450, 0, 1);
+                if (time === 1) { draw(); return; }
+                const eased = 1 - (1 - time) ** 3;
+                const nextScale = from.scale * (scale / from.scale) ** eased;
+                const ratio = scale === from.scale ? eased : (nextScale - from.scale) / (scale - from.scale);
+                paint({
+                    x: from.x + (pan.x - from.x) * ratio,
+                    y: from.y + (pan.y - from.y) * ratio,
+                    scale: nextScale
+                });
+                viewFrame = requestAnimationFrame(step);
+            };
+            viewFrame = requestAnimationFrame(step);
+        }
+
+        function finishViewMotion() {
+            if (viewFrame) draw();
+            mainCanvas.getAnimations().forEach(a => a.finish());
+        }
+        canvasContainer.addEventListener('pointerdown', finishViewMotion, true);
+
+        function updateCropRect(view) {
             const visible = isCropping && (isDrawingCrop || isCropAreaSelected)
                 && cropRect.width > 0 && cropRect.height > 0;
             if (!visible) {
-                cropRectEl.style.display = 'none';
-                cropSizeLabel.style.display = 'none';
+                cropRectEl.classList.add('hidden');
+                cropSizeLabel.classList.add('hidden');
                 return;
             }
-            cropRectEl.style.display = 'block';
-            cropRectEl.style.left = `${cropRect.x}px`;
-            cropRectEl.style.top = `${cropRect.y}px`;
-            cropRectEl.style.width = `${cropRect.width}px`;
-            cropRectEl.style.height = `${cropRect.height}px`;
+            cropRectEl.classList.remove('hidden');
+            cropRectEl.classList.toggle('is-selected', isCropAreaSelected);
+            const left = view.x + cropRect.x * view.scale;
+            const top = view.y + cropRect.y * view.scale;
+            cropRectEl.style.left = `${left}px`;
+            cropRectEl.style.top = `${top}px`;
+            cropRectEl.style.width = `${cropRect.width * view.scale}px`;
+            cropRectEl.style.height = `${cropRect.height * view.scale}px`;
 
-            // 顯示輸出的實際像素尺寸（換算回原圖比例，非畫面顯示尺寸）
-            cropSizeLabel.textContent =
-                `${Math.round(cropRect.width / scale)} × ${Math.round(cropRect.height / scale)} px`;
-            cropSizeLabel.style.display = 'block';
-            // 標籤本身也要留在畫布內，否則貼齊左右邊界時文字會被裁掉
-            const maxLeft = mainCanvas.width - cropSizeLabel.offsetWidth;
-            cropSizeLabel.style.left = `${Math.max(0, Math.min(cropRect.x, maxLeft))}px`;
-            cropSizeLabel.style.top = `${Math.max(cropRect.y, 22)}px`;
+            cropSizeLabel.textContent = `${cropRect.width} × ${cropRect.height} px`;
+            cropSizeLabel.classList.remove('hidden');
+            const labelWidth = cropSizeLabel.offsetWidth;
+            const labelHeight = cropSizeLabel.offsetHeight;
+            const labelLeft = clamp(left, 0, Math.max(0, viewW - labelWidth));
+            let labelTop = Math.max(0, top - labelHeight - 4);
+            const hudBottom = hudLeft.offsetTop + hudLeft.offsetHeight + 4;
+            const besideHud = labelLeft > hudLeft.offsetLeft + hudLeft.offsetWidth + 4
+                && labelLeft + labelWidth < hudRight.offsetLeft - 4;
+            if (labelTop < hudBottom && !besideHud) labelTop = Math.max(hudBottom, top + 4);
+            cropSizeLabel.style.left = `${labelLeft}px`;
+            cropSizeLabel.style.top = `${labelTop}px`;
         }
 
-        /* ============ 縮放 / 平移 ============ */
+        function zoomAt(x, y, factor) {
+            const oldScale = scale;
+            scale = clamp(scale * factor, fitScale * MIN_ZOOM_FACTOR, fitScale * MAX_ZOOM_FACTOR);
+            if (scale === oldScale) return;
+            pan.x = x - ((x - pan.x) / oldScale) * scale;
+            pan.y = y - ((y - pan.y) / oldScale) * scale;
+            updateZoomBadge();
+        }
+
+        function canvasPoint(e) {
+            const box = cropOverlay.getBoundingClientRect();
+            return { x: e.clientX - box.left, y: e.clientY - box.top };
+        }
+
         mainCanvas.addEventListener('wheel', (e) => {
             if (!isImageLoaded || isCropping) return;
             e.preventDefault();
-            const oldScale = scale;
-            const zoomFactor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
-            scale = Math.min(fitScale * MAX_ZOOM_FACTOR,
-                     Math.max(fitScale * MIN_ZOOM_FACTOR, scale * zoomFactor));
-            if (scale === oldScale) return;
-
-            // 保持滑鼠指標處的圖片內容不動
-            pan.x = e.offsetX - ((e.offsetX - pan.x) / oldScale) * scale;
-            pan.y = e.offsetY - ((e.offsetY - pan.y) / oldScale) * scale;
-            updateZoomBadge();
+            if (!e.deltaY) return;
+            finishViewMotion();
+            const p = canvasPoint(e);
+            const pixels = e.deltaY * (e.deltaMode === 1 ? 100 / 3 : e.deltaMode === 2 ? 100 : 1);
+            const exponent = -pixels * (e.ctrlKey ? .01 : WHEEL_STEP / 100);
+            zoomAt(p.x, p.y, Math.exp(clamp(exponent, -WHEEL_STEP, WHEEL_STEP)));
             draw();
         }, { passive: false });
 
         fitBtn.addEventListener('click', () => {
             if (!isImageLoaded) return;
+            const from = shownView;
             fitImageToCanvas();
-            draw();
+            glideFrom(from);
         });
 
-        mainCanvas.addEventListener('mousedown', (e) => {
-            if (!isImageLoaded || isCropping) return;
-            e.preventDefault();
-            document.body.classList.add('is-dragging');
-            isPan = true;
-            startPan.x = e.offsetX - pan.x;
-            startPan.y = e.offsetY - pan.y;
-            mainCanvas.style.cursor = 'grabbing';
+        canvasContainer.addEventListener('mousedown', (e) => {
+            if (!e.target.closest('button')) e.preventDefault();
         });
 
-        mainCanvas.addEventListener('mousemove', (e) => {
-            if (!isPan) return;
-            pan.x = e.offsetX - startPan.x;
-            pan.y = e.offsetY - startPan.y;
-            draw();
-        });
+        const isReleased = (e) => e.pointerType !== 'touch' && e.buttons === 0;
 
-        window.addEventListener('mouseup', () => {
-            if (!isPan) return;
-            isPan = false;
+        function releaseFieldFocus() {
+            if (document.activeElement && document.activeElement !== document.body) {
+                document.activeElement.blur();
+            }
+        }
+
+        const panPointers = new Map();
+
+        function pointerGesture() {
+            const pts = [...panPointers.values()];
+            const x = pts.reduce((sum, p) => sum + p.x, 0) / pts.length;
+            const y = pts.reduce((sum, p) => sum + p.y, 0) / pts.length;
+            const spread = pts.reduce((sum, p) => sum + Math.hypot(p.x - x, p.y - y), 0) / pts.length;
+            return { x, y, spread };
+        }
+
+        function endPan() {
+            if (!panPointers.size) return;
+            panPointers.clear();
             document.body.classList.remove('is-dragging');
-            mainCanvas.style.cursor = 'move';
+        }
+
+        mainCanvas.addEventListener('pointerdown', (e) => {
+            if (!isImageLoaded || isCropping || e.button !== 0 || panPointers.size >= 2) return;
+            releaseFieldFocus();
+            document.body.classList.add('is-dragging');
+            panPointers.set(e.pointerId, canvasPoint(e));
         });
 
-        /* ============ 裁切選取 ============ */
-        function getImageBounds() {
-            return {
-                left: pan.x,
-                top: pan.y,
-                right: pan.x + img.width * scale,
-                bottom: pan.y + img.height * scale
-            };
-        }
+        window.addEventListener('pointermove', (e) => {
+            if (!panPointers.has(e.pointerId)) return;
+            if (isReleased(e)) { endPan(); return; }
+            const before = pointerGesture();
+            panPointers.set(e.pointerId, canvasPoint(e));
+            const after = pointerGesture();
+            pan.x += after.x - before.x;
+            pan.y += after.y - before.y;
+            if (before.spread > 0 && after.spread > 0) {
+                zoomAt(after.x, after.y, after.spread / before.spread);
+            }
+            draw();
+        });
 
-        // 可裁切範圍 = 圖片範圍 ∩ 畫布可視範圍。
-        // 放大後圖片會超出畫布，只取交集才不會選到看不見的地方。
+        ['pointerup', 'pointercancel'].forEach(evt => {
+            window.addEventListener(evt, (e) => {
+                if (!panPointers.has(e.pointerId)) return;
+                if (panPointers.size === 1) endPan();
+                else panPointers.delete(e.pointerId);
+            });
+        });
+
         function getCropBounds() {
-            const b = getImageBounds();
-            const left = Math.max(b.left, 0);
-            const top = Math.max(b.top, 0);
             return {
-                left,
-                top,
-                // 用 Math.max 確保上界不小於下界（圖片被平移到完全離開畫布時）
-                right: Math.max(left, Math.min(b.right, mainCanvas.width)),
-                bottom: Math.max(top, Math.min(b.bottom, mainCanvas.height))
+                left: clamp(-pan.x / scale, 0, img.width),
+                top: clamp(-pan.y / scale, 0, img.height),
+                right: clamp((viewW - pan.x) / scale, 0, img.width),
+                bottom: clamp((viewH - pan.y) / scale, 0, img.height)
             };
         }
 
-        function clampToImage(x, y) {
+        function imagePoint(e) {
+            const p = canvasPoint(e);
             const b = getCropBounds();
             return {
-                x: Math.min(Math.max(x, b.left), b.right),
-                y: Math.min(Math.max(y, b.top), b.bottom)
+                x: clamp((p.x - pan.x) / scale, b.left, b.right),
+                y: clamp((p.y - pan.y) / scale, b.top, b.bottom)
             };
         }
 
-        // 一律以 overlay 左上角為基準換算座標。
-        // 不用 e.offsetX/offsetY：那是相對於「事件目標」的，目標一變座標基準就跟著變。
-        function overlayPoint(e) {
-            const box = cropOverlay.getBoundingClientRect();
-            return clampToImage(e.clientX - box.left, e.clientY - box.top);
-        }
-
-        cropOverlay.addEventListener('mousedown', (e) => {
-            if (!isCropping || !isImageLoaded) return;
-            e.preventDefault(); // 不讓瀏覽器啟動原生文字選取
-            document.body.classList.add('is-dragging');
-            isCropAreaSelected = false;
-            isDrawingCrop = true;
-            startCropPoint = overlayPoint(e);
-            cropRect = { x: startCropPoint.x, y: startCropPoint.y, width: 0, height: 0 };
-            setStatus('正在選取裁切區域…');
-            draw();
-        });
-
-        // 監聽在 window 上：游標拖出畫布時仍能持續更新，不會卡在半途
-        window.addEventListener('mousemove', (e) => {
-            if (!isDrawingCrop) return;
-            const point = overlayPoint(e);
-            cropRect = {
-                x: Math.min(startCropPoint.x, point.x),
-                y: Math.min(startCropPoint.y, point.y),
-                width: Math.abs(point.x - startCropPoint.x),
-                height: Math.abs(point.y - startCropPoint.y)
-            };
-            draw();
-        });
-
-        // 同樣掛在 window：在畫布外放開滑鼠也要正常結束，否則會殘留拖曳狀態
-        window.addEventListener('mouseup', () => {
-            if (!isDrawingCrop) return;
-            isDrawingCrop = false;
-            document.body.classList.remove('is-dragging');
-            if (cropRect.width > 0 && cropRect.height > 0) {
-                isCropAreaSelected = true;
-                setStatus('已選取區域，按 D 儲存、A 重選。', 'success');
-            } else {
-                setStatus('選取範圍太小，請重新選取。', 'warn');
-                resetCropMode();
-            }
-            updateModeBadge();
-            draw();
-        });
-
-        /* ============ 模式切換 ============ */
-        startCropBtn.addEventListener('click', toggleCropMode);
-
-        function toggleCropMode() {
-            isCropping = !isCropping;
+        function clearSelection() {
             isCropAreaSelected = false;
             isDrawingCrop = false;
             startCropPoint = null;
+            cropPointerId = null;
+            cropRect = { x: 0, y: 0, width: 0, height: 0 };
+            document.body.classList.remove('is-dragging');
+            syncCropFields();
+        }
+
+        function syncCropFields() {
+            cropFields.forEach(el => {
+                el.value = cropRect.width > 0 && cropRect.height > 0 ? cropRect[el.dataset.crop] : '';
+            });
+        }
+
+        function setSelection(rect) {
+            isDrawingCrop = false;
+            isCropAreaSelected = true;
+            cropRect = rect;
+            syncCropFields();
+            keepSelectionVisible();
+            updateModeBadge();
+            draw();
+        }
+
+        function keepSelectionVisible() {
+            if (!isCropAreaSelected) return;
+            const { x, y, width, height } = cropRect;
+            const b = getCropBounds();
+            if (x < Math.floor(b.left) || y < Math.floor(b.top)
+                || x + width > Math.ceil(b.right) || y + height > Math.ceil(b.bottom)) {
+                fitImageToCanvas();
+            }
+        }
+
+        function applyCropField(field) {
+            if (!isCropping || !isImageLoaded) return;
+            const read = (el) => el.value === '' ? null : Math.round(Number(el.value));
+            const next = isCropAreaSelected ? { ...cropRect } : { x: 0, y: 0, width: null, height: null };
+            if (isCropAreaSelected) {
+                const value = read(field);
+                if (value === null) { syncCropFields(); return; }
+                next[field.dataset.crop] = value;
+            } else {
+                cropFields.forEach(el => { next[el.dataset.crop] = read(el) ?? next[el.dataset.crop]; });
+                if (next.width === null || next.height === null) {
+                    setStatus('請輸入寬度與高度以建立選取範圍。');
+                    return;
+                }
+            }
+            const asked = { ...next };
+            if (isCropAreaSelected && field.dataset.crop === 'width') next.width = clamp(next.width, 1, img.width - next.x);
+            else if (isCropAreaSelected && field.dataset.crop === 'height') next.height = clamp(next.height, 1, img.height - next.y);
+            next.width = clamp(next.width, 1, img.width);
+            next.height = clamp(next.height, 1, img.height);
+            next.x = clamp(next.x, 0, img.width - next.width);
+            next.y = clamp(next.y, 0, img.height - next.height);
+            useActionButtons = true;
+            setSelection(next);
+            if (Object.keys(next).some(k => next[k] !== asked[k])) {
+                setStatus('數值超出圖片範圍，已自動調整。', 'warn');
+            } else {
+                setStatus('已選取區域，請點「儲存」或「重選」。', 'success');
+            }
+        }
+        cropFields.forEach(el => el.addEventListener('change', () => applyCropField(el)));
+
+        selectAllBtn.addEventListener('click', () => {
+            if (!isCropping || !isImageLoaded) return;
+            useActionButtons = true;
+            setSelection({ x: 0, y: 0, width: img.width, height: img.height });
+            setStatus('已選取整張圖，請點「儲存」或「重選」。', 'success');
+        });
+
+        function nudgeSelection(dx, dy) {
+            setSelection({
+                ...cropRect,
+                x: clamp(cropRect.x + dx, 0, img.width - cropRect.width),
+                y: clamp(cropRect.y + dy, 0, img.height - cropRect.height)
+            });
+        }
+
+        canvasContainer.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            if (!isCropping || !isImageLoaded || e.button !== 0 || isDrawingCrop) return;
+            releaseFieldFocus();
+            clearSelection();
+            useActionButtons = e.pointerType !== 'mouse';
+            isDrawingCrop = true;
+            cropPointerId = e.pointerId;
+            startCropPoint = imagePoint(e);
+            document.body.classList.add('is-dragging');
+            setStatus('正在選取裁切區域…');
+            updateModeBadge();
+            draw();
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDrawingCrop || e.pointerId !== cropPointerId) return;
+            if (isReleased(e)) { finishDrawing(); return; }
+            const point = imagePoint(e);
+            const left = Math.round(Math.min(startCropPoint.x, point.x));
+            const top = Math.round(Math.min(startCropPoint.y, point.y));
+            const right = Math.round(Math.max(startCropPoint.x, point.x));
+            const bottom = Math.round(Math.max(startCropPoint.y, point.y));
+            cropRect = { x: left, y: top, width: right - left, height: bottom - top };
+            syncCropFields();
+            draw();
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (isDrawingCrop && e.pointerId === cropPointerId) finishDrawing();
+        });
+
+        function finishDrawing() {
+            if (cropRect.width > 0 && cropRect.height > 0) {
+                isDrawingCrop = false;
+                cropPointerId = null;
+                document.body.classList.remove('is-dragging');
+                isCropAreaSelected = true;
+                setStatus(useActionButtons ? '已選取區域，請點「儲存」或「重選」。'
+                                       : '已選取區域，按 D 儲存、A 重選。', 'success');
+                updateModeBadge();
+                draw();
+            } else {
+                resetCropMode('選取範圍太小，請重新選取。', 'warn');
+            }
+        }
+
+        window.addEventListener('pointercancel', (e) => {
+            if (isDrawingCrop && e.pointerId === cropPointerId) resetCropMode();
+        });
+
+        startCropBtn.addEventListener('click', toggleCropMode);
+
+        function toggleCropMode() {
+            if ([selectionCard, touchActions].some(el => el.contains(document.activeElement))) {
+                startCropBtn.focus({ preventScroll: true });
+            }
+            isCropping = !isCropping;
+            endPan();
+            clearSelection();
             startCropBtn.classList.toggle('is-active', isCropping);
             if (isCropping) {
                 cropBtnLabel.textContent = '停止裁切 (X)';
-                setStatus('拖曳滑鼠以選取裁切區域。');
-                mainCanvas.style.cursor = 'crosshair';
-                cropOverlay.style.pointerEvents = 'auto';
+                setStatus('拖曳以選取裁切區域。');
             } else {
                 cropBtnLabel.textContent = '開始裁切 (X)';
                 setStatus('已離開裁切模式，可縮放或拖曳。');
-                mainCanvas.style.cursor = 'move';
-                cropOverlay.style.pointerEvents = 'none';
             }
             updateModeBadge();
             draw();
         }
 
-        function resetCropMode() {
-            isCropAreaSelected = false;
-            isDrawingCrop = false;
+        function resetCropMode(message = '請重新選取裁切區域。', type = 'info') {
+            clearSelection();
             isCropping = true;
-            cropOverlay.style.pointerEvents = 'auto';
-            setStatus('請重新選取裁切區域。');
-            mainCanvas.style.cursor = 'crosshair';
+            setStatus(message, type);
             updateModeBadge();
             draw();
         }
 
-        // 鍵盤快捷鍵（輸入框內打字時不觸發）
+        document.getElementById('touch-save-btn').addEventListener('click', saveCroppedImage);
+        document.getElementById('touch-reset-btn').addEventListener('click', () => resetCropMode());
+
         window.addEventListener('keydown', (e) => {
             const active = document.activeElement;
             const tag = active?.tagName;
-            // 只有「會吃字元輸入」的欄位才攔截快速鍵。
-            // file input 不接受打字，但用檔案選擇器匯入後焦點會留在它身上，
-            // 若一併攔截，使用者匯入完就按不動 X（必須先用滑鼠點按鈕才生效）。
-            const isTypingField = tag === 'TEXTAREA' || tag === 'SELECT'
-                || (tag === 'INPUT' && active.type !== 'file')
-                || active?.isContentEditable;
+            const isTypingField = tag === 'TEXTAREA' || active?.isContentEditable
+                || (tag === 'INPUT' && active.type !== 'file' && active.type !== 'radio');
             if (isTypingField) return;
-            if (helpModal.classList.contains('show')) return; // 說明開啟時不觸發快速鍵
+            const usesArrowKeys = tag === 'SELECT' || (tag === 'INPUT' && active.type === 'radio');
+            if (usesArrowKeys && e.key.startsWith('Arrow')) return;
+            if (openModal()) return;
             if (!isImageLoaded || e.ctrlKey || e.metaKey || e.altKey) return;
+            const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+            if (e.shiftKey && step) {
+                if (isCropping && isCropAreaSelected) { e.preventDefault(); nudgeSelection(...step); }
+                return;
+            }
+            if (e.repeat) return;
 
-            const key = e.key.toLowerCase();
+            const key = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace('Key', '').toLowerCase();
             if (e.key === 'ArrowRight' || key === 'd') {
                 if (isCropping && isCropAreaSelected) { e.preventDefault(); saveCroppedImage(); }
             } else if (e.key === 'ArrowLeft' || key === 'a') {
@@ -1273,7 +1908,6 @@
             }
         });
 
-        /* ============ 輸出 ============ */
         function buildFileName() {
             const namingType = document.querySelector('input[name="naming-type"]:checked').value;
             if (namingType === 'time') {
@@ -1284,55 +1918,106 @@
                      + `${pad(sequentialNumber)}`;
             }
             const namePosition = document.querySelector('input[name="name-position"]:checked').value;
-            const fixedName = fixedNameInput.value.trim() || 'cropped-image';
+            const fixedName = fixedNameInput.value.trim()
+                .replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]|^[.~]/g, '_') || 'cropped-image';
             const seq = sequentialNumber.toString().padStart(8, '0');
             return namePosition === 'prefix' ? `${fixedName}${seq}` : `${seq}${fixedName}`;
         }
 
-        // toBlob + Object URL 比 toDataURL 更省記憶體也更快
         function saveCroppedImage() {
+            if (!isCropAreaSelected) return;
+            const { x, y, width, height } = cropRect;
+            const fileType = fileTypeSelect.value;
+            const formatName = fileType.split('/')[1].toUpperCase();
+            const maxSide = MAX_EXPORT_SIDE[fileType];
+            if (Math.max(width, height) > maxSide) {
+                setStatus(`${formatName} 單邊最多 ${maxSide} 像素，請縮小範圍或改用 PNG。`, 'warn');
+                return;
+            }
+
+            const sourceImg = img;
             const tempCanvas = document.createElement('canvas');
             const tempCtx = tempCanvas.getContext('2d');
-            tempCanvas.width = Math.max(1, Math.round(cropRect.width));
-            tempCanvas.height = Math.max(1, Math.round(cropRect.height));
+            tempCanvas.width = width;
+            tempCanvas.height = height;
 
-            const sourceX = (cropRect.x - pan.x) / scale;
-            const sourceY = (cropRect.y - pan.y) / scale;
-            const sourceWidth = cropRect.width / scale;
-            const sourceHeight = cropRect.height / scale;
-
-            const fileType = fileTypeSelect.value;
-            // JPG 沒有透明度，先鋪白底避免透明區域變黑
             if (fileType === 'image/jpeg') {
                 tempCtx.fillStyle = '#ffffff';
                 tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
             }
-            tempCtx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight,
-                              0, 0, tempCanvas.width, tempCanvas.height);
+            tempCtx.drawImage(sourceImg, x, y, width, height, 0, 0, width, height);
 
-            const extension = fileType.split('/')[1].replace('jpeg', 'jpg');
-            const fileName = `${buildFileName()}.${extension}`;
+            const baseName = buildFileName();
 
-            tempCanvas.toBlob((blob) => {
+            const onEncoded = (blob) => {
                 if (!blob) {
-                    setStatus('匯出失敗，請改用其他圖片格式。', 'error');
+                    if (img === sourceImg && isCropping && !isDrawingCrop && !isCropAreaSelected) {
+                        setSelection({ x, y, width, height });
+                    }
+                    setStatus('匯出失敗，選取範圍可能過大，請縮小範圍或改用其他格式。', 'error');
                     return;
                 }
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = fileName;
-                link.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
+                const fileName = `${baseName}.${extension}`;
+                downloadBlob(blob, fileName);
 
-                sequentialNumber++;
-                cropCountThisImage++;
-                updateCropCountUI();
+                if (img === sourceImg) {
+                    cropCountThisImage++;
+                    updateCropCountUI();
+                }
 
-                // 下載結果用 toast 呈現，狀態列則直接回到下一步指示，兩者不互相覆蓋
-                showToast(`已下載 ${fileName}`);
-                resetCropMode();
-            }, fileType, 0.92);
+                if (blob.type === fileType) {
+                    showToast(`已下載 ${fileName}`);
+                } else {
+                    showToast(`瀏覽器不支援 ${formatName}，已改存 ${extension.toUpperCase()}`, 'alert');
+                }
+            };
+
+            try {
+                tempCanvas.toBlob(onEncoded, fileType, 0.92);
+            } catch (e) {
+                setStatus('瀏覽器禁止匯出這個 SVG 的內容，請先將它轉存為 PNG 再匯入。', 'error');
+                return;
+            }
+
+            sequentialNumber++;
+            ['left', 'top', 'width', 'height'].forEach(k => { cropFlash.style[k] = cropRectEl.style[k]; });
+            play(cropFlash, [{ opacity: 1 }, { opacity: 0 }], 450);
+            flyToToast(tempCanvas);
+            resetCropMode();
+        }
+
+        function flyToToast(source) {
+            if (reducedMotion.matches) return;
+            const from = cropRectEl.getBoundingClientRect();
+            const longest = Math.max(from.width, from.height);
+            if (!longest) return;
+            const ratio = Math.min(1, 480 / Math.max(source.width, source.height));
+            const ghost = document.createElement('canvas');
+            ghost.className = 'crop-ghost';
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.width = Math.max(1, Math.round(source.width * ratio));
+            ghost.height = Math.max(1, Math.round(source.height * ratio));
+            ghost.getContext('2d').drawImage(source, 0, 0, ghost.width, ghost.height);
+            ['left', 'top', 'width', 'height'].forEach(k => { ghost.style[k] = `${from[k]}px`; });
+            document.body.append(ghost);
+            const dx = window.innerWidth / 2 - from.left - from.width / 2;
+            const dy = window.innerHeight - 100 - from.top - from.height / 2;
+            const flight = ghost.animate([
+                { translate: '0 0', scale: 1, opacity: 1, easing: 'ease-out' },
+                { translate: '0 -14px', scale: 1.05, opacity: 1, offset: .28, easing: 'cubic-bezier(.6,0,.3,1)' },
+                { translate: `${dx}px ${dy}px`, scale: Math.min(1, 44 / longest), opacity: .35 }
+            ], { duration: 750 });
+            flight.onfinish = flight.oncancel = () => ghost.remove();
+        }
+
+        function downloadBlob(blob, fileName) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 40000);
         }
 
         resizeCanvas();

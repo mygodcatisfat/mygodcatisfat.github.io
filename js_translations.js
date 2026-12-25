@@ -24,31 +24,20 @@ async function loadTranslations(retries = 3) {
     }
 }
 
-// fragment：在記憶體先組裝所有 DOM 變更，最後一次性加入頁面，減少操作 DOM 的次數。
-// batch update：一次處理多個 DOM 更新，避免多次重繪(reflow/repaint)。
+// 直接更新原元素的文字，不替換節點，元素上綁定的事件監聽才會保留
 function applyTranslations(lang) {
     const langData = translations[lang];
     if (!langData) return;
 
-    // fragment 批次處理 DOM
-    const elements = document.querySelectorAll('[data-i18n]');
-    const fragment = document.createDocumentFragment();
-    const elementClones = [];
-
-    elements.forEach(element => {
-        const key = element.getAttribute('data-i18n');
-        if (langData[key]) {
-            // 複製節點，暫存到 fragment
-            const clone = element.cloneNode(true);
-            clone.innerText = langData[key];
-            fragment.appendChild(clone);
-            elementClones.push({original: element, clone});
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+        const text = langData[element.getAttribute('data-i18n')];
+        if (!text) return;
+        // 輸入框沒有文字內容，翻譯的是提示文字
+        if (element.matches('input, textarea')) {
+            element.placeholder = text;
+        } else {
+            element.textContent = text;
         }
-    });
-
-    // batch update: 一次性替換所有內容
-    elementClones.forEach(({original, clone}) => {
-        original.parentNode.replaceChild(clone, original);
     });
 
     // 語言切換按鈕單獨處理（因為它可能沒有 data-i18n）

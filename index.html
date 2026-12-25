@@ -113,7 +113,7 @@
             <div class="menu-section">
                 <button class="menu-title">
                     <!--div data-i18n="menu_tool"><a href="mygodcatisfat.github.io/portfolio/portfolio.html" >工程師狼 | 工具</a></div-->
-                    <span data-i18n="menu_tool"><a href="portfolio/portfolio.html" >工程師狼 | 工具</a></span>
+                    <span><a href="portfolio/portfolio.html" data-i18n="menu_tool">工程師狼 | 工具</a></span>
                     <!--span class="menu-arrow">▶</span-->
                 </button>
                 <div class="submenu">
@@ -130,8 +130,8 @@
                 <span class="menu-arrow">▶</span>
             </button>
             <div class="language-options" id="languageOptions">
-                <div class="language-option-item" onclick="selectLanguage('zh-Hant')"><span data-i18n="lang_zh">繁體中文</span></div>
-                <div class="language-option-item" onclick="selectLanguage('en')"><span data-i18n="lang_en">English</span></div>
+                <div class="language-option-item" onclick="selectLanguage('zh-Hant'); closeSidebar()"><span data-i18n="lang_zh">繁體中文</span></div>
+                <div class="language-option-item" onclick="selectLanguage('en'); closeSidebar()"><span data-i18n="lang_en">English</span></div>
             </div>
         </div>
 

@@ -137,23 +137,29 @@
   text-align: left;
 }
 #overlayText h2 {
-  font-size: 2em;
+  font-size: 1.3em;
   font-weight: bold;
-  margin: 0 0 1em 0;
+  margin: 0 0 0.5em 0;
   text-align: left;
+  overflow-wrap: anywhere; /* 英文長名字自動換行，避免超出畫面 */
 }
 @media (max-width: 700px) {
+  #memberOverlay {
+    overflow-y: auto; /* 介紹較長時可以捲動 */
+  }
   #overlayContent {
     flex-direction: column;
     height: auto;
     padding: 2em;
   }
   #overlayImg {
-    margin-bottom: 2em;
-    width: 80vw;
-    max-width: 340px;
+    margin-bottom: 1.5em;
+    width: 60vw;
+    max-width: 260px;
+    transform: none;
   }
   #overlayText {
+    font-size: 1.4em;
     margin-left: 0;
     max-width: 90vw;
   }

@@ -45,11 +45,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const animationClass = "animate__rubberBand";
     if (title) {
 
-        function triggerAnimation(e) {
-            console.log("click");
-            // 防止手機點兩下放大
-            // if (e) e.preventDefault();
-            if (e && e.type === "touchstart") e.preventDefault();
+        function triggerAnimation() {
             // 先移除動畫 class
             title.classList.remove(baseClass, animationClass);
             // 強制 reflow，確保動畫能重新觸發        
@@ -61,10 +57,8 @@ document.addEventListener("DOMContentLoaded", function() {
         // 載入時播放動畫
         triggerAnimation();
     
-        // 桌面點擊
-        title.addEventListener("click", triggerAnimation(), false);
-        // 手機觸控
-        title.addEventListener("touchstart", triggerAnimation(), false);
+        // 桌面點擊與手機觸控都會觸發 click（防止點兩下放大由 css_base.css 的 touch-action 處理）
+        title.addEventListener("click", triggerAnimation);
     
         // 動畫結束後移除 class
         title.addEventListener("animationend", function() {
@@ -96,14 +90,18 @@ document.addEventListener("DOMContentLoaded", function() {
             const overlay = document.getElementById('memberOverlay');
             document.getElementById('overlayImg').src = img;
             const overlayText = document.getElementById('overlayText');
-            overlayText.innerHTML = `<h2>${name}</h2>`;
-            typeWriter(desc, overlayText, 36);
+            // 名字與介紹分開放，逐字顯示介紹時才不會清掉名字
+            const nameEl = document.createElement('h2');
+            nameEl.textContent = name;
+            const descEl = document.createElement('div');
+            overlayText.replaceChildren(nameEl, descEl);
+            typeWriter(desc, descEl, 36);
             overlay.style.display = 'flex';
         });
     });
     
-    // 點擊遮罩關閉
-    document.getElementById('memberOverlay').addEventListener('click', function() {
+    // 點擊遮罩關閉（只有首頁有遮罩）
+    document.getElementById('memberOverlay')?.addEventListener('click', function() {
         this.style.display = 'none';
     });
 });

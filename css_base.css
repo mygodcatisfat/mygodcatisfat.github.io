@@ -52,4 +52,5 @@ footer {
 }
 #animated-title {
     cursor: pointer;
+    touch-action: manipulation;
 }

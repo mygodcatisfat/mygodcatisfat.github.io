@@ -490,15 +490,16 @@ nav a:focus-visible { outline-offset: -3px; }
 .button, a.button, body.dark-mode a.button { color: var(--language-button-color); }
 .button:hover { opacity: 0.9; transform: translateY(-2px); }
 .gallery-wrapper {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
   margin-bottom: 1rem;
 }
-.gallery-wrapper::-webkit-scrollbar, nav::-webkit-scrollbar { display: none; }
+nav::-webkit-scrollbar { display: none; }
 .gallery-marquee { display: flex; gap: 1rem; width: max-content; }
-.gallery-item { padding: 0; border: none; border-radius: 10px; background: none; cursor: zoom-in; }
+.gallery-item { flex-shrink: 0; will-change: transform; padding: 0; border: none; border-radius: 10px; background: none; cursor: zoom-in; }
 .gallery-item:focus-visible { outline-offset: -4px; }
 .gallery-item img {
   display: block;
@@ -1227,74 +1228,161 @@ function whenNear(element, callback) {
     observer.observe(element);
 }
 
-const GALLERY_DURATION = 45000;
+const GALLERY_LOOP_SECONDS = 45;
 const PHOTO_SIZE = 1200;
 const gallery = document.getElementById('gallery-wrapper');
 const marquee = gallery.querySelector('.gallery-marquee');
 const galleryToggle = document.getElementById('gallery-toggle');
 const photos = [...marquee.querySelectorAll('img')].map(image => image.src);
-let galleryAnimation = null;
+const carousel = {
+    playing: !prefersReducedMotion.matches,
+    visible: false,
+    hovered: false,
+    focused: false,
+    offset: 0,
+    step: 0,
+    velocity: 0,
+    frame: 0,
+    lastTime: 0,
+    drag: null,
+    dragged: false
+};
 
-marquee.append(...[...marquee.children].map((item, index) => {
-    const copy = document.createElement('button');
-    const image = new Image();
-    copy.className = item.className;
-    copy.dataset.n = index + 1;
-    copy.tabIndex = -1;
-    copy.setAttribute('aria-hidden', 'true');
-    image.loading = 'lazy';
-    image.alt = '';
-    image.src = photos[index];
-    copy.append(image);
-    return copy;
-}));
+function addPhotoCopies() {
+    photos.forEach((src, index) => {
+        const copy = document.createElement('button');
+        const image = new Image();
+        copy.className = 'gallery-item';
+        copy.dataset.n = index + 1;
+        copy.tabIndex = -1;
+        copy.setAttribute('aria-hidden', 'true');
+        image.alt = '';
+        image.src = src;
+        copy.append(image);
+        marquee.append(copy);
+    });
+}
 
-function galleryLoopWidth() {
-    return marquee.children[photos.length].offsetLeft - marquee.children[0].offsetLeft;
+function placePhotos() {
+    const { offset, step } = carousel;
+    const total = marquee.children.length * step;
+    [...marquee.children].forEach((item, index) => {
+        const start = index * step;
+        const position = (((start - offset + step) % total) + total) % total - step;
+        item.style.transform = `translate3d(${position - start}px, 0, 0)`;
+    });
+}
+
+function measureGallery() {
+    const { width } = marquee.children[0].getBoundingClientRect();
+    if (!width) return;
+    const step = width + parseFloat(getComputedStyle(marquee).columnGap);
+    if (carousel.step) carousel.offset *= step / carousel.step;
+    carousel.step = step;
+    while ((marquee.children.length - 1) * step < gallery.clientWidth) addPhotoCopies();
+    placePhotos();
+}
+
+function moveGallery(time) {
+    const seconds = Math.min(Math.max(time - carousel.lastTime, 0) / 1000, 0.05);
+    const isAutomatic = carousel.playing && !carousel.hovered && !carousel.focused && !photoDialog.open;
+    const speed = isAutomatic ? photos.length * carousel.step / GALLERY_LOOP_SECONDS : 0;
+    carousel.lastTime = time;
+    carousel.frame = 0;
+    if (!carousel.drag) {
+        carousel.offset += (speed + carousel.velocity) * seconds;
+        carousel.velocity *= Math.exp(-seconds / 0.35);
+        if (Math.abs(carousel.velocity) < 5) carousel.velocity = 0;
+        placePhotos();
+    }
+    if (speed || carousel.velocity) runGallery();
+}
+
+function runGallery() {
+    if (carousel.frame || !carousel.visible) return;
+    carousel.frame = requestAnimationFrame(moveGallery);
+}
+
+function wakeGallery() {
+    if (carousel.frame) return;
+    carousel.lastTime = performance.now();
+    runGallery();
 }
 
 function updateGalleryButton() {
-    galleryToggle.textContent = translate(galleryAnimation ? 'gallery_pause' : 'gallery_play');
+    galleryToggle.textContent = translate(carousel.playing ? 'gallery_pause' : 'gallery_play');
 }
 
-function playGallery() {
-    const width = galleryLoopWidth();
-    const progress = (gallery.scrollLeft % width) / width;
-    gallery.scrollLeft = 0;
-    galleryAnimation = marquee.animate(
-        [{ transform: 'none' }, { transform: 'translateX(calc(-50% - 0.5rem))' }],
-        { duration: GALLERY_DURATION, iterations: Infinity }
-    );
-    galleryAnimation.currentTime = progress * GALLERY_DURATION;
+function endDrag(e) {
+    const { drag } = carousel;
+    if (!drag || drag.id !== e.pointerId) return;
+    carousel.drag = null;
+    if (carousel.dragged && e.timeStamp - drag.time < 100) carousel.velocity = drag.velocity;
+    wakeGallery();
+}
+
+galleryToggle.addEventListener('click', () => {
+    carousel.playing = !carousel.playing;
     updateGalleryButton();
-}
-
-function pauseGallery() {
-    if (!galleryAnimation) return;
-    const progress = (galleryAnimation.currentTime % GALLERY_DURATION) / GALLERY_DURATION;
-    galleryAnimation.cancel();
-    galleryAnimation = null;
-    gallery.scrollLeft += progress * galleryLoopWidth();
-    updateGalleryButton();
-}
-
-galleryToggle.addEventListener('click', () => galleryAnimation ? pauseGallery() : playGallery());
-gallery.addEventListener('mouseenter', () => galleryAnimation?.pause());
-gallery.addEventListener('mouseleave', () => galleryAnimation?.play());
-gallery.addEventListener('touchstart', pauseGallery, { passive: true });
+    wakeGallery();
+});
+gallery.addEventListener('pointerenter', e => {
+    carousel.hovered = e.pointerType === 'mouse';
+});
+gallery.addEventListener('pointerleave', () => {
+    carousel.hovered = false;
+    wakeGallery();
+});
+gallery.addEventListener('pointerdown', e => {
+    if (e.button || carousel.drag) return;
+    carousel.drag = { id: e.pointerId, startX: e.clientX, x: e.clientX, time: e.timeStamp, velocity: 0 };
+    carousel.dragged = false;
+    carousel.velocity = 0;
+});
+window.addEventListener('pointermove', e => {
+    const { drag } = carousel;
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!carousel.dragged && Math.abs(e.clientX - drag.startX) < 6) return;
+    const distance = drag.x - e.clientX;
+    const seconds = Math.max(e.timeStamp - drag.time, 1) / 1000;
+    carousel.dragged = true;
+    carousel.offset += distance;
+    drag.velocity = drag.velocity * 0.4 + Math.max(-3000, Math.min(3000, distance / seconds)) * 0.6;
+    drag.x = e.clientX;
+    drag.time = e.timeStamp;
+    placePhotos();
+});
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+gallery.addEventListener('dragstart', e => e.preventDefault());
 gallery.addEventListener('wheel', e => {
-    if (e.deltaX || e.shiftKey) pauseGallery();
-}, { passive: true });
+    const distance = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+    if (Math.abs(distance) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+    e.preventDefault();
+    carousel.offset += distance;
+    placePhotos();
+}, { passive: false });
 gallery.addEventListener('focusin', e => {
     if (!e.target.matches(':focus-visible')) return;
-    pauseGallery();
-    e.target.scrollIntoView({ block: 'nearest', inline: 'center' });
+    carousel.focused = true;
+    carousel.velocity = 0;
+    carousel.offset = [...marquee.children].indexOf(e.target) * carousel.step - (gallery.clientWidth - e.target.offsetWidth) / 2;
+    placePhotos();
 });
+gallery.addEventListener('focusout', () => {
+    carousel.focused = false;
+    wakeGallery();
+});
+gallery.addEventListener('scroll', () => { gallery.scrollLeft = 0; });
+new ResizeObserver(measureGallery).observe(gallery);
+new IntersectionObserver(([entry]) => {
+    carousel.visible = entry.isIntersecting;
+    if (carousel.visible) wakeGallery();
+}).observe(gallery);
 updateGalleryButton();
 
 whenNear(gallery, () => {
     marquee.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
-    if (!prefersReducedMotion.matches) playGallery();
 });
 
 const photoDialog = document.getElementById('photoDialog');
@@ -1316,12 +1404,13 @@ function showPhoto(index) {
 
 marquee.addEventListener('click', e => {
     const item = e.target.closest('.gallery-item');
-    if (!item) return;
+    if (!item || carousel.dragged) return;
     showPhoto(item.dataset.n - 1);
     photoDialog.showModal();
 });
 document.getElementById('previousPhoto').addEventListener('click', () => showPhoto(currentPhoto - 1));
 document.getElementById('nextPhoto').addEventListener('click', () => showPhoto(currentPhoto + 1));
+photoDialog.addEventListener('close', wakeGallery);
 photoDialog.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') showPhoto(currentPhoto - 1);
     if (e.key === 'ArrowRight') showPhoto(currentPhoto + 1);
